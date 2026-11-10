@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="tr" style="scroll-behavior:smooth; scroll-padding-top:5.5rem;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KB TOPRAK - Kooperatif Bilgi Bankası ve Saha Yönetimi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌾%3C/text%3E%3C/svg%3E">
+<!-- Tek dosya, çevrimdışı çalışır: harici betik yok. Yalnızca Inter yazı tipi (yoksa sistem yazı tipi kullanılır). -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  box-sizing: border-box;
+}
+*, *:before, *:after { box-sizing: border-box; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #04170c;
+  color: #e2e8f0;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* Glassmorphism & Modern Styling */
+.glass {
+  background: rgba(9, 38, 21, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(74, 222, 128, 0.2);
+}
+.glass-card {
+  background: rgba(11, 26, 18, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(74, 222, 128, 0.15);
+  transition: all 0.25s ease-in-out;
+}
+.glass-card:hover {
+  border-color: rgba(163, 230, 53, 0.45);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #04170c; }
+::-webkit-scrollbar-thumb { background: #166534; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #22c55e; }
+
+.inp {
+  width: 100%;
+  background-color: #061e10;
+  border: 1px solid rgba(74, 222, 128, 0.2);
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-size: 0.875rem;
+  font-family: inherit;
+}
+.inp:focus {
+  border-color: #a3e635;
+  box-shadow: 0 0 12px rgba(163, 230, 53, 0.25);
+}
+
+.lbl {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 4px;
+}
+
+.eyebrow {
+  color: #a3e635;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ===== Erişilebilirlik: görünür odak ===== */
+:focus-visible { outline: 2px solid #a3e635; outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ===== Yerleşim yardımcıları ===== */
+.wrap { max-width: 80rem; margin: 0 auto; padding: 0 1rem; }
+.sec { padding: 4rem 0; border-top: 1px solid #1e293b; }
+.sec-head { text-align: center; margin-bottom: 2.5rem; }
+.sec-title { font-size: 2rem; font-weight: 900; color: #fff; margin: 0.25rem 0 0; line-height: 1.2; }
+.sec-desc { color: #94a3b8; font-size: 0.875rem; max-width: 40rem; margin: 0.5rem auto 0; line-height: 1.55; }
+.panel { padding: 1.5rem; border-radius: 1rem; border: 1px solid rgba(34,197,94,0.3); min-width: 0; }
+.h3 { font-size: 1.125rem; font-weight: bold; color: #fff; margin: 0 0 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+.grid-2col { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 0.75rem; }
+@media (max-width: 479px) { .grid-2col { grid-template-columns: minmax(0,1fr); } }
+
+.btn-primary { background: linear-gradient(135deg, #22c55e, #a3e635); color: #04170c; font-weight: 800; border: none; border-radius: 0.75rem; cursor: pointer; font-family: inherit; font-size: 0.875rem; min-height: 44px; padding: 0.625rem 1rem; }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-ghost { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; border-radius: 0.75rem; cursor: pointer; font-family: inherit; font-size: 0.8125rem; font-weight: 600; min-height: 44px; padding: 0.5rem 0.875rem; }
+.btn-ghost:hover { border-color: #a3e635; color: #fff; }
+.btn-danger { color: #f87171; border-color: rgba(248,113,113,0.4); }
+.icon-btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 1px solid transparent; border-radius: 0.5rem; color: #94a3b8; cursor: pointer; font-size: 1rem; padding: 0; font-family: inherit; }
+.icon-btn:hover { border-color: #334155; color: #fff; }
+
+/* Header */
+.hdr-row { display: flex; align-items: center; justify-content: space-between; height: 5rem; gap: 0.75rem; }
+.brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; min-width: 0; flex: 0 1 auto; }
+.brand-logo { width: 2.75rem; height: 2.75rem; flex: 0 0 auto; border-radius: 0.75rem; background: linear-gradient(135deg, #16a34a, #a3e635); display: flex; align-items: center; justify-content: center; color: #04170c; font-size: 1.25rem; font-weight: 900; box-shadow: 0 10px 25px rgba(22,101,52,0.4); }
+.brand-text { min-width: 0; }
+.brand-name { font-size: 1.5rem; font-weight: 900; color: #fff; letter-spacing: -0.025em; white-space: nowrap; }
+.hdr-badge { display: none; font-size: 0.75rem; font-weight: 700; color: #a3e635; background: rgba(9,38,21,0.9); border: 1px solid rgba(163,230,53,0.4); padding: 0.125rem 0.5rem; border-radius: 9999px; text-transform: uppercase; white-space: nowrap; }
+.hdr-sub { font-size: 0.75rem; color: #94a3b8; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mainNav { display: none; gap: 0.25rem; font-size: 0.875rem; font-weight: 600; flex: 0 0 auto; }
+.nav-a { padding: 0.5rem 0.625rem; border-radius: 0.5rem; color: #cbd5e1; text-decoration: none; white-space: nowrap; }
+.nav-a:hover { color: #a3e635; }
+.hdr-actions { display: flex; align-items: center; gap: 0.75rem; flex: 0 0 auto; }
+.hdr-offer { display: none; white-space: nowrap; }
+#menuBtn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; background: #0f172a; border: 1px solid #334155; color: #cbd5e1; border-radius: 0.5rem; cursor: pointer; font-size: 1.25rem; padding: 0; }
+#mobileMenu { display: none; padding: 0.5rem 1rem 1.25rem; border-top: 1px solid #1e293b; background: #06210f; }
+#mobileMenu.open { display: block; }
+.mm-a { display: block; padding: 0.75rem; border-radius: 0.5rem; color: #cbd5e1; text-decoration: none; min-height: 44px; }
+.mm-a:hover { background: rgba(20,83,45,0.6); color: #fff; }
+.mm-offer { width: 100%; margin-top: 0.5rem; }
+@media (min-width: 640px) { .hdr-offer { display: inline-flex; align-items: center; } .mm-offer { display: none; } }
+@media (min-width: 1180px) { #mainNav { display: flex; } #menuBtn { display: none; } #mobileMenu, #mobileMenu.open { display: none; } }
+@media (min-width: 1440px) { .hdr-badge { display: inline-block; } }
+@media (max-width: 479px) { .hdr-sub { display: none; } .brand-name { font-size: 1.25rem; } }
+
+/* Hero */
+.hero-h1 { font-size: 2.25rem; font-weight: 900; color: #fff; line-height: 1.2; margin: 0 0 1.5rem; letter-spacing: -0.03em; }
+.hero-p { max-width: 48rem; margin: 0 auto 2.5rem; font-size: 1rem; color: #cbd5e1; line-height: 1.6; }
+@media (min-width: 640px) { .hero-h1 { font-size: 3.5rem; } .hero-p { font-size: 1.125rem; } }
+.hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 9999px; color: #a3e635; font-size: 0.75rem; font-weight: 600; margin-bottom: 1.5rem; border: 1px solid rgba(163,230,53,0.3); }
+.search-box { max-width: 38rem; margin: 0 auto 0.5rem; padding: 0.5rem; border-radius: 1rem; border: 1px solid rgba(163,230,53,0.4); display: flex; align-items: center; gap: 0.5rem; }
+.search-box:focus-within { border-color: #a3e635; }
+.search-box input { flex: 1; min-width: 0; background: transparent; border: none; color: #fff; font-size: 1rem; padding: 0.5rem; font-family: inherit; }
+.hero-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0.875rem 1.75rem; border-radius: 0.75rem; font-weight: 800; text-decoration: none; }
+
+/* Sihirbaz ve deneme: 1024px altında tek sütun, üstünde 12 sütun (5 / 7) */
+.split { display: grid; grid-template-columns: minmax(0,1fr); gap: 2rem; }
+@media (min-width: 1024px) {
+  .split { grid-template-columns: repeat(12, minmax(0,1fr)); }
+  .split > .col-5 { grid-column: span 5; }
+  .split > .col-7 { grid-column: span 7; }
+}
+
+/* Bilgi bankası */
+.kb-head { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem; }
+@media (min-width: 768px) { .kb-head { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
+.cat-btn { padding: 0.5rem 1rem; min-height: 44px; border-radius: 0.75rem; font-size: 0.8125rem; font-weight: bold; background: rgba(9,38,21,0.75); color: #cbd5e1; border: 1px solid rgba(74,222,128,0.2); cursor: pointer; font-family: inherit; }
+.cat-btn.on { background: #a3e635; color: #04170c; border-color: #a3e635; }
+.art-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.5rem; }
+@media (min-width: 640px) { .art-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (min-width: 1024px) { .art-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+.card { padding: 1.5rem; border-radius: 1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; min-width: 0; }
+.pill { display: inline-block; font-size: 0.75rem; font-weight: bold; padding: 0.25rem 0.75rem; border-radius: 9999px; background: rgba(20,83,45,0.8); color: #a3e635; border: 1px solid rgba(34,197,94,0.3); }
+.tag { font-size: 0.75rem; background: #1e293b; color: #cbd5e1; padding: 0.125rem 0.375rem; border-radius: 0.25rem; }
+.art-body p { color: #cbd5e1; font-size: 0.8125rem; line-height: 1.6; margin: 0 0 0.6rem; }
+.art-note { border: 1px solid rgba(245,158,11,0.5); background: rgba(120,53,15,0.35); color: #fde68a !important; padding: 0.6rem 0.75rem; border-radius: 0.5rem; font-weight: 700; }
+.more-btn { background: none; border: 1px solid rgba(163,230,53,0.4); color: #a3e635; border-radius: 0.5rem; padding: 0.5rem 0.875rem; min-height: 44px; font-weight: 700; font-size: 0.8125rem; cursor: pointer; font-family: inherit; align-self: flex-start; }
+
+/* Deneme analizi */
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0.75rem; margin-bottom: 1rem; text-align: center; }
+@media (min-width: 640px) { .metrics { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+.metric { background: rgba(4,23,12,0.7); padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #1e293b; }
+.metric span { font-size: 0.75rem; color: #94a3b8; display: block; }
+.metric b { font-size: 1.125rem; color: #fff; }
+.row-between { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
+.trial-table { width: 100%; text-align: left; font-size: 0.8125rem; color: #cbd5e1; border-collapse: collapse; }
+.trial-table th { padding: 0.75rem; background: rgba(4,23,12,0.8); color: #94a3b8; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; border-bottom: 1px solid #1e293b; }
+.trial-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid rgba(30,41,59,0.6); vertical-align: middle; }
+.trial-table tr.row-sel td { background: rgba(163,230,53,0.06); }
+.trial-table tr.row-sel td:first-child { box-shadow: inset 3px 0 0 #a3e635; }
+.badge-sample { display: inline-block; font-size: 0.75rem; font-weight: 800; padding: 0.05rem 0.45rem; border-radius: 0.375rem; background: #f59e0b; color: #1c1002; margin-left: 0.35rem; vertical-align: middle; }
+.form-err { color: #fca5a5; font-size: 0.8125rem; margin: 0; font-weight: 600; }
+.warn-line { margin: 0 0 1rem; padding: 0.6rem 0.75rem; border-radius: 0.6rem; background: rgba(120,53,15,0.45); border: 1px solid rgba(245,158,11,0.55); color: #fde68a; font-size: 0.8125rem; font-weight: 700; }
+.ci-chart { width: 100%; margin-top: 0.5rem; }
+.ci-chart svg { width: 100%; height: auto; display: block; }
+.ci-empty { border: 1px dashed #334155; border-radius: 0.75rem; padding: 1.5rem 1rem; text-align: center; color: #94a3b8; font-size: 0.8125rem; }
+
+/* Ürünler */
+.prod-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 2rem; }
+@media (min-width: 900px) { .prod-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+
+/* Footer */
+.foot-row { display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 1rem; text-align: center; }
+@media (min-width: 768px) { .foot-row { flex-direction: row; text-align: left; } .foot-row .foot-right { text-align: right; } }
+.foot-right { font-size: 0.75rem; color: #94a3b8; line-height: 1.6; }
+
+/* Yüzen yardımcı düğmesi: mobilde içerik kapanmasın */
+#kbaiFab { position: fixed; right: 1rem; bottom: 1.5rem; z-index: 40; display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; min-height: 44px; border-radius: 9999px; border: 1px solid rgba(163,230,53,0.4); background: rgba(9,38,21,0.92); color: #a3e635; font-weight: bold; font-size: 0.875rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5); cursor: pointer; font-family: inherit; }
+@media (max-width: 639px) {
+  body { padding-bottom: 5.5rem; }
+  #kbaiFab { padding: 0.5rem; bottom: 1rem; }
+  #kbaiFab .fab-label { display: none; }
+}
+.chip { font-size: 0.75rem; background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 0.375rem 0.625rem; min-height: 36px; border-radius: 9999px; cursor: pointer; font-family: inherit; }
+.chip:hover { border-color: #a3e635; }
+
+/* Modal */
+#offer-modal { position: fixed; inset: 0; z-index: 50; display: none; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; padding: 1rem; }
+#offer-modal.open { display: flex; }
+.modal-box { background: #0f172a; max-width: 32rem; width: 100%; max-height: calc(100vh - 2rem); overflow-y: auto; border-radius: 1rem; padding: 1.5rem; position: relative; border: 1px solid rgba(34,197,94,0.4); box-shadow: 0 25px 50px rgba(0,0,0,0.8); }
+
+/* FAQ */
+.faq-q { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1rem; text-align: left; font-weight: bold; color: #fff; background: none; border: none; cursor: pointer; font-size: 0.95rem; font-family: inherit; min-height: 44px; padding: 0; }
+.faq-q .ico { color: #a3e635; transition: transform 0.2s; flex: 0 0 auto; }
+.faq-q[aria-expanded="true"] .ico { transform: rotate(180deg); }
+.faq-a { font-size: 0.8125rem; color: #cbd5e1; margin: 0.75rem 0 0; padding-top: 0.75rem; border-top: 1px solid #1e293b; line-height: 1.55; }
+
+.kbai-panel {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(85px + env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  width: min(420px, calc(100vw - 32px));
+  height: min(600px, calc(100vh - 120px));
+  display: none;
+  flex-direction: column;
+  background: #06210f;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+}
+.kbai-panel.open {
+  display: flex;
+  animation: popUp 0.25s ease-out;
+}
+@keyframes popUp {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ===== TÜRKİYE TOPRAK VE ÜRÜN HARİTASI (tm-) ===== */
+.tm-wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+@media(max-width:960px){.tm-wrap{grid-template-columns:1fr}}
+.tm-card{background:rgba(11,26,18,.85);border:1px solid rgba(74,222,128,.18);border-radius:1rem;padding:1rem}
+.tm-ctl{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-bottom:1rem}
+.tm-ctl>div{min-width:11rem;flex:1}
+.tm-btns{display:flex;gap:.4rem}
+.tm-btn{min-height:44px;padding:.55rem .9rem;border-radius:.6rem;border:1px solid #334155;background:#0b1a12;color:#cbd5e1;font-weight:700;font-size:.8rem;cursor:pointer;font-family:inherit}
+.tm-btn.on{background:#a3e635;color:#04170c;border-color:#a3e635}
+.tm-mapbox{position:relative}
+.tm-mapbox svg{width:100%;height:auto;display:block}
+.tm-c{stroke:#04170c;stroke-width:.9;cursor:pointer;transition:opacity .2s,filter .15s}
+.tm-c:hover{filter:brightness(1.3)}
+.tm-c.tm-hit{stroke:#fff;stroke-width:1.2}
+.tm-c.tm-sel{stroke:#fff;stroke-width:2.4}
+.tm-out{fill:none;stroke:rgba(163,230,53,.55);stroke-width:1.6;pointer-events:none}
+.tm-l{font:700 8.5px Inter,system-ui,sans-serif;fill:#04170c;opacity:.78;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.tm-nolabel .tm-l{display:none}
+.tm-tip{position:absolute;pointer-events:none;background:#06210f;border:1px solid rgba(163,230,53,.5);color:#fff;padding:.4rem .6rem;border-radius:.5rem;font-size:.75rem;z-index:5;display:none;max-width:16rem;line-height:1.35}
+.tm-lg{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem;color:#cbd5e1;margin:.2rem .7rem .2rem 0}
+.tm-lg i{width:.8rem;height:.8rem;border-radius:.2rem;display:inline-block}
+.tm-chip{display:inline-block;padding:.25rem .6rem;border-radius:9999px;background:rgba(20,83,45,.7);border:1px solid rgba(74,222,128,.35);color:#e2e8f0;font-size:.75rem;margin:.15rem .15rem .15rem 0;cursor:pointer;font-family:inherit}
+.tm-chip:hover{background:#166534}
+.tm-info h3{font-size:1.25rem;font-weight:900;color:#fff;margin:.4rem 0 .6rem}
+.tm-info h4{font-size:.8rem;font-weight:800;color:#a3e635;margin:.9rem 0 .3rem;text-transform:uppercase;letter-spacing:.05em}
+.tm-info p{font-size:.8125rem;color:#cbd5e1;line-height:1.55;margin:.2rem 0}
+.tm-badge{display:inline-block;font-size:.75rem;font-weight:800;padding:.2rem .65rem;border-radius:9999px;color:#04170c}
+.tm-dot{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;margin-right:.4rem;vertical-align:middle}
+.tm-go{width:100%;margin-top:1rem;background:linear-gradient(135deg,#22c55e,#a3e635);color:#04170c;font-weight:800;padding:.7rem;border-radius:.75rem;border:none;cursor:pointer;font-family:inherit;font-size:.85rem}
+.tm-note{font-size:.75rem!important;color:#94a3b8!important}
+.tm-toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:#14532d;border:1px solid #a3e635;color:#fff;padding:.7rem 1.1rem;border-radius:.75rem;font-size:.8rem;z-index:60;max-width:calc(100vw - 2rem);display:none}
+@keyframes tmFlash{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 3px #a3e635}}
+.tm-flash{animation:tmFlash 1s ease 2}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header style="position:sticky; top:0; z-index:40;" class="glass">
+  <div class="wrap hdr-row">
+    <a href="#top" class="brand">
+      <div class="brand-logo" aria-hidden="true">🌾</div>
+      <div class="brand-text">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span class="brand-name">KB TOPRAK</span>
+          <span class="hdr-badge">ÇEVRİMİÇİ / ÇEVRİMDIŞI</span>
+        </div>
+        <div class="hdr-sub">Kooperatif Bilgi Bankası ve Toprak Yönetimi</div>
+      </div>
+    </a>
+
+    <nav id="mainNav" aria-label="Ana menü"></nav>
+
+    <div class="hdr-actions">
+      <button type="button" data-open="offer-modal" class="btn-primary hdr-offer">İşletme İletişim / Teklif</button>
+      <button type="button" id="menuBtn" aria-label="Menü" aria-expanded="false" aria-controls="mobileMenu">☰</button>
+    </div>
+  </div>
+
+  <div id="mobileMenu"></div>
+</header>
+
+<!-- ===== HERO SECTION ===== -->
+<section id="top" style="padding:3rem 0 4rem 0; position:relative; overflow:hidden; text-align:center;">
+  <div class="wrap" style="position:relative; z-index:10;">
+
+    <div class="glass hero-badge">
+      <span style="width:8px; height:8px; border-radius:50%; background:#a3e635; display:inline-block;" aria-hidden="true"></span>
+      Kural tabanlı saha rehberi · Eşleştirilmiş deneme analizi
+    </div>
+
+    <h1 class="hero-h1">
+      Arazinizi Tanıyın, <br/>
+      <span style="background:linear-gradient(90deg, #4ade80, #a3e635, #6ee7b7); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">
+        Yöntemi Kendi Tarlanızda Test Edin
+      </span>
+    </h1>
+
+    <p class="hero-p">
+      Bölgenizi, toprak yapınızı, sulama yönteminizi ve hedef ürününüzü seçin; kural tabanlı saha sihirbazı genel uygulama adımlarını ve kontrollü deneme planını çıkarsın. Sonucu kendi eşleştirilmiş ölçümlerinizle değerlendirin.
+    </p>
+
+    <!-- Global Search Bar -->
+    <div class="glass search-box" role="search">
+      <span style="padding-left:0.75rem; color:#a3e635;" aria-hidden="true">🔍</span>
+      <label for="globalSearch" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Bilgi bankasında ara</label>
+      <input type="text" id="globalSearch" placeholder="Bilgi bankasında rehber, mevzuat veya deneme metodu ara..." autocomplete="off">
+      <button type="button" id="searchResetBtn" class="btn-ghost" hidden>Temizle</button>
+    </div>
+    <p id="searchInfo" aria-live="polite" style="min-height:1.5rem; margin:0 0 1.5rem; font-size:0.8125rem; color:#94a3b8;"></p>
+
+    <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:center;">
+      <a href="#wizard-sec" class="hero-btn" style="background:linear-gradient(135deg, #22c55e, #a3e635); color:#04170c; box-shadow:0 10px 25px rgba(34,197,94,0.4);">
+        ✨ Saha Analiz Sihirbazı
+      </a>
+      <a href="#trial-analysis" class="glass hero-btn" style="color:#fff; font-weight:700;">
+        📊 Deneme Sonucu Analizi
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== MODÜL 1: AKILLI SAHA ANALİZ SİHİRBAZI ===== -->
+<section id="wizard-sec" class="sec" style="background:rgba(9,38,21,0.5);">
+  <div class="wrap">
+
+    <div class="sec-head">
+      <span class="eyebrow">Kural Tabanlı Karar Desteği</span>
+      <h2 class="sec-title">Saha Analiz Sihirbazı</h2>
+      <p class="sec-desc">
+        Arazinize ait saha bilgilerini seçin. Sihirbaz, önceden yazılmış kurallarla genel uygulama adımlarını, dikkat notlarını ve eşleştirilmiş deneme planını hazırlar. Toprak analizi ve uzman görüşünün yerini tutmaz.
+      </p>
+    </div>
+
+    <div class="split">
+
+      <!-- Input Form Panel -->
+      <div class="glass panel col-5">
+        <h3 class="h3">📍 Saha Profil Bilgileri</h3>
+
+        <form id="wizardForm" style="display:flex; flex-direction:column; gap:1rem;">
+          <div>
+            <label class="lbl" for="wRegion">Bölge / İl / İlçe ve İklim</label>
+            <select id="wRegion" class="inp">
+              <option value="Elazığ / Karasal İklim (Soğuk Kış, Sıcak-Kurak Yaz)">Elazığ / Karasal İklim (Soğuk Kış, Sıcak-Kurak Yaz)</option>
+              <option value="İç Anadolu (Konya/Eskişehir) - Karasal İklim">İç Anadolu (Konya/Eskişehir) - Karasal İklim</option>
+              <option value="Ege (Manisa/Aydın) - Akdeniz İklimi">Ege (Manisa/Aydın) - Akdeniz İklimi</option>
+              <option value="Çukurova / Akdeniz Sahil Şeridi">Çukurova / Akdeniz Sahil Şeridi</option>
+              <option value="Karadeniz (Samsun/Trabzon) - Nemli İklim">Karadeniz (Samsun/Trabzon) - Nemli İklim</option>
+              <option value="Güneydoğu Anadolu (Şanlıurfa/Mardin)">Güneydoğu Anadolu (Sıcak/Kurak)</option>
+            </select>
+          </div>
+
+          <div class="grid-2col">
+            <div>
+              <label class="lbl" for="wSoilType">Toprak Yapısı</label>
+              <select id="wSoilType" class="inp">
+                <option value="Killi-Tınlı (Orta Ağır, Kireçli)">Killi-Tınlı (Kireçli)</option>
+                <option value="Kumlu-Tınlı (Hafif, Su Tutması Düşük)">Kumlu-Tınlı (Hafif)</option>
+                <option value="Ağır Killi (Su Geçirgenliği Az)">Ağır Killi</option>
+                <option value="Kireçli ve Organik Maddesi Düşük (<%1.5)">Kireçli & Düşük Organik</option>
+                <option value="Tınlı-Organik Maddesi İyi (>%2.5)">Tınlı (Zengin Toprak)</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl" for="wPh">Tahmini pH / Yapı</label>
+              <select id="wPh" class="inp">
+                <option value="Alkalin / Yüksek pH (7.8 - 8.4)">Alkalin (pH > 7.8)</option>
+                <option value="Nötr pH (6.8 - 7.4)">Nötr (pH 6.8 - 7.4)</option>
+                <option value="Asidik pH (< 6.2)">Asidik (pH < 6.2)</option>
+                <option value="Bilinmiyor / Analiz Yapılmadı">Analiz Yapılmadı</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2col">
+            <div>
+              <label class="lbl" for="wCrop">Hedef Ürün / Bitki</label>
+              <select id="wCrop" class="inp">
+                <option value="Ceviz / Meyve Bahçesi">Ceviz / Meyve Bahçesi</option>
+                <option value="Buğday / Arpa (Tahıl)">Buğday / Arpa (Tahıl)</option>
+                <option value="Domates / Sebze (Açık/Sera)">Domates / Sebze (Açık/Sera)</option>
+                <option value="Mısır (Dane/Silaj)">Mısır (Dane/Silaj)</option>
+                <option value="Ayçiçeği / Kanola">Ayçiçeği / Kanola</option>
+                <option value="Bağ / Üzüm">Bağ / Üzüm</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl" for="wIrrigation">Sulama Yöntemi</label>
+              <select id="wIrrigation" class="inp">
+                <option value="Damla Sulama Sistemi">Damla Sulama Sistemi</option>
+                <option value="Salma / Karık Sulama">Salma / Karık Sulama</option>
+                <option value="Yağmurlama Sulama">Yağmurlama Sulama</option>
+                <option value="Kuru Tarım (Sadece Yağış)">Kuru Tarım (Yağış)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="lbl" for="wChallenge">En Büyük Saha Sorunu / Hedef</label>
+            <select id="wChallenge" class="inp">
+              <option value="Su tutma kapasitesi düşük / Çabuk kuruyor">Su tutma kapasitesi düşük / Kuraklık</option>
+              <option value="Yüksek kimyasal gübre maliyeti / Azot kaybı">Yüksek gübre maliyeti / Besin kilitlenmesi</option>
+              <option value="Bitki stresi / Sarı yapraklar & zayıf kök">Bitki stresi & Zayıf Kök Gelişimi</option>
+              <option value="İlkbahar geç donları / Sıcaklık dalgalanması">Don & Sıcaklık Stresi</option>
+              <option value="Verim durgunluğu / Toprak yorgunluğu">Toprak Yorgunluğu & Düşük Verim</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%; padding:0.875rem; box-shadow:0 8px 20px rgba(34,197,94,0.3);">
+            ⚡ Saha İncelemesi Yap ve Yöntem Öner
+          </button>
+        </form>
+      </div>
+
+      <!-- Analysis Results Output Panel -->
+      <div class="col-7" style="display:flex; flex-direction:column; min-width:0;">
+        <div id="wizardOutput" class="glass panel" style="border-color:rgba(163,230,53,0.3); flex:1; display:flex; flex-direction:column; justify-content:space-between;" aria-live="polite">
+          <div style="text-align:center; padding:3rem 0; margin:auto;">
+            <div style="width:4rem; height:4rem; border-radius:1rem; background:#0f172a; border:1px solid #1e293b; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem auto; font-size:1.5rem;" aria-hidden="true">
+              🌱
+            </div>
+            <h4 style="font-size:1.125rem; font-weight:bold; color:#fff; margin:0 0 0.25rem;">Saha İnceleme Raporu Bekleniyor</h4>
+            <p style="font-size:0.8125rem; color:#94a3b8; max-width:26rem; margin:0 auto; line-height:1.5;">
+              Formdan bölge, toprak yapısı, pH, ürün, sulama yöntemi ve saha sorununuzu seçip “Saha İncelemesi Yap” butonuna basın; kural tabanlı rapor burada görünür.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== MODÜL: TÜRKİYE TOPRAK VE ÜRÜN HARİTASI ===== -->
+<section id="map-sec" style="padding:4rem 0; background:rgba(9,38,21,0.4); border-top:1px solid #1e293b;">
+  <div style="max-width:80rem; margin:0 auto; padding:0 1rem;">
+    <div style="text-align:center; margin-bottom:2rem;">
+      <span class="eyebrow">Bölgesel Toprak Bilgi Sistemi</span>
+      <h2 style="font-size:2rem; font-weight:900; color:#fff; margin-top:0.25rem;">Türkiye Toprak ve Ürün Haritası</h2>
+      <p style="color:#94a3b8; font-size:0.875rem; max-width:44rem; margin:0.5rem auto 0 auto;">81 ilin genel toprak yapısını, iklim özelliğini ve yaygın yetişen ürünlerini inceleyin. Bir ile tıklayın; ya da bir ürün seçip o ürünün yetiştiği illeri haritada görün.</p>
+    </div>
+    <div class="tm-ctl">
+      <div><span class="lbl">Renklendirme</span>
+        <div class="tm-btns"><button type="button" class="tm-btn on" id="tmModeReg" aria-pressed="true">Bölgeye göre</button><button type="button" class="tm-btn" id="tmModeSoil" aria-pressed="false">Toprak tipine göre</button></div></div>
+      <div><label class="lbl" for="tmCrop">Ürüne göre filtrele</label><select id="tmCrop" class="inp"></select></div>
+      <div><label class="lbl" for="tmProv">İl seç</label><select id="tmProv" class="inp"></select></div>
+      <div><span class="lbl">Plaka numaraları</span><button type="button" class="tm-btn on" id="tmLab" aria-pressed="true">Göster / gizle</button></div>
+    </div>
+    <div class="tm-wrap">
+      <div class="tm-card">
+        <div class="tm-mapbox" id="tmBox"><div class="tm-tip" id="tmTip"></div></div>
+        <div id="tmLegend" style="margin-top:.6rem"></div>
+        <div id="tmCropInfo" style="margin-top:.6rem" aria-live="polite"></div>
+        <p class="tm-note" style="margin:.7rem 0 0 0">Harita, il merkezlerinden türetilmiş <b>yaklaşık</b> bir şemadır; gerçek il sınırlarını göstermez.</p>
+      </div>
+      <div class="tm-card tm-info" id="tmInfo" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+<div class="tm-toast" id="tmToast" role="status"></div>
+
+<!-- ===== MODÜL 2: KOOPERATİF BİLGİ BANKASI ===== -->
+<section id="kb-sec" class="sec">
+  <div class="wrap">
+    <div class="kb-head">
+      <div>
+        <span class="eyebrow">Kooperatif Bilgi Bankası</span>
+        <h2 class="sec-title">Rehberler, Mevzuat ve Deneme Metodolojisi</h2>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.5rem;" id="categoryPills" role="group" aria-label="Kategori">
+        <button type="button" data-cat="all" class="cat-btn on" aria-pressed="true">Tümü</button>
+        <button type="button" data-cat="metodoloji" class="cat-btn" aria-pressed="false">Deneme Metodolojisi</button>
+        <button type="button" data-cat="üye" class="cat-btn" aria-pressed="false">Üye Rehberi</button>
+        <button type="button" data-cat="hukuk" class="cat-btn" aria-pressed="false">Mevzuat</button>
+      </div>
+    </div>
+
+    <div id="articlesGrid" class="art-grid"></div>
+    <div id="noArticlesFound" class="glass" style="text-align:center; padding:3rem 1rem; border-radius:1rem;" hidden>
+      <p style="color:#cbd5e1; font-weight:600; margin:0;">Aradığınız kriterlere uygun rehber bulunamadı.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MODÜL 3: SAHA DENEME VERİ GİRİŞİ VE İSTATİSTİKSEL ANALİZ MOTORU ===== -->
+<section id="trial-analysis" class="sec" style="background:rgba(9,38,21,0.4);">
+  <div class="wrap">
+
+    <div class="sec-head">
+      <span class="eyebrow">Deneme Analizi</span>
+      <h2 class="sec-title">Saha Deneme Analizi</h2>
+      <p class="sec-desc">
+        Eşleştirilmiş kontrol ve KB parseli verimlerinizi girin. Her ürün için ayrı ayrı %95 güven aralığı (d̄ ± t·SE) hesaplanır ve farkın bu verilerle gösterilip gösterilemediği raporlanır. Ölçümler yalnızca bu tarayıcıda saklanır.
+      </p>
+    </div>
+
+    <!-- Data Input Form & Live Statistics Dashboard -->
+    <div class="split" style="margin-bottom:2.5rem;">
+
+      <!-- Input Form -->
+      <div class="glass panel col-5">
+        <h3 class="h3">➕ Yeni Eşleştirilmiş Ölçüm Kaydı</h3>
+
+        <form id="trialForm" style="display:flex; flex-direction:column; gap:0.75rem;" novalidate>
+          <div class="grid-2col">
+            <div>
+              <label class="lbl" for="tCrop">Ürün / Bitki</label>
+              <input id="tCrop" class="inp" placeholder="Buğday" maxlength="60" required>
+            </div>
+            <div>
+              <label class="lbl" for="tVariety">Çeşit</label>
+              <input id="tVariety" class="inp" placeholder="Flamura-85" maxlength="60" required>
+            </div>
+          </div>
+
+          <div class="grid-2col">
+            <div>
+              <label class="lbl" for="tRegion">Bölge / İlçe</label>
+              <input id="tRegion" class="inp" placeholder="Elazığ / Merkez" maxlength="80" required>
+            </div>
+            <div>
+              <label class="lbl" for="tSeason">Sezon / Yıl</label>
+              <input id="tSeason" class="inp" placeholder="2026 Bahar" maxlength="40" required>
+            </div>
+          </div>
+
+          <div class="grid-2col" style="background:rgba(4,23,12,0.8); padding:0.75rem; border-radius:0.75rem; border:1px solid #1e293b;">
+            <div>
+              <label class="lbl" style="color:#cbd5e1;" for="tCtrl">Kontrol Parseli (kg/dönüm)</label>
+              <input id="tCtrl" type="text" inputmode="decimal" class="inp" placeholder="420" autocomplete="off" required aria-describedby="tErr">
+            </div>
+            <div>
+              <label class="lbl" style="color:#a3e635;" for="tKb">KB Parseli (kg/dönüm)</label>
+              <input id="tKb" type="text" inputmode="decimal" class="inp" style="border-color:rgba(163,230,53,0.4);" placeholder="465" autocomplete="off" required aria-describedby="tErr">
+            </div>
+          </div>
+          <p id="tErr" class="form-err" role="alert" hidden></p>
+
+          <button type="submit" class="btn-primary" style="width:100%; padding:0.75rem;">
+            💾 Ölçümü Kaydet ve İstatistiği Güncelle
+          </button>
+          <p style="font-size:0.75rem; color:#94a3b8; margin:0; line-height:1.5;">Kayıttan sonra ürün, çeşit, bölge ve sezon alanları dolu kalır; sadece iki verim değerini değiştirerek sonraki çifti hızlıca girebilirsiniz.</p>
+        </form>
+      </div>
+
+      <!-- Live Statistical Results Dashboard -->
+      <div class="glass panel col-7" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="row-between" style="padding-bottom:0.75rem; border-bottom:1px solid #1e293b; margin-bottom:1rem;">
+            <h3 style="font-size:1.125rem; font-weight:bold; color:#fff; margin:0;">
+              📊 Eşleştirilmiş Fark ve %95 Güven Aralığı
+            </h3>
+            <span id="sampleCountBadge" style="font-size:0.75rem; background:#1e293b; color:#cbd5e1; padding:0.25rem 0.75rem; border-radius:9999px; font-family:monospace;">n = 0 ölçüm</span>
+          </div>
+
+          <div style="margin-bottom:1rem;">
+            <label class="lbl" for="tGroup">Analiz edilen ürün (farklı ürünler birlikte hesaplanmaz)</label>
+            <select id="tGroup" class="inp"></select>
+          </div>
+
+          <p id="sampleWarn" class="warn-line" role="status" hidden>⚠️ Bu sonuç ÖRNEK veri içeriyor; gerçek karar için kullanmayın.</p>
+
+          <!-- Dynamic Status Card -->
+          <div id="statStatusCard" style="padding:1rem; border-radius:0.75rem; margin-bottom:1.5rem; text-align:center;" aria-live="polite">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Numerical Metrics Grid -->
+          <div class="metrics">
+            <div class="metric">
+              <span>Ortalama fark (d̄)</span>
+              <b id="mMeanDiff">-</b>
+            </div>
+            <div class="metric">
+              <span>Standart sapma (s)</span>
+              <b id="mStdDev" style="color:#cbd5e1;">-</b>
+            </div>
+            <div class="metric">
+              <span>%95 alt sınır</span>
+              <b id="mCiLower" style="color:#cbd5e1;">-</b>
+            </div>
+            <div class="metric">
+              <span>%95 üst sınır</span>
+              <b id="mCiUpper" style="color:#cbd5e1;">-</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual CI Chart (satır içi SVG) -->
+        <div id="ciChart" class="ci-chart"></div>
+        <p style="font-size:0.75rem; color:#94a3b8; margin:0.5rem 0 0;">Yatay eksen: kg/dönüm fark (KB − Kontrol). Çubuk %95 aralığı, nokta ortalama farkı gösterir.</p>
+      </div>
+    </div>
+
+    <!-- Trial Measurements Data Table -->
+    <div class="glass panel">
+      <div class="row-between" style="margin-bottom:1rem; padding-bottom:0.75rem; border-bottom:1px solid #1e293b;">
+        <h3 style="font-size:1rem; font-weight:bold; color:#fff; margin:0;">
+          📋 Girilen Eşleştirilmiş Saha Deneme Ölçümleri
+        </h3>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          <button type="button" id="loadSamplesBtn" class="btn-ghost">Örnek veri yükle</button>
+          <button type="button" id="removeSamplesBtn" class="btn-ghost" hidden>Örnekleri kaldır</button>
+          <button type="button" id="csvBtn" class="btn-ghost">CSV indir</button>
+          <button type="button" id="clearDataBtn" class="btn-ghost btn-danger">Tüm Verileri Sıfırla</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="trial-table">
+          <thead>
+            <tr>
+              <th scope="col">Ürün / Çeşit</th>
+              <th scope="col">Bölge / Sezon</th>
+              <th scope="col">Kontrol (kg/dönüm)</th>
+              <th scope="col">KB Parsel (kg/dönüm)</th>
+              <th scope="col">Fark (d)</th>
+              <th scope="col" style="text-align:right;">İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="trialTableBody">
+            <!-- Dynamic rows -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== MODÜL 4: ÜRÜN KATALOĞU ===== -->
+<section id="products-sec" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Ürünler</span>
+      <h2 class="sec-title">Ürün Kataloğu</h2>
+      <p class="sec-desc" style="max-width:36rem;">
+        Etiket, kullanım ve fiyat bilgileri işletmeden gelir. Uygulamadan önce ürün etiketini okuyun; güncel fiyat için teklif isteyin.
+      </p>
+    </div>
+
+    <div class="prod-grid" id="productsGrid"></div>
+  </div>
+</section>
+
+<!-- ===== MODÜL 5: FAQ SECTION ===== -->
+<section id="faq-sec" class="sec" style="background:rgba(9,38,21,0.4);">
+  <div class="wrap" style="max-width:56rem;">
+    <div class="sec-head">
+      <span class="eyebrow">İstatistik & Yöntem</span>
+      <h2 class="sec-title">Sıkça Sorulan Sorular</h2>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:1rem;" id="faqList"></div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="glass" style="border-top:1px solid #1e293b; padding:2.5rem 0;">
+  <div class="wrap foot-row">
+    <div style="display:flex; align-items:center; gap:0.75rem;">
+      <div style="width:2rem; height:2rem; flex:0 0 auto; border-radius:0.5rem; background:#a3e635; color:#04170c; font-weight:bold; display:flex; align-items:center; justify-content:center;" aria-hidden="true">🌾</div>
+      <span style="font-size:0.875rem; color:#94a3b8;"><b style="color:#fff;" id="footName">KB TOPRAK</b> — Bilgi Bankası ve Saha Yönetimi</span>
+    </div>
+    <div class="foot-right">
+      <div id="footContact"></div>
+      <div>© 2026 KB TOPRAK. Bilgiler genel rehber niteliğindedir; deneme sonuçları yalnızca girilen ölçümlere dayanır.</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== TOPRAK ASİSTAN (HAZIR YANITLI YARDIMCI) ===== -->
+<button type="button" id="kbaiFab" aria-expanded="false" aria-controls="kbaiPanel" aria-label="TOPRAK Asistan (hazır yanıtlı yardımcı)">
+  <span style="width:1.75rem; height:1.75rem; border-radius:50%; background:#a3e635; color:#04170c; display:flex; align-items:center; justify-content:center; font-weight:900;" aria-hidden="true">🌱</span>
+  <span class="fab-label">TOPRAK Asistan</span>
+</button>
+
+<section class="kbai-panel" id="kbaiPanel" role="dialog" aria-label="TOPRAK Asistan, hazır yanıtlı yardımcı">
+  <header style="display:flex; align-items:center; justify-content:space-between; padding:0.5rem 0.5rem 0.5rem 1rem; background:linear-gradient(135deg, #166534, #092615); border-bottom:1px solid #1e293b;">
+    <div style="display:flex; align-items:center; gap:0.5rem;">
+      <div style="width:1.75rem; height:1.75rem; border-radius:0.5rem; background:#a3e635; color:#000; font-weight:bold; display:flex; align-items:center; justify-content:center; font-size:1rem;" aria-hidden="true">🌱</div>
+      <div>
+        <b style="color:#fff; font-size:0.875rem; display:block; line-height:1.2;">TOPRAK Asistan</b>
+        <small style="color:#a3e635; font-size:0.75rem;">Hazır yanıtlı yardımcı</small>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.25rem;">
+      <button type="button" class="icon-btn" id="kbaiClear" aria-label="Sohbeti temizle" title="Sohbeti temizle">🗑️</button>
+      <button type="button" class="icon-btn" id="kbaiClose" aria-label="Kapat" title="Kapat">✕</button>
+    </div>
+  </header>
+
+  <div style="flex:1; overflow-y:auto; padding:1rem; display:flex; flex-direction:column; gap:0.75rem; font-size:0.875rem;" id="kbaiMsgs" aria-live="polite"></div>
+  <div style="display:flex; flex-wrap:wrap; gap:0.375rem; padding:0 0.75rem 0.5rem 0.75rem;" id="kbaiChips"></div>
+
+  <form style="display:flex; gap:0.5rem; padding:0.75rem; border-top:1px solid #1e293b; background:rgba(4,23,12,0.9);" id="kbaiForm">
+    <label for="kbaiInput" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Sorunuz</label>
+    <input id="kbaiInput" maxlength="500" placeholder="Sorunuzu yazın (ör. güven aralığı nedir?)" style="flex:1; min-width:0; background:#092615; border:1px solid #334155; color:#fff; border-radius:0.75rem; padding:0.5rem 0.75rem; font-size:16px; font-family:inherit; min-height:44px;" autocomplete="off">
+    <button type="submit" class="btn-primary" style="background:#a3e635; font-weight:bold; padding:0.5rem 0.875rem;" id="kbaiSend">
+      Gönder
+    </button>
+  </form>
+</section>
+
+<!-- ===== MODAL: İLETİŞİM / TEKLİF FORMU ===== -->
+<div id="offer-modal" role="dialog" aria-modal="true" aria-labelledby="offerTitle">
+  <div class="glass modal-box">
+    <button type="button" data-close class="icon-btn" aria-label="Kapat" style="position:absolute; top:0.5rem; right:0.5rem; font-size:1.25rem;">✕</button>
+
+    <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem; padding-right:2.5rem;">
+      <span style="padding:0.5rem; border-radius:0.5rem; background:rgba(163,230,53,0.2); color:#a3e635;" aria-hidden="true">📄</span>
+      <h3 id="offerTitle" style="font-size:1.25rem; font-weight:bold; color:#fff; margin:0;">İşletme İletişim ve Fiyat Teklif Formu</h3>
+    </div>
+    <p style="font-size:0.8125rem; color:#94a3b8; margin:0 0 1rem;">Ürün etiket bilgisi, fiyat teklifi ve deneme talepleri için işletmeye ulaşın. Mesajınız WhatsApp'ta açılır; göndermeden önce kontrol edebilirsiniz.</p>
+    <p id="offerWarn" class="warn-line" role="alert" hidden>⚠️ WhatsApp numarası henüz girilmedi; form gönderilemez.</p>
+
+    <form id="offerForm" style="display:flex; flex-direction:column; gap:0.75rem;">
+      <div>
+        <label class="lbl" for="oName">Ad Soyad / İşletme Unvanı</label>
+        <input id="oName" class="inp" placeholder="Ahmet Yılmaz (Yılmaz Tarım)" maxlength="100" required>
+      </div>
+      <div class="grid-2col">
+        <div>
+          <label class="lbl" for="oPhone">Telefon</label>
+          <input id="oPhone" type="tel" class="inp" placeholder="05XX XXX XX XX" required>
+        </div>
+        <div>
+          <label class="lbl" for="oCity">İl / İlçe</label>
+          <input id="oCity" class="inp" placeholder="Elazığ / Merkez" required>
+        </div>
+      </div>
+      <div>
+        <label class="lbl" for="oProd">İlgilenilen Ürün / Konu</label>
+        <select id="oProd" class="inp">
+          <option value="KB Bio-Gel">KB Bio-Gel (Toprak Düzenleyici)</option>
+          <option value="KB Liquid Organic">KB Liquid Organic (Sıvı Organik Gübre)</option>
+          <option value="KB Nitro-Boost">KB Nitro-Boost (Biyolojik Aşılayıcı)</option>
+          <option value="Saha Analizi / Özel Önerilen Yöntem">Saha Analizi & Özel Yöntem Desteği</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl" for="oDesc">Mesaj / Detaylar</label>
+        <textarea id="oDesc" rows="3" class="inp" placeholder="Arazim için fiyat teklifi ve deneme protokolü talep ediyorum..." required></textarea>
+      </div>
+      <button type="submit" id="offerSubmit" class="btn-primary" style="width:100%; padding:0.75rem;">
+        💬 WhatsApp Yetkilisine Gönder
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== JAVASCRIPT SYSTEM LOGIC ===== -->
+<script>
+// ===== İŞLETME BİLGİLERİ — LÜTFEN DOLDURUN =====
+// whatsapp: ülke koduyla, yalnızca rakam (ör. "905xxxxxxxxx"). Boş bırakılırsa teklif formu gönderilemez.
+// telefon, eposta, adres: doldurulursa sayfa altında görünür; boş olanlar gösterilmez.
+const ISLETME = { ad: "KB TOPRAK", whatsapp: "", telefon: "", eposta: "", adres: "" };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lowerTr = s => String(s).toLocaleLowerCase('tr');
+// Türkçe sayı biçimi (virgüllü ondalık). Artı işareti yalnızca pozitifte.
+function fmtNum(x) {
+  const r = (Math.round(x * 10) / 10) || 0;
+  return r.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+}
+function fmtSigned(x) {
+  const r = (Math.round(x * 10) / 10) || 0;
+  return (r > 0 ? "+" : "") + fmtNum(r);
+}
+
+// ===== NAVİGASYON =====
+const NAV_ITEMS = [
+  ["wizard-sec", "Saha Sihirbazı"],
+  ["map-sec", "Toprak Haritası"],
+  ["kb-sec", "Bilgi Bankası"],
+  ["trial-analysis", "Deneme Analizi"],
+  ["products-sec", "Ürünler"],
+  ["faq-sec", "SSS"]
+];
+
+$("mainNav").innerHTML = NAV_ITEMS.map(item =>
+  `<a href="#${esc(item[0])}" class="nav-a">${esc(item[1])}</a>`
+).join("");
+
+$("mobileMenu").innerHTML = NAV_ITEMS.map(item =>
+  `<a href="#${esc(item[0])}" class="mm-a">${esc(item[1])}</a>`
+).join("") + `<button type="button" class="btn-primary mm-offer" data-open="offer-modal">İşletme İletişim / Teklif</button>`;
+
+function setMenu(open) {
+  $("mobileMenu").classList.toggle("open", open);
+  $("menuBtn").setAttribute("aria-expanded", String(open));
+}
+$("menuBtn").addEventListener("click", () => setMenu(!$("mobileMenu").classList.contains("open")));
+$("mobileMenu").addEventListener("click", e => {
+  if (e.target.closest("a, button")) setMenu(false);
+});
+
+// ===== SAHA ANALİZ SİHİRBAZI (KURAL TABANLI) =====
+// Girdileri sınıflandır (seçenek metinleri ve haritadan aktarılan "İl / Bölge Bölgesi" değerleri desteklenir)
+function wizardClassify(inp) {
+  const r = lowerTr(inp.region), s = lowerTr(inp.soil), p = lowerTr(inp.ph),
+        c = lowerTr(inp.crop), w = lowerTr(inp.irr), h = lowerTr(inp.challenge);
+  let climate = "diger";
+  if (r.includes("güneydoğu")) climate = "sicak";
+  else if (r.includes("karadeniz")) climate = "nemli";
+  else if (r.includes("akdeniz") || r.includes("ege") || r.includes("çukurova")) climate = "sicak";
+  else if (r.includes("karasal") || r.includes("iç anadolu") || r.includes("doğu anadolu")) climate = "karasal";
+  else if (r.includes("marmara")) climate = "gecis";
+  const crop = c.includes("tahıl") || c.includes("buğday") ? "tahil"
+    : c.includes("mısır") ? "misir"
+    : c.includes("sebze") || c.includes("domates") ? "sebze"
+    : c.includes("bağ") || c.includes("üzüm") || c.includes("meyve") || c.includes("ceviz") ? "bagmeyve"
+    : c.includes("ayçiçeği") || c.includes("kanola") ? "yagli" : "diger";
+  const irr = w.includes("damla") ? "damla" : w.includes("salma") || w.includes("karık") ? "salma"
+    : w.includes("yağmurlama") ? "yagmur" : w.includes("kuru") ? "kuru" : "diger";
+  const ph = p.startsWith("alkalin") ? "alkalin" : p.startsWith("asidik") ? "asidik"
+    : p.startsWith("nötr") ? "notr" : "bilinmiyor";
+  const soil = s.includes("kumlu") ? "kumlu" : s.includes("ağır killi") ? "agir"
+    : s.includes("organik maddesi düşük") ? "kirecDusukOM" : s.includes("killi-tınlı") ? "killiTinli"
+    : s.includes("organik maddesi iyi") ? "tinliIyi" : "diger";
+  const ch = h.includes("su tutma") ? "su" : h.includes("gübre") || h.includes("azot") ? "gubre"
+    : h.includes("stres") || h.includes("kök") ? "stres" : h.includes("don") ? "don"
+    : h.includes("verim") || h.includes("yorgun") ? "yorgunluk" : "diger";
+  return { climate, crop, irr, ph, soil, ch };
+}
+
+// Ürün eşleştirme kuralları: puan + "Neden" açıklaması
+const WIZ_PRODUCT_RULES = [
+  { p: "KB Bio-Gel", pts: 2, when: c => c.ch === "su", why: i => "Saha sorunu: " + i.challenge },
+  { p: "KB Bio-Gel", pts: 1, when: c => c.soil === "kumlu", why: i => "Toprak: " + i.soil },
+  { p: "KB Bio-Gel", pts: 1, when: c => c.soil === "agir", why: i => "Toprak: " + i.soil },
+  { p: "KB Bio-Gel", pts: 1, when: c => c.irr === "kuru", why: i => "Sulama: " + i.irr },
+  { p: "KB Nitro-Boost", pts: 2, when: c => c.ch === "gubre", why: i => "Saha sorunu: " + i.challenge },
+  { p: "KB Nitro-Boost", pts: 1, when: c => c.ch === "gubre" && (c.crop === "tahil" || c.crop === "misir"), why: i => "Ürün: " + i.crop },
+  { p: "KB Liquid Organic", pts: 2, when: c => c.ch === "stres" || c.ch === "don" || c.ch === "yorgunluk", why: i => "Saha sorunu: " + i.challenge },
+  { p: "KB Liquid Organic", pts: 1, when: c => c.soil === "kirecDusukOM", why: i => "Toprak: " + i.soil },
+  { p: "KB Liquid Organic", pts: 1, when: c => c.crop === "sebze" || c.crop === "bagmeyve", why: i => "Ürün: " + i.crop }
+];
+function wizardProduct(inp, c) {
+  const score = {}, why = {};
+  ["KB Bio-Gel", "KB Liquid Organic", "KB Nitro-Boost"].forEach(n => { score[n] = 0; why[n] = []; });
+  WIZ_PRODUCT_RULES.forEach(r => { if (r.when(c)) { score[r.p] += r.pts; why[r.p].push(r.why(inp)); } });
+  const best = Object.keys(score).reduce((a, b) => score[b] > score[a] ? b : a);
+  return { name: best, why: why[best].length ? why[best] : ["Seçilen saha sorunu için genel öneri"] };
+}
+
+// Ek notlar (pH, ürün, sulama, iklim, toprak, sorun)
+const WIZ_NOTES = [
+  { k: "pH", when: c => c.ph === "alkalin", t: "Alkalin pH: kireçli / yüksek pH'lı topraklarda demir ve çinko alımı zorlaşabilir; yapraklarda sararma (Fe/Zn kloroz) riski vardır. Karar için toprak analizi yaptırın." },
+  { k: "pH", when: c => c.ph === "asidik", t: "Asidik pH: kireçleme gerekip gerekmediğini ve miktarını toprak analizi sonucuna göre belirleyin." },
+  { k: "pH", when: c => c.ph === "bilinmiyor", t: "pH bilinmiyor: herhangi bir uygulamadan önce toprak analizi yaptırın (pH, kireç, organik madde, tuzluluk)." },
+  { k: "pH", when: c => c.ph === "notr", t: "Nötr pH: çoğu bitki besini için uygun aralıktır; birkaç yılda bir toprak analiziyle takip edin." },
+  { k: "Ürün", when: c => c.crop === "tahil", t: "Tahıl: kardeşlenme dönemi gözlem ve besleme için kritik dönemdir." },
+  { k: "Ürün", when: c => c.crop === "bagmeyve", t: "Bağ / meyve: çiçeklenme dönemini ve geç don riskini takip edin; çiçeklenmede uygulama yapmadan önce etiketi kontrol edin." },
+  { k: "Ürün", when: c => c.crop === "sebze", t: "Sebze: dikim sonrası ilk haftalar kök gelişimi ve fide tutması için kritiktir." },
+  { k: "Ürün", when: c => c.crop === "misir", t: "Mısır: 4-6 yaprak dönemi gelişim takibi ve besleme için önemli bir dönemdir." },
+  { k: "Ürün", when: c => c.crop === "yagli", t: "Ayçiçeği / kanola: ekim zamanı ve toprak nemi çıkışı belirler; çıkışı iki parselde karşılaştırın." },
+  { k: "Sulama", when: c => c.irr === "kuru", t: "Kuru tarım: uygulamaları yağış sonrası, toprak tavda iken planlayın; anız / malç bırakma ve gereksiz toprak işlemeden kaçınma ile toprak nemini koruyun." },
+  { k: "Sulama", when: c => c.irr === "damla", t: "Damla sulama: filtre ve damlatıcıları düzenli kontrol edin; uygulamadan sonra hattı temiz suyla yıkayın." },
+  { k: "Sulama", when: c => c.irr === "salma", t: "Salma / karık: su dağılımı parsel başı ile sonu arasında farklı olabilir; deneme parsellerini aynı sulama düzeninde seçin." },
+  { k: "Sulama", when: c => c.irr === "yagmur", t: "Yağmurlama: rüzgârlı saatlerde dağılım bozulur; yapraktan uygulamaları sulamadan sonra, yapraklar kuruyunca planlayın." },
+  { k: "İklim", when: c => c.climate === "karasal", t: "Karasal / Doğu iklimi: ilkbaharda geç don riski vardır; meteoroloji uyarılarını takip edin, don beklenen günlerde uygulama yapmayın." },
+  { k: "İklim", when: c => c.climate === "sicak", t: "Sıcak iklim (Akdeniz / Güneydoğu): sıcak dönemde uygulamaları sabah erken veya akşam serin saatlerde yapın." },
+  { k: "İklim", when: c => c.climate === "nemli", t: "Yüksek nem (Karadeniz): mantar hastalıkları açısından bitkileri düzenli kontrol edin; yaprak ıslaklığının uzun sürdüğü günlerde yapraktan uygulamadan kaçının." },
+  { k: "İklim", when: c => c.climate === "gecis", t: "Geçiş iklimi (Marmara): yağış dağılımı yıldan yıla değişir; uygulama zamanını hava tahminine göre planlayın." },
+  { k: "Toprak", when: c => c.soil === "kumlu", t: "Kumlu-tınlı toprak: su ve besin tutma düşüktür; uygulamaları tek seferde yüksek miktar yerine etikete uygun şekilde bölerek planlayın." },
+  { k: "Toprak", when: c => c.soil === "agir", t: "Ağır killi toprak: toprak işleme ve uygulama zamanını toprak nemine göre seçin; çok ıslak toprağa girmek sıkışmaya yol açar." },
+  { k: "Toprak", when: c => c.soil === "kirecDusukOM", t: "Kireçli ve organik maddesi düşük toprak: organik madde yönetimi (ahır gübresi, yeşil gübre, anız) toprak yapısı için önemlidir; mikro besin eksikliğini analizle kontrol edin." },
+  { k: "Sorun", when: c => c.ch === "don", t: "Don riskini hiçbir ürün tek başına ortadan kaldırmaz; çeşit seçimi ve don uyarılarının takibi esastır." },
+  { k: "Sorun", when: c => c.ch === "gubre", t: "Kimyasal gübre miktarını değiştirmeden önce toprak analizi yaptırın; değişikliği önce deneme parselinde, kontrol parseliyle karşılaştırarak test edin." },
+  { k: "Sorun", when: c => c.ch === "stres", t: "Sararma ve zayıf kökün nedeni besin eksikliği, su fazlası / azlığı, hastalık veya zararlı olabilir; nedeni teşhis etmeden yapılan uygulamanın sonucu belirsiz kalır." },
+  { k: "Sorun", when: c => c.ch === "yorgunluk", t: "Verim durgunluğunda ekim nöbeti (münavebe) ve toprak analizi ilk değerlendirilecek konulardır." }
+];
+function wizardNotes(c) {
+  return WIZ_NOTES.filter(n => n.when(c)).map(n => ({ k: n.k, t: n.t }));
+}
+
+// 3 adım: hazırlık (ürüne göre), uygulama (sulama x ürün), takip (ürün/bitki dönemine göre)
+const WIZ_PREP = {
+  "KB Bio-Gel": "Ekim / dikim öncesi toprak hazırlığında ürünü etikette belirtilen şekilde kök bölgesine uygulayın; uygulamadan önce toprak tavını kontrol edin.",
+  "KB Liquid Organic": "Bitkinin gelişim dönemini belirleyin; ürünü etiketteki karışım ve seyreltme talimatına göre uygulama günü hazırlayın.",
+  "KB Nitro-Boost": "Biyolojik ürünü etiketteki saklama koşullarında tutun; karışımı uygulama günü hazırlayın ve etikette uyumsuz belirtilen ürünlerle karıştırmayın."
+};
+const WIZ_APPLY = {
+  damla: {
+    "KB Bio-Gel": "Damla hattından verilecekse etiketteki talimata uyun; filtreyi kontrol edin ve sulama programını toprak nemini izleyerek ayarlayın.",
+    "KB Liquid Organic": "Damla hattı ile veya yapraktan uygulayın; damla ile verirken sulamanın son bölümünde verip hattı temiz suyla yıkayın.",
+    "KB Nitro-Boost": "Damla hattı ile kök bölgesine verin; uygulamadan sonra hattı temiz suyla yıkayın."
+  },
+  salma: {
+    "KB Bio-Gel": "Ürünü sulama öncesi toprağa karıştırarak uygulayın; salma / karık suyunun parsel boyunca eşit dağıldığını kontrol edin.",
+    "KB Liquid Organic": "Yapraktan uygulayın veya etikette izin veriliyorsa sulama suyuyla verin; salma sulamada eşit dağılım zor olduğundan yapraktan uygulama daha kontrollüdür.",
+    "KB Nitro-Boost": "Ekimle birlikte toprağa veya ilk sulama suyuyla verin; suyun parsel boyunca eşit dağıldığını kontrol edin."
+  },
+  yagmur: {
+    "KB Bio-Gel": "Ürünü toprağa uygulayıp ardından hafif bir yağmurlama ile toprağa karışmasını sağlayın.",
+    "KB Liquid Organic": "Yapraktan uygulamayı yağmurlamadan sonra, yapraklar kuruduğunda yapın; uygulamadan hemen sonra sulama yapmayın.",
+    "KB Nitro-Boost": "Toprağa uygulayıp ardından hafif sulama ile kök bölgesine inmesini sağlayın."
+  },
+  kuru: {
+    "KB Bio-Gel": "Uygulamayı ekimle birlikte, yağış sonrası toprak tavda iken toprağa yapın.",
+    "KB Liquid Organic": "Yapraktan, serin saatlerde ve yağış beklenmeyen bir günde uygulayın; zamanı yağış sonrası bitkinin aktif geliştiği döneme denk getirin.",
+    "KB Nitro-Boost": "Ekimle birlikte, toprak tavda iken veya etkili bir yağıştan sonra toprağa uygulayın."
+  }
+};
+const WIZ_FOLLOW = {
+  tahil: "Kardeşlenme döneminde bitki sıklığını ve rengini iki parselde karşılaştırın; hasatta parsellerin iç alanından örnek tartım alın.",
+  misir: "4-6 yaprak döneminde gelişimi iki parselde karşılaştırın; hasatta iç sıralardan örnek tartım alın.",
+  sebze: "Dikim sonrası ilk haftalarda fide tutmasını ve gelişimi izleyin; hasat boyunca iki parselin ürününü ayrı tartın.",
+  bagmeyve: "Çiçeklenme ve meyve tutumu döneminde iki parseli karşılaştırın; hasatta aynı sayıda ağaç / omca üzerinden tartım alın.",
+  yagli: "Çiçeklenme döneminde gelişimi iki parselde karşılaştırın; hasatta parsellerin iç alanından örnek tartım alın.",
+  diger: "Gelişimi iki parselde aynı günlerde gözleyin; hasatta parsellerin iç alanından örnek tartım alın."
+};
+function wizardSteps(c, product) {
+  const apply = (WIZ_APPLY[c.irr] || WIZ_APPLY.damla)[product];
+  return [
+    { t: "Hazırlık", d: WIZ_PREP[product] },
+    { t: "Uygulama", d: apply },
+    { t: "Takip", d: WIZ_FOLLOW[c.crop] || WIZ_FOLLOW.diger }
+  ];
+}
+
+$("wizardForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const inp = {
+    region: $("wRegion").value,
+    soil: $("wSoilType").value,
+    ph: $("wPh").value,
+    crop: $("wCrop").value,
+    irr: $("wIrrigation").value,
+    challenge: $("wChallenge").value
+  };
+  const c = wizardClassify(inp);
+  const prod = wizardProduct(inp, c);
+  const prodInfo = PRODUCTS.find(p => p.name === prod.name);
+  const steps = wizardSteps(c, prod.name);
+  const notes = wizardNotes(c);
+  const li = "background:rgba(4,23,12,0.7); padding:0.625rem; border-radius:0.5rem; border:1px solid #1e293b;";
+
+  $("wizardOutput").innerHTML = `
+    <div style="display:flex; flex-direction:column; gap:1rem;">
+      <div class="row-between" style="padding-bottom:0.75rem; border-bottom:1px solid rgba(163,230,53,0.3);">
+        <div style="min-width:0;">
+          <span class="eyebrow">Kural Tabanlı Saha Raporu</span>
+          <h3 style="font-size:1.125rem; font-weight:bold; color:#fff; margin:0.125rem 0 0;">${esc(inp.crop)} — Genel Uygulama Rehberi</h3>
+        </div>
+        <span style="font-size:0.75rem; font-weight:bold; padding:0.25rem 0.75rem; border-radius:9999px; background:#a3e635; color:#04170c;">RAPOR HAZIR</span>
+      </div>
+
+      <div style="background:rgba(20,83,45,0.7); padding:1rem; border-radius:0.75rem; border:1px solid rgba(34,197,94,0.4); font-size:0.8125rem;">
+        <div style="font-weight:bold; color:#a3e635; margin-bottom:0.25rem;">📍 Girilen Saha Profili</div>
+        <p style="color:#cbd5e1; margin:0; line-height:1.55;">
+          <b>Bölge:</b> ${esc(inp.region)} · <b>Toprak:</b> ${esc(inp.soil)} · <b>pH:</b> ${esc(inp.ph)} · <b>Ürün:</b> ${esc(inp.crop)} · <b>Sulama:</b> ${esc(inp.irr)} · <b>Sorun / hedef:</b> ${esc(inp.challenge)}
+        </p>
+      </div>
+
+      <div style="padding:0.75rem; background:rgba(15,23,42,0.9); border-radius:0.75rem; border:1px solid #1e293b; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+        <div style="min-width:0; flex:1 1 16rem;">
+          <span style="font-size:0.75rem; color:#94a3b8; display:block;">Eşleşen ürün önerisi</span>
+          <b style="font-size:0.9375rem; color:#a3e635;">${esc(prod.name)}</b>
+          <span style="font-size:0.8125rem; color:#cbd5e1; display:block; margin-top:0.25rem;"><b>Neden:</b> ${prod.why.map(esc).join("; ")}</span>
+          <span style="font-size:0.8125rem; color:#cbd5e1; display:block; margin-top:0.25rem;"><b>Doz:</b> Etiketteki dozu esas alın (katalog: ${esc(prodInfo ? prodInfo.dose : "-")}).</span>
+        </div>
+        <button type="button" data-open="offer-modal" data-prod="${esc(prod.name)}" class="btn-primary" style="font-size:0.8125rem;">
+          Ürün Teklifi Al
+        </button>
+      </div>
+
+      <div>
+        <h4 style="font-size:0.875rem; font-weight:bold; color:#fff; margin:0 0 0.5rem;">🌿 Uygulama Adımları</h4>
+        <ol style="display:flex; flex-direction:column; gap:0.5rem; font-size:0.8125rem; color:#cbd5e1; padding-left:0; list-style:none; margin:0; line-height:1.5;">
+          ${steps.map((s, i) => `<li style="${li}"><b>${esc(String(i + 1))}. Adım (${esc(s.t)}):</b> ${esc(s.d)}</li>`).join("")}
+        </ol>
+      </div>
+
+      <div>
+        <h4 style="font-size:0.875rem; font-weight:bold; color:#fff; margin:0 0 0.5rem;">📝 Seçimlerinize Göre Dikkat Notları</h4>
+        <ul style="display:flex; flex-direction:column; gap:0.375rem; font-size:0.8125rem; color:#cbd5e1; padding-left:1.1rem; margin:0; line-height:1.5;">
+          ${notes.map(n => `<li><b style="color:#e2e8f0;">${esc(n.k)}:</b> ${esc(n.t)}</li>`).join("")}
+        </ul>
+      </div>
+
+      <div style="padding:0.75rem; background:rgba(20,83,45,0.4); border-radius:0.75rem; border:1px dashed rgba(34,197,94,0.4); font-size:0.8125rem;">
+        <div style="font-weight:bold; color:#a3e635; margin-bottom:0.25rem;">🧪 Kontrollü deneme tasarımı</div>
+        <p style="color:#cbd5e1; margin:0; line-height:1.5;">
+          Arazinizin <b>2 dönümlük</b> kısmını "Kontrol Parseli" (mevcut yönteminiz), yanındaki eşdeğer <b>2 dönümlük</b> kısmını "KB Uygulama Parseli" olarak ayırın. Hasattan sonra iki parselin verimini aşağıdaki <a href="#trial-analysis" style="color:#a3e635;">Deneme Analizi</a> bölümüne girin; en az 3 eşleştirilmiş ölçümle %95 güven aralığı hesaplanır.
+        </p>
+      </div>
+      <p style="font-size:0.75rem; color:#94a3b8; margin:0;">Bu rapor önceden yazılmış kurallardan oluşur; sonucu garanti etmez. Toprak analizi, ürün etiketi ve il/ilçe tarım müdürlüğü görüşü esas alınmalıdır.</p>
+    </div>
+  `;
+});
+
+// Critical Value Table for t-distribution at 95% Confidence Level (two-tailed, alpha=0.05)
+const T_CRIT = {
+  1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571,
+  6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228,
+  11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131,
+  16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086,
+  25: 2.060, 30: 2.042, 40: 2.021, 60: 2.000, 120: 1.980
+};
+
+function getTCrit(df) {
+  if (df <= 0) return 0;
+  if (T_CRIT[df]) return T_CRIT[df];
+  const keys = Object.keys(T_CRIT).map(Number).sort((a,b) => a-b);
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (df > keys[i] && df < keys[i+1]) return T_CRIT[keys[i]];
+  }
+  return 1.96;
+}
+
+// ===== BİLGİ BANKASI MAKALELERİ =====
+const CAT_LABELS = { metodoloji: "Deneme Metodolojisi", "üye": "Üye Rehberi", hukuk: "Mevzuat" };
+const KB_ARTICLES = [
+  {
+    id: 1,
+    cat: "metodoloji",
+    title: "Eşleştirilmiş Kontrol Deneme Tasarımı Esasları",
+    desc: "Toprak tipi, eğim ve sulama koşulları aynı olan iki komşu parselde yapılan karşılaştırmanın temel kuralları.",
+    tags: ["Eşleştirilmiş Deneme", "Deneme Tasarımı", "Metodoloji"],
+    date: "2026-03-01",
+    body: [
+      "Eşleştirilmiş denemede her ölçüm çifti, birbirine komşu ve koşulları benzer iki parselden oluşur: biri mevcut yönteminizle (kontrol), diğeri KB uygulamasıyla. İki parsel arasındaki tek fark denenen uygulama olmalıdır.",
+      "Parselleri seçerken toprak tipi, eğim, ön bitki, sulama ve gübreleme geçmişinin aynı olmasına dikkat edin. Ekim tarihi, çeşit, tohum miktarı ve diğer bakım işlemleri iki parselde aynı yapılmalıdır.",
+      "Analizde her çiftin farkı (KB − kontrol) kullanılır; böylece tarladan tarlaya değişen verim düzeyi karşılaştırmayı bozmaz. Yorum için en az 3, mümkünse daha fazla eşleştirilmiş çift gerekir ve farklı ürünler ayrı değerlendirilir.",
+      "Mümkünse hangi parselin uygulama alacağını kura ile belirleyin; böylece bilinçsiz seçim (ör. hep daha iyi görünen parseli seçmek) sonucu etkilemez."
+    ]
+  },
+  {
+    id: 2,
+    cat: "metodoloji",
+    title: "%95 Güven Aralığı (d̄ ± t·SE) Nasıl Yorumlanır?",
+    desc: "Eşleştirilmiş farkların güven aralığı sıfırı (0) kapsadığında neden verim farkı iddia edilemez?",
+    tags: ["İstatistik", "Güven Aralığı", "t-Testi"],
+    date: "2026-02-25",
+    body: [
+      "Her çiftin farkı d = KB − kontrol olarak hesaplanır. d̄ farkların ortalaması, s ise standart sapmasıdır. Standart hata SE = s / √n ve aralık d̄ ± t·SE ile bulunur; t değeri ölçüm sayısına (n − 1 serbestlik derecesi) bağlıdır.",
+      "Aralığın tamamı sıfırın üzerindeyse, bu ölçümlerde KB parseli ortalama olarak daha yüksek verim vermiştir. Tamamı sıfırın altındaysa KB parseli ortalama olarak daha düşük verim vermiştir.",
+      "Aralık sıfırı kapsarsa fark gösterilemez: gerçek fark olumlu da olumsuz da olabilir. Bu, ürünün etkisiz olduğu anlamına gelmez; mevcut verilerin karar için yetmediğini gösterir. Daha fazla eşleştirilmiş ölçüm genellikle aralığı daraltır.",
+      "Sonuç yalnızca girilen ölçümleri temsil eder; başka yıl, bölge veya üründe aynı sonucun çıkacağı garanti edilemez."
+    ]
+  },
+  {
+    id: 3,
+    cat: "üye",
+    title: "Saha Hasat Ölçümü Alırken Dikkat Edilecek Noktalar",
+    desc: "Kenar etkisinden (edge effect) kaçınarak parsellerin iç kısımlarından m² bazlı tartım alma kılavuzu.",
+    tags: ["Saha Ölçümü", "Hasat", "Tartım"],
+    date: "2026-02-10",
+    body: [
+      "Parsel kenarları komşu alanlardan, yoldan veya sulama farkından etkilenir (kenar etkisi). Bu yüzden ölçümü parselin iç kısmından alın; her kenardan birkaç sıra veya 1–2 m içeride kalın.",
+      "İç alanda ölçüm alanını şerit metreyle belirleyin (ör. 10 m²) ve aynı büyüklükte birden fazla örnek alan seçin. Her örnek alanın ürününü ayrı biçip tartın, sonra ortalamasını alın.",
+      "Tartımı aynı terazi ile ve iki parselde aynı gün yapın; tane nemi gibi farkları not edin. Örnek alandan kg/dönüme çevirmek için: kg/dönüm = örnek kg × 1000 / örnek alan (m²).",
+      "Kontrol ve KB parselini aynı yöntemle ölçün ve her çifti Deneme Analizi bölümüne ayrı bir kayıt olarak girin."
+    ]
+  },
+  {
+    id: 4,
+    cat: "hukuk",
+    title: "Gübre Etiketi, Kayıt ve Etki Beyanında Genel İlkeler",
+    desc: "Tarımsal ürünlerde etiket bilgisi, kayıt / tescil numarası ve verim beyanı konusunda dikkat edilecek genel ilkeler.",
+    tags: ["Mevzuat", "Etiket", "Şeffaflık"],
+    date: "2026-01-15",
+    body: [
+      "Gübre ve benzeri tarımsal girdilerin piyasaya arzı Tarım ve Orman Bakanlığı mevzuatına tabidir. Hangi ürünün hangi kayıt veya tescil işlemine tabi olduğu ürün türüne göre değişir; güncel kurallar Bakanlığın resmi kaynaklarından kontrol edilmelidir.",
+      "Ürün tanıtımında etiket ve resmi belgede yer alan bilgiler kullanılmalıdır. Bir kayıt / tescil numarası belirtilecekse, belgedeki numara ile aynı olmalı ve ürünle birlikte gösterilmelidir.",
+      "Kanıtı olmayan verim artışı, tasarruf oranı veya kesin sonuç vaadi tüketiciyi yanıltabilir. Etkiye dair bir beyan yapılacaksa, dayandığı deneme ve ölçüm bilgisinin açıkça belirtilmesi iyi bir uygulamadır."
+    ],
+    note: "Bu metin hukuki görüş değildir; yayından önce bir uzmana okutulmalıdır."
+  }
+];
+
+let currentCategory = "all";
+let searchQuery = "";
+const expandedArticles = new Set();
+
+function articleText(art) {
+  return lowerTr([art.title, art.desc, art.tags.join(" "), art.body.join(" "), art.note || ""].join(" "));
+}
+
+function renderArticles() {
+  const container = $("articlesGrid");
+  const noFound = $("noArticlesFound");
+
+  const filtered = KB_ARTICLES.filter(art => {
+    const matchesCat = currentCategory === "all" || art.cat === currentCategory;
+    const matchesSearch = searchQuery === "" || articleText(art).includes(searchQuery);
+    return matchesCat && matchesSearch;
+  });
+
+  const info = $("searchInfo");
+  if (searchQuery) {
+    info.innerHTML = filtered.length
+      ? `${esc(String(filtered.length))} rehber bulundu · <a href="#kb-sec" style="color:#a3e635;">Bilgi Bankası'nda gör</a>`
+      : "Eşleşen rehber bulunamadı.";
+  } else info.textContent = "";
+
+  noFound.hidden = filtered.length !== 0;
+  container.innerHTML = filtered.map(art => {
+    const open = expandedArticles.has(art.id);
+    const bid = "artBody-" + art.id;
+    return `
+    <article class="glass-card card">
+      <div>
+        <div class="row-between" style="margin-bottom:0.75rem;">
+          <span class="pill">${esc(CAT_LABELS[art.cat] || art.cat)}</span>
+          <span style="font-size:0.75rem; color:#94a3b8; font-weight:500;">${esc(art.date)}</span>
+        </div>
+        <h3 style="font-size:1.125rem; font-weight:bold; color:#fff; margin:0 0 0.5rem; line-height:1.4;">${esc(art.title)}</h3>
+        <p style="color:#cbd5e1; font-size:0.8125rem; margin:0 0 0.75rem; line-height:1.5;">${esc(art.desc)}</p>
+        <div id="${bid}" class="art-body"${open ? "" : " hidden"}>
+          ${art.body.map(p => `<p>${esc(p)}</p>`).join("")}
+          ${art.note ? `<p class="art-note">⚠️ ${esc(art.note)}</p>` : ""}
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.75rem;">
+        <button type="button" class="more-btn" data-art="${esc(String(art.id))}" aria-expanded="${open}" aria-controls="${bid}">${open ? "Kapat" : "Devamını oku"}</button>
+        <div style="display:flex; flex-wrap:wrap; gap:0.375rem;">
+          ${art.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join("")}
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+$("articlesGrid").addEventListener("click", e => {
+  const btn = e.target.closest("[data-art]");
+  if (!btn) return;
+  const id = Number(btn.dataset.art);
+  if (expandedArticles.has(id)) expandedArticles.delete(id); else expandedArticles.add(id);
+  const open = expandedArticles.has(id);
+  const body = $("artBody-" + id);
+  if (body) body.hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
+  btn.textContent = open ? "Kapat" : "Devamını oku";
+});
+
+$("globalSearch").addEventListener("input", e => {
+  searchQuery = lowerTr(e.target.value).trim();
+  $("searchResetBtn").hidden = searchQuery === "";
+  renderArticles();
+});
+
+$("searchResetBtn").addEventListener("click", () => {
+  $("globalSearch").value = "";
+  searchQuery = "";
+  $("searchResetBtn").hidden = true;
+  renderArticles();
+  $("globalSearch").focus();
+});
+
+document.querySelectorAll("#categoryPills .cat-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#categoryPills .cat-btn").forEach(b => {
+      b.classList.toggle("on", b === btn);
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    currentCategory = btn.dataset.cat;
+    renderArticles();
+  });
+});
+
+// ===== ÜRÜN KATALOĞU =====
+// tescilNo: resmi kayıt / tescil numarası. Boşsa kartta rozet gösterilmez.
+const PRODUCTS = [
+  {
+    name: "KB Bio-Gel",
+    tag: "Toprak Düzenleyici",
+    tescilNo: "",
+    desc: "Jel yapılı toprak düzenleyici. Kullanım zamanı, dozu ve uygulama şekli ürün etiketine göre belirlenir.",
+    dose: "1.0 - 1.5 L / Dönüm",
+    features: ["Toprak düzenleyici", "Toprağa uygulanır", "Etiket talimatına göre kullanım"]
+  },
+  {
+    name: "KB Liquid Organic",
+    tag: "Sıvı Organik Gübre",
+    tescilNo: "",
+    desc: "Sıvı organik gübre. İçerik, doz ve uygulama dönemi için ürün etiketini okuyun.",
+    dose: "2.0 - 2.5 L / Dönüm",
+    features: ["Sıvı organik gübre", "Yapraktan veya damla ile", "Gelişim döneminde uygulama"]
+  },
+  {
+    name: "KB Nitro-Boost",
+    tag: "Biyolojik Aşılayıcı",
+    tescilNo: "",
+    desc: "Mikrobiyal içerikli biyolojik aşılayıcı. Saklama ve uygulama koşulları ürün etiketinde belirtilir.",
+    dose: "1.0 L / Dönüm",
+    features: ["Biyolojik aşılayıcı", "Toprağa veya sulama suyuyla", "Saklama koşullarına dikkat"]
+  }
+];
+
+function renderProducts() {
+  $("productsGrid").innerHTML = PRODUCTS.map(p => `
+    <div class="glass-card card">
+      <div>
+        <div class="row-between" style="margin-bottom:0.75rem;">
+          <span class="pill" style="background:#1e293b; border-color:#334155;">${esc(p.tag)}</span>
+          ${p.tescilNo ? `<span class="pill">Tescil No: ${esc(p.tescilNo)}</span>` : ""}
+        </div>
+        <h3 style="font-size:1.25rem; font-weight:bold; color:#fff; margin:0 0 0.5rem;">${esc(p.name)}</h3>
+        <p style="color:#cbd5e1; font-size:0.8125rem; margin:0 0 1rem; line-height:1.5;">${esc(p.desc)}</p>
+        <ul style="display:flex; flex-direction:column; gap:0.375rem; margin:0 0 1rem; padding-left:0; list-style:none; font-size:0.8125rem; color:#cbd5e1;">
+          ${p.features.map(f => `<li>✓ ${esc(f)}</li>`).join("")}
+        </ul>
+        <p style="font-size:0.8125rem; color:#e2e8f0; margin:0; padding:0.5rem 0.75rem; background:rgba(4,23,12,0.7); border:1px solid #1e293b; border-radius:0.5rem; line-height:1.5;">
+          <b>Etiket dozu:</b> ${esc(p.dose)}, uygulamadan önce etiketi okuyun.
+        </p>
+      </div>
+      <div class="row-between" style="border-top:1px solid #1e293b; padding-top:1rem;">
+        <b style="font-size:0.875rem; color:#fff;">Fiyat: teklif ile</b>
+        <button type="button" data-open="offer-modal" data-prod="${esc(p.name)}" class="btn-primary" style="font-size:0.8125rem;">
+          Teklif Al
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+// ===== SAHA DENEME VERİLERİ VE İSTATİSTİK =====
+const STORAGE_KEY = "kb_toprak_trials_v4";
+const OLD_STORAGE_KEY = "kb_toprak_trials_v3";
+// Eski sürümün otomatik eklediği örnek kayıtlar (taşımada "sample" olarak işaretlenir)
+const OLD_AUTO_SAMPLES = [
+  ["Buğday", "Flamura-85", "Elazığ / Merkez", "2026 Bahar", 410, 455],
+  ["Buğday", "Flamura-85", "Elazığ / Kovancılar", "2026 Bahar", 395, 430],
+  ["Buğday", "Esperanza", "Malatya / Yazıhan", "2026 Bahar", 450, 485],
+  ["Mısır", "Pioneer 1188", "Adana / Ceyhan", "2025 Yaz", 1250, 1310]
+];
+// "Örnek veri yükle" ile eklenenler (Buğday n=5 olsun diye 2 kayıt daha)
+const SAMPLE_SET = OLD_AUTO_SAMPLES.concat([
+  ["Buğday", "Flamura-85", "Elazığ / Baskil", "2026 Bahar", 420, 438],
+  ["Buğday", "Esperanza", "Malatya / Battalgazi", "2026 Bahar", 430, 426]
+]);
+
+function newId() {
+  return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function isValidTrial(t) {
+  return !!t && typeof t === "object" &&
+    Number.isFinite(t.ctrl) && Number.isFinite(t.kb) && t.ctrl >= 0 && t.kb >= 0;
+}
+function normalizeTrial(t, used) {
+  let id = (typeof t.id === "string" || typeof t.id === "number") ? String(t.id) : "";
+  if (!id || used.has(id)) id = newId();
+  used.add(id);
+  return {
+    id,
+    crop: String(t.crop == null ? "" : t.crop),
+    variety: String(t.variety == null ? "" : t.variety),
+    region: String(t.region == null ? "" : t.region),
+    season: String(t.season == null ? "" : t.season),
+    ctrl: t.ctrl,
+    kb: t.kb,
+    sample: t.sample === true
+  };
+}
+function isOldAutoSample(t) {
+  return OLD_AUTO_SAMPLES.some(s => t.crop === s[0] && t.variety === s[1] && t.region === s[2] &&
+    t.season === s[3] && t.ctrl === s[4] && t.kb === s[5]);
+}
+
+// v3 -> v4 tek seferlik taşıma (v3 olduğu gibi bırakılır)
+(function migrateTrials() {
+  try {
+    if (localStorage.getItem(STORAGE_KEY) !== null) return;
+    const raw = localStorage.getItem(OLD_STORAGE_KEY);
+    if (raw === null) return;
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return;
+    const used = new Set();
+    const out = arr.filter(isValidTrial).map(t => {
+      const n = normalizeTrial(t, used);
+      if (isOldAutoSample(t)) n.sample = true;
+      return n;
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(out));
+  } catch (e) {}
+})();
+
+function getStoredTrials() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (!Array.isArray(arr)) return [];
+    const used = new Set();
+    const out = arr.filter(isValidTrial).map(t => normalizeTrial(t, used));
+    // Eksik / tekrar eden kimlik yeniden üretildiyse kalıcı yap (silme kimliğe göre çalışır)
+    if (out.length !== arr.length || out.some((t, i) => String(arr[i].id) !== t.id)) saveTrials(out);
+    return out;
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveTrials(trials) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(trials));
+  } catch (e) {}
+}
+
+function groupTrials(trials) {
+  const map = new Map();
+  trials.forEach(t => {
+    const key = lowerTr(t.crop.trim());
+    if (!map.has(key)) map.set(key, { key, label: t.crop.trim() || "(ürün adı yok)", rows: [] });
+    map.get(key).rows.push(t);
+  });
+  return [...map.values()].sort((a, b) => b.rows.length - a.rows.length || a.label.localeCompare(b.label, "tr"));
+}
+
+let selectedGroup = null;
+let lastChart = { state: "few" };
+
+function computeStats(rows) {
+  const n = rows.length;
+  if (n < 3) return { state: "few", n };
+  const diffs = rows.map(t => t.kb - t.ctrl);
+  const mean = diffs.reduce((a, b) => a + b, 0) / n;
+  const sd = Math.sqrt(diffs.reduce((sq, d) => sq + Math.pow(d - mean, 2), 0) / (n - 1));
+  if (!(sd > 1e-9)) return { state: "flat", n, mean, sd: 0 };
+  const se = sd / Math.sqrt(n);
+  const tCrit = getTCrit(n - 1);
+  const lo = mean - tCrit * se, hi = mean + tCrit * se;
+  const state = lo > 0 ? "pos" : hi < 0 ? "neg" : "zero";
+  return { state, n, mean, sd, lo, hi };
+}
+
+const STATE_STYLE = {
+  few:  { bg: "rgba(30,41,59,0.6)",   bd: "#334155",               fg: "#cbd5e1", c: "#94a3b8" },
+  flat: { bg: "rgba(30,41,59,0.6)",   bd: "#334155",               fg: "#cbd5e1", c: "#94a3b8" },
+  pos:  { bg: "rgba(20,83,45,0.4)",   bd: "rgba(34,197,94,0.5)",   fg: "#bbf7d0", c: "#a3e635" },
+  neg:  { bg: "rgba(127,29,29,0.4)",  bd: "rgba(248,113,113,0.5)", fg: "#fecaca", c: "#f87171" },
+  zero: { bg: "rgba(120,53,15,0.35)", bd: "rgba(245,158,11,0.5)",  fg: "#fde68a", c: "#f59e0b" }
+};
+
+function renderStats(group) {
+  const rows = group ? group.rows : [];
+  const st = computeStats(rows);
+  $("sampleCountBadge").textContent = `n = ${st.n} ölçüm`;
+  $("sampleWarn").hidden = !rows.some(r => r.sample);
+
+  const card = $("statStatusCard");
+  const sty = STATE_STYLE[st.state];
+  card.style.background = sty.bg;
+  card.style.border = "1px solid " + sty.bd;
+  card.style.color = sty.fg;
+
+  const range = st.lo !== undefined ? `${esc(fmtNum(st.lo))} – ${esc(fmtNum(st.hi))}` : "";
+  const nTxt = esc(String(st.n));
+  let title = "", text = "";
+  if (st.state === "few") {
+    title = "⏳ Yetersiz veri (en az 3 eşleştirilmiş ölçüm gerekir)";
+    text = group
+      ? `Seçili üründe (${esc(group.label)}) şu an n = ${nTxt} ölçüm var.`
+      : "Henüz ölçüm yok. Kendi ölçümünüzü girin veya aracı denemek için “Örnek veri yükle” düğmesini kullanın.";
+  } else if (st.state === "flat") {
+    title = "ℹ️ Tüm farklar aynı";
+    text = "Tüm farklar aynı; aralık hesaplanamaz, daha fazla ölçüm gerekli.";
+  } else if (st.state === "pos") {
+    title = "✅ KB parselinde pozitif fark";
+    text = `Bu ölçümlerde KB parselinde ortalama ${esc(fmtSigned(st.mean))} kg/dönüm fark var (n=${nTxt}, %95 aralık ${range}). Sonuç yalnızca girilen ölçümlere dayanır.`;
+  } else if (st.state === "neg") {
+    title = "🔻 KB parselinde daha düşük verim";
+    text = `Bu ölçümlerde KB parselinde ortalama ${esc(fmtNum(Math.abs(st.mean)))} kg/dönüm daha düşük verim var (n=${nTxt}, %95 aralık ${range}). Sonuç yalnızca girilen ölçümlere dayanır.`;
+  } else {
+    title = "❓ Fark belirsiz";
+    text = `Fark belirsiz: %95 aralık (${range}) sıfırı kapsıyor; ürünün etkisi bu verilerle gösterilemez.`;
+  }
+  card.innerHTML = `
+    <div style="font-weight:bold; font-size:0.9375rem; margin-bottom:0.25rem;">${title}</div>
+    <p style="font-size:0.8125rem; margin:0; line-height:1.5;">${text}</p>`;
+
+  const hasMean = st.mean !== undefined;
+  $("mMeanDiff").textContent = hasMean ? fmtSigned(st.mean) + " kg" : "-";
+  $("mStdDev").textContent = hasMean ? fmtNum(st.sd) : "-";
+  $("mCiLower").textContent = st.lo !== undefined ? fmtNum(st.lo) : "-";
+  $("mCiUpper").textContent = st.hi !== undefined ? fmtNum(st.hi) : "-";
+
+  lastChart = st;
+  renderCiChart(st);
+}
+
+// Satır içi SVG güven aralığı grafiği (harici kütüphane yok)
+function renderCiChart(st) {
+  const box = $("ciChart");
+  if (!st || !(st.state === "pos" || st.state === "neg" || st.state === "zero")) {
+    box.innerHTML = `<div class="ci-empty">${st && st.state === "flat"
+      ? "Farklar aynı olduğu için aralık çizilemiyor."
+      : "Grafik için seçili üründe en az 3 eşleştirilmiş ölçüm gerekir."}</div>`;
+    return;
+  }
+  const W = Math.max(280, Math.round(box.clientWidth || 600)), H = 160;
+  const padL = 28, padR = 28;
+  let dmin = Math.min(st.lo, 0), dmax = Math.max(st.hi, 0);
+  const span = Math.max(dmax - dmin, 1);
+  dmin -= span * 0.12; dmax += span * 0.12;
+  const x = v => padL + (v - dmin) / (dmax - dmin) * (W - padL - padR);
+  const col = STATE_STYLE[st.state].c;
+  const xl = x(st.lo), xh = x(st.hi), xm = x(st.mean), x0 = x(0);
+  const clampX = v => Math.min(W - 4, Math.max(4, v));
+  const label = `Güven aralığı grafiği: %95 aralık ${fmtNum(st.lo)} ile ${fmtNum(st.hi)} kg/dönüm arası, ortalama fark ${fmtSigned(st.mean)} kg/dönüm, n=${st.n}.`;
+  box.innerHTML = `
+  <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(label)}" style="font-family:Inter,system-ui,sans-serif;">
+    <line x1="${padL}" y1="132" x2="${W - padR}" y2="132" stroke="#475569" stroke-width="1"/>
+    <line x1="${x0}" y1="126" x2="${x0}" y2="138" stroke="#e2e8f0" stroke-width="1.5"/>
+    <line x1="${x0}" y1="24" x2="${x0}" y2="106" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="${x0}" y="16" fill="#e2e8f0" font-size="13" font-weight="700" text-anchor="middle">0</text>
+    <rect x="${xl}" y="64" width="${Math.max(xh - xl, 1)}" height="32" rx="4" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="1.5"/>
+    <line x1="${xl}" y1="80" x2="${xh}" y2="80" stroke="${col}" stroke-width="2"/>
+    <line x1="${xl}" y1="56" x2="${xl}" y2="104" stroke="${col}" stroke-width="2"/>
+    <line x1="${xh}" y1="56" x2="${xh}" y2="104" stroke="${col}" stroke-width="2"/>
+    <circle cx="${xm}" cy="80" r="7" fill="${col}" stroke="#04170c" stroke-width="2"/>
+    <text x="${clampX(xm)}" y="48" fill="${col}" font-size="13" font-weight="700" text-anchor="middle">d̄ ${esc(fmtSigned(st.mean))}</text>
+    <text x="${clampX(xl - 4)}" y="120" fill="#cbd5e1" font-size="12" text-anchor="end">${esc(fmtNum(st.lo))}</text>
+    <text x="${clampX(xh + 4)}" y="120" fill="#cbd5e1" font-size="12" text-anchor="start">${esc(fmtNum(st.hi))}</text>
+    <text x="${padL}" y="152" fill="#94a3b8" font-size="12" text-anchor="start">${esc(fmtNum(dmin))}</text>
+    <text x="${W - padR}" y="152" fill="#94a3b8" font-size="12" text-anchor="end">${esc(fmtNum(dmax))}</text>
+  </svg>`;
+}
+
+let ciResizeT = null;
+window.addEventListener("resize", () => {
+  clearTimeout(ciResizeT);
+  ciResizeT = setTimeout(() => renderCiChart(lastChart), 150);
+});
+
+function renderTable(trials) {
+  const tbody = $("trialTableBody");
+  if (trials.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:1.5rem; color:#94a3b8;">Henüz kaydedilmiş saha deneme ölçümü yok. Yukarıdaki formdan ölçüm ekleyin veya “Örnek veri yükle” ile aracı deneyin.</td></tr>`;
+    return;
+  }
+  const isSel = t => lowerTr(t.crop.trim()) === selectedGroup;
+  const ordered = trials.filter(isSel).concat(trials.filter(t => !isSel(t)));
+  tbody.innerHTML = ordered.map(t => {
+    const diff = t.kb - t.ctrl;
+    const diffColor = diff > 0 ? "#a3e635" : diff < 0 ? "#f87171" : "#94a3b8";
+    return `
+      <tr class="${isSel(t) ? "row-sel" : ""}">
+        <td style="font-weight:600; color:#fff;">${esc(t.crop)}${t.sample ? `<span class="badge-sample">ÖRNEK</span>` : ""} <span style="color:#94a3b8; font-weight:normal;">(${esc(t.variety)})</span></td>
+        <td>${esc(t.region)} / ${esc(t.season)}</td>
+        <td>${esc(fmtNum(t.ctrl))} kg</td>
+        <td style="color:#a3e635; font-weight:600;">${esc(fmtNum(t.kb))} kg</td>
+        <td style="color:${diffColor}; font-weight:bold;">${esc(fmtSigned(diff))} kg</td>
+        <td style="text-align:right;">
+          <button type="button" class="icon-btn" data-del="${esc(t.id)}" aria-label="Ölçümü sil" title="Ölçümü sil">🗑️</button>
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+function renderTrials() {
+  const trials = getStoredTrials();
+  const groups = groupTrials(trials);
+  if (!groups.some(g => g.key === selectedGroup)) selectedGroup = groups.length ? groups[0].key : null;
+
+  const sel = $("tGroup");
+  if (!groups.length) {
+    sel.innerHTML = `<option value="">Henüz ölçüm yok</option>`;
+    sel.disabled = true;
+  } else {
+    sel.disabled = false;
+    sel.innerHTML = groups.map(g =>
+      `<option value="${esc(g.key)}"${g.key === selectedGroup ? " selected" : ""}>${esc(g.label)} (n=${esc(String(g.rows.length))})</option>`
+    ).join("");
+    sel.value = selectedGroup;
+  }
+  renderStats(groups.find(g => g.key === selectedGroup) || null);
+  renderTable(trials);
+  $("removeSamplesBtn").hidden = !trials.some(t => t.sample);
+}
+
+$("tGroup").addEventListener("change", e => {
+  selectedGroup = e.target.value;
+  renderTrials();
+});
+
+function parseYield(s) {
+  const v = String(s).trim().replace(/\s/g, "").replace(",", ".");
+  if (v === "") return { err: "empty" };
+  if (/^-/.test(v)) return { err: "neg" };
+  if (!/^\d+(\.\d+)?$/.test(v)) return { err: "nan" };
+  return { val: Number(v) };
+}
+
+$("trialForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const err = $("tErr");
+  const showErr = (msg, el) => {
+    err.textContent = msg;
+    err.hidden = false;
+    if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); }
+  };
+  ["tCrop", "tVariety", "tRegion", "tSeason", "tCtrl", "tKb"].forEach(id => $(id).removeAttribute("aria-invalid"));
+  err.hidden = true;
+
+  const crop = $("tCrop").value.trim();
+  const variety = $("tVariety").value.trim();
+  const region = $("tRegion").value.trim();
+  const season = $("tSeason").value.trim();
+  const textFields = [["tCrop", crop], ["tVariety", variety], ["tRegion", region], ["tSeason", season]];
+  const missing = textFields.find(f => !f[1]);
+  if (missing) return showErr("Lütfen ürün, çeşit, bölge ve sezon alanlarını doldurun.", $(missing[0]));
+
+  const msgs = {
+    empty: "Kontrol ve KB parseli verimini girin.",
+    neg: "Verim negatif olamaz.",
+    nan: "Geçerli bir sayı girin (ör. 420 veya 420,5)."
+  };
+  const pc = parseYield($("tCtrl").value), pk = parseYield($("tKb").value);
+  if (pc.err) return showErr("Kontrol parseli: " + msgs[pc.err], $("tCtrl"));
+  if (pk.err) return showErr("KB parseli: " + msgs[pk.err], $("tKb"));
+
+  const trials = getStoredTrials();
+  trials.push({ id: newId(), crop, variety, region, season, ctrl: pc.val, kb: pk.val, sample: false });
+  saveTrials(trials);
+  selectedGroup = lowerTr(crop);
+  renderTrials();
+
+  // Ürün / çeşit / bölge / sezon dolu kalır; yalnızca iki sayı temizlenir
+  $("tCtrl").value = "";
+  $("tKb").value = "";
+  $("tCtrl").focus();
+});
+
+$("trialTableBody").addEventListener("click", e => {
+  const btn = e.target.closest("[data-del]");
+  if (!btn) return;
+  if (!confirm("Bu ölçümü silmek istediğinize emin misiniz?")) return;
+  const id = btn.dataset.del;
+  saveTrials(getStoredTrials().filter(t => t.id !== id));
+  renderTrials();
+});
+
+$("loadSamplesBtn").addEventListener("click", () => {
+  const trials = getStoredTrials().filter(t => !t.sample);
+  SAMPLE_SET.forEach(s => trials.push({
+    id: newId(), crop: s[0], variety: s[1], region: s[2], season: s[3], ctrl: s[4], kb: s[5], sample: true
+  }));
+  saveTrials(trials);
+  selectedGroup = null;
+  renderTrials();
+});
+
+$("removeSamplesBtn").addEventListener("click", () => {
+  saveTrials(getStoredTrials().filter(t => !t.sample));
+  renderTrials();
+  $("loadSamplesBtn").focus();
+});
+
+$("clearDataBtn").addEventListener("click", () => {
+  if (!confirm("Tüm saha deneme verilerini sıfırlamak istediğinize emin misiniz? Bu işlem geri alınamaz.")) return;
+  saveTrials([]);
+  selectedGroup = null;
+  renderTrials();
+});
+
+// CSV: noktalı virgül ayraçlı, UTF-8 BOM, virgüllü ondalık
+function csvCell(v) {
+  let s = String(v);
+  if (/^[=+\-@]/.test(s)) s = "'" + s; // formül enjeksiyonunu önle
+  return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function csvNum(x) {
+  return ((Math.round(x * 100) / 100) || 0).toLocaleString("tr-TR", { maximumFractionDigits: 2, useGrouping: false });
+}
+$("csvBtn").addEventListener("click", () => {
+  const trials = getStoredTrials();
+  const lines = ["Ürün;Çeşit;Bölge;Sezon;Kontrol (kg/da);KB (kg/da);Fark (kg/da);Örnek"];
+  trials.forEach(t => lines.push([
+    csvCell(t.crop), csvCell(t.variety), csvCell(t.region), csvCell(t.season),
+    csvNum(t.ctrl), csvNum(t.kb), csvNum(t.kb - t.ctrl), t.sample ? "Evet" : "Hayır"
+  ].join(";")));
+  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "kb-toprak-denemeler.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+// ===== SSS =====
+const FAQS = [
+  ["Saha Analiz Sihirbazı nasıl çalışır?", "Sihirbaz kural tabanlıdır: seçtiğiniz bölge, toprak yapısı, pH, ürün, sulama yöntemi ve saha sorununa göre önceden yazılmış kurallardan uygun ürün önerisini, uygulama adımlarını ve dikkat notlarını bir araya getirir. Sonucu garanti etmez; toprak analizi, ürün etiketi ve uzman görüşünün yerini tutmaz."],
+  ["Neden hazır verim oranı vermiyorsunuz?", "Verim; toprak, iklim, çeşit, sulama, bakım ve yıl koşullarına göre değişir. Sizin tarlanızda ölçülmemiş bir oran yanıltıcı olur. Bu yüzden sayfada hazır verim veya tasarruf oranı yoktur; sonuçlar yalnızca sizin girdiğiniz eşleştirilmiş ölçümlerden hesaplanır."],
+  ["%95 güven aralığı sıfırı kapsadığında ne anlama gelir?", "Güven aralığı sıfırı kapsıyorsa (örneğin −15 ile +30 kg/dönüm arası), gerçek farkın olumlu mu olumsuz mu olduğu bu verilerle ayırt edilemez. Bu durumda ürünün etkisi gösterilemez; daha fazla eşleştirilmiş ölçüm gerekir."],
+  ["Kaç ölçüm gerekir?", "Aynı ürün için en az 3 eşleştirilmiş ölçüm (kontrol + KB parseli çifti) gerekir. Farklı ürünler birlikte hesaplanmaz; her ürün ayrı analiz edilir."],
+  ["Verilerim nerede saklanıyor?", "Ölçümler yalnızca bu tarayıcıda (localStorage) saklanır ve hiçbir sunucuya gönderilmez. Yedek almak için “CSV indir” düğmesini kullanabilirsiniz."],
+  ["Ürün fiyatları ve teklif süreci nasıl işler?", "Fiyatlar ve güncel etiket bilgileri işletmeden teklif ile alınır. Teklif formu, mesajınızı işletmenin WhatsApp numarasına hazır metin olarak aktarır; göndermeden önce kontrol edebilirsiniz."]
+];
+
+$("faqList").innerHTML = FAQS.map((f, i) => `
+  <div class="glass" style="border-radius:0.75rem; padding:1rem 1.25rem; border:1px solid #1e293b;">
+    <button type="button" class="faq-q" aria-expanded="false" aria-controls="faqAns-${i}" data-faq="${i}">
+      <span>${esc(f[0])}</span>
+      <span class="ico" aria-hidden="true">▼</span>
+    </button>
+    <p id="faqAns-${i}" class="faq-a" hidden>${esc(f[1])}</p>
+  </div>
+`).join("");
+
+$("faqList").addEventListener("click", e => {
+  const btn = e.target.closest("[data-faq]");
+  if (!btn) return;
+  const ans = $("faqAns-" + btn.dataset.faq);
+  const open = btn.getAttribute("aria-expanded") !== "true";
+  btn.setAttribute("aria-expanded", String(open));
+  ans.hidden = !open;
+});
+
+// ===== İLETİŞİM BİLGİLERİ (footer) =====
+(function renderContact() {
+  $("footName").textContent = ISLETME.ad || "KB TOPRAK";
+  const items = [];
+  if (ISLETME.telefon) items.push(`Tel: <a href="tel:${esc(ISLETME.telefon.replace(/[^\d+]/g, ""))}" style="color:#a3e635;">${esc(ISLETME.telefon)}</a>`);
+  if (ISLETME.eposta) items.push(`E-posta: <a href="mailto:${esc(ISLETME.eposta)}" style="color:#a3e635;">${esc(ISLETME.eposta)}</a>`);
+  if (ISLETME.adres) items.push(`Adres: ${esc(ISLETME.adres)}`);
+  $("footContact").innerHTML = items.join(" · ");
+  $("footContact").hidden = items.length === 0;
+})();
+
+// ===== MODAL =====
+const WA_NUMBER = String(ISLETME.whatsapp || "").replace(/\D/g, "");
+let modalOpener = null;
+
+function openModal(id, opener) {
+  const m = $(id);
+  if (!m) return;
+  modalOpener = opener || document.activeElement;
+  // Mobil menüden açıldıysa menü kapanır; odak kapanışta ☰ düğmesine döner
+  if (modalOpener && modalOpener.closest && modalOpener.closest("#mobileMenu")) modalOpener = $("menuBtn");
+  setMenu(false);
+  const noWa = !WA_NUMBER;
+  $("offerWarn").hidden = !noWa;
+  $("offerSubmit").disabled = noWa;
+  if (opener && opener.dataset.prod) {
+    const o = [...$("oProd").options].find(x => x.value === opener.dataset.prod);
+    if (o) $("oProd").value = o.value;
+  }
+  m.classList.add("open");
+  $("oName").focus();
+}
+function closeModals() {
+  const m = $("offer-modal");
+  if (!m.classList.contains("open")) return;
+  m.classList.remove("open");
+  if (modalOpener && document.contains(modalOpener)) modalOpener.focus();
+  modalOpener = null;
+}
+
+document.addEventListener("click", e => {
+  const openBtn = e.target.closest("[data-open]");
+  if (openBtn) { openModal(openBtn.dataset.open, openBtn); return; }
+  if (e.target.closest("[data-close]") || e.target.id === "offer-modal") closeModals();
+});
+
+document.addEventListener("keydown", e => {
+  const m = $("offer-modal");
+  if (e.key === "Escape") {
+    if (m.classList.contains("open")) { closeModals(); return; }
+    if ($("kbaiPanel").classList.contains("open")) { $("kbaiClose").click(); return; }
+    if ($("mobileMenu").classList.contains("open")) { setMenu(false); $("menuBtn").focus(); }
+  }
+  // Modal açıkken Tab odağı modal içinde kalsın
+  if (e.key === "Tab" && m.classList.contains("open")) {
+    const f = [...m.querySelectorAll("button, input, select, textarea, a[href]")].filter(el => !el.disabled && el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+$("offerForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!WA_NUMBER) {
+    $("offerWarn").hidden = false;
+    return;
+  }
+  const name = $("oName").value.trim();
+  const phone = $("oPhone").value.trim();
+  const city = $("oCity").value.trim();
+  const prod = $("oProd").value;
+  const desc = $("oDesc").value.trim();
+
+  const text = `Merhaba ${ISLETME.ad || "KB TOPRAK"} Yetkilisi,\n\n*Ad Soyad / Unvan:* ${name}\n*Telefon:* ${phone}\n*Konum:* ${city}\n*İlgilenilen Konu:* ${prod}\n*Mesaj:* ${desc}\n\nFiyat teklifi ve ürün etiket bilgisi hakkında bilgi almak istiyorum.`;
+  window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  closeModals();
+});
+
+// ===== TOPRAK ASİSTAN (HAZIR YANITLI YARDIMCI) =====
+// Anahtar kelime eşleşmesi tam kelime üzerinden yapılır (3 harf ve altı: birebir; daha uzun: kelime başı).
+(function() {
+  const panel = $("kbaiPanel");
+  const msgsBox = $("kbaiMsgs");
+  const input = $("kbaiInput");
+  const chipsBox = $("kbaiChips");
+
+  const CHIPS = ["Güven aralığı nedir?", "Saha denemesi nasıl kurulur?", "Hasatta nasıl tartım alınır?", "Elazığ ceviz için nelere dikkat edilir?"];
+
+  const TOPICS = [
+    { k: ["güven", "aralık", "aralığı", "aralığın", "ci", "istatistik", "anlamlı", "anlamlılık", "testi", "sapma"],
+      a: "%95 güven aralığı, eşleştirilmiş farkların (KB − kontrol) ortalaması için hesaplanan aralıktır: d̄ ± t·SE. Aralığın tamamı sıfırın üzerindeyse bu ölçümlerde KB parseli ortalama daha yüksek, tamamı altındaysa daha düşük verim vermiştir. Aralık sıfırı kapsarsa fark bu verilerle gösterilemez. Aynı ürün için en az 3 ölçüm gerekir." },
+    { k: ["hasat", "tartı", "tartım", "kenar", "biçim", "örnek alan"],
+      a: "Hasat ölçümünü parselin iç kısmından alın (kenardan 1–2 m içeride). Aynı büyüklükte birkaç örnek alan (ör. 10 m²) belirleyip ayrı tartın; kg/dönüm = örnek kg × 1000 / alan (m²). İki parseli aynı gün ve aynı teraziyle tartın." },
+    { k: ["deneme", "parsel", "kontrol", "eşleştir", "eşleştirilmiş", "kurulur", "kurulum", "tasarım"],
+      a: "Eşleştirilmiş denemede yan yana, koşulları benzer iki parsel seçilir: biri kontrol (mevcut yöntem), diğeri KB uygulaması. Çeşit, ekim tarihi, sulama ve bakım aynı olmalıdır. Hasatta her çiftin verimini Deneme Analizi bölümüne ayrı kayıt olarak girin." },
+    { k: ["veri", "ölçüm", "kayıt", "kaydet", "ekle", "csv", "sil", "sıfırla", "örnek"],
+      a: "Deneme Analizi bölümündeki formdan ürün, çeşit, bölge, sezon ve iki parselin verimini (kg/dönüm) girin. Veriler yalnızca bu tarayıcıda saklanır; “CSV indir” ile yedek alabilirsiniz. “Örnek veri yükle” aracı denemek içindir, örnek sonuçlar karar için kullanılmamalıdır." },
+    { k: ["ürün", "fiyat", "teklif", "gübre", "katalog", "doz", "etiket", "bio", "nitro", "liquid", "jel"],
+      a: "Ürün kataloğunda her ürünün etiket dozu yer alır; uygulamadan önce ürün etiketini okuyun. Fiyat ve güncel etiket bilgisi işletmeden teklif ile alınır: “İşletme İletişim / Teklif” formunu kullanabilirsiniz." },
+    { k: ["elazığ", "ceviz", "meyve", "bahçe", "kayısı", "elma", "bağ", "üzüm"],
+      a: "Karasal iklimde (ör. Elazığ) meyve bahçelerinde ilkbahar geç donları önemli bir risktir; çiçeklenme dönemini ve meteoroloji uyarılarını takip edin. Kireçli topraklarda demir / çinko eksikliği (kloroz) görülebilir; karar için toprak ve gerekirse yaprak analizi yaptırın. Arazinize göre kural tabanlı öneri için Saha Sihirbazı'nı kullanın." },
+    { k: ["toprak", "ph", "kireç", "kireçli", "tuz", "tuzlu", "tuzluluk", "analiz", "asidik", "alkalin", "kloroz"],
+      a: "Toprak kararları için önce toprak analizi yaptırın (pH, kireç, organik madde, tuzluluk / EC). Alkalin ve kireçli topraklarda demir / çinko alımı zorlaşabilir; asidik topraklarda kireçleme gerekip gerekmediği analizle belirlenir." },
+    { k: ["harita", "il", "iller", "bölge", "ilçe"],
+      a: "Türkiye Toprak ve Ürün Haritası'nda bir ile tıklayarak genel toprak yapısını, iklimi ve yaygın ürünleri görebilir, “Saha Sihirbazına aktar” ile bilgileri sihirbaza taşıyabilirsiniz. Harita yaklaşık bir şemadır; il sınırlarını göstermez." },
+    { k: ["sihirbaz", "öneri", "rapor"],
+      a: "Saha Sihirbazı kural tabanlıdır: bölge, toprak, pH, ürün, sulama ve saha sorununa göre önceden yazılmış kurallardan ürün önerisi, 3 uygulama adımı ve dikkat notları üretir. Sonucu garanti etmez; dozda daima etiketi esas alın." },
+    { k: ["merhaba", "selam", "selamlar", "günaydın", "iyi"],
+      a: "Merhaba! Ben TOPRAK Asistan, hazır yanıtlı bir yardımcıyım 🌱 Güven aralığı, deneme kurulumu, hasat ölçümü, veri girişi, ürün ve teklif, toprak / pH, harita ve saha sihirbazı hakkında soru sorabilirsiniz." }
+  ];
+  const FALLBACK = "Bu soru için hazır bir yanıtım yok. Yanıtlayabildiğim konular: güven aralığı ve deneme analizi, eşleştirilmiş deneme kurulumu, hasat ölçümü, veri girişi, ürün ve teklif, toprak / pH, harita ve saha sihirbazı. Diğer sorularınız için “İşletme İletişim / Teklif” formunu (WhatsApp) kullanabilirsiniz.";
+
+  function tokenize(q) {
+    return lowerTr(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  }
+  function matchTopic(tokens) {
+    return TOPICS.find(tp => tp.k.some(kw => {
+      const parts = kw.split(" ");
+      if (parts.length > 1) {
+        // çok kelimeli anahtar: ardışık kelimeler
+        return tokens.some((t, i) => parts.every((p, j) => tokens[i + j] && tokens[i + j].startsWith(p)));
+      }
+      return kw.length <= 3 ? tokens.includes(kw) : tokens.some(t => t.startsWith(kw));
+    }));
+  }
+  // Haritadaki ürün listesi (ör. "mercimek") için yönlendirme
+  function mapCropFor(tokens) {
+    const sel = $("tmCrop");
+    if (!sel) return null;
+    const crops = [...sel.options].map(o => o.value).filter(Boolean);
+    return crops.find(c => {
+      const ct = tokenize(c);
+      return ct.length && ct.every(p => tokens.some(t => t.startsWith(p)));
+    }) || null;
+  }
+
+  function renderChips() {
+    chipsBox.innerHTML = CHIPS.map((c, i) =>
+      `<button type="button" class="chip" data-chip="${esc(String(i))}">${esc(c)}</button>`
+    ).join("");
+  }
+  chipsBox.addEventListener("click", e => {
+    const b = e.target.closest("[data-chip]");
+    if (b) askBot(CHIPS[Number(b.dataset.chip)]);
+  });
+
+  function addMsg(role, text) {
+    const div = document.createElement("div");
+    const isUser = role === "user";
+    div.style.cssText = `padding:0.625rem 0.875rem; border-radius:0.75rem; max-width:85%; font-size:0.875rem; line-height:1.45; white-space:pre-line; ${isUser ? 'background:linear-gradient(135deg, #16a34a, #a3e635); color:#04170c; font-weight:600; margin-left:auto; border-bottom-right-radius:0.25rem;' : 'background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-bottom-left-radius:0.25rem;'}`;
+    div.textContent = text;
+    msgsBox.appendChild(div);
+    msgsBox.scrollTop = msgsBox.scrollHeight;
+  }
+
+  function askBot(q) {
+    q = String(q || "");
+    if (!q.trim()) return;
+    addMsg("user", q);
+    input.value = "";
+    setTimeout(() => {
+      const tokens = tokenize(q);
+      const topic = matchTopic(tokens);
+      let reply;
+      if (topic) reply = topic.a;
+      else {
+        const crop = mapCropFor(tokens);
+        reply = crop
+          ? `“${crop}” için ayrıntılı hazır yanıtım yok. Türkiye Toprak ve Ürün Haritası'nda “Ürüne göre filtrele” listesinden bu ürünü seçerek yaygın yetiştiği illeri görebilir, Saha Sihirbazı ile kural tabanlı genel öneri alabilirsiniz. Diğer sorularınız için “İşletme İletişim / Teklif” formunu kullanabilirsiniz.`
+          : FALLBACK;
+      }
+      addMsg("bot", reply);
+    }, 250);
+  }
+
+  $("kbaiForm").addEventListener("submit", e => {
+    e.preventDefault();
+    askBot(input.value);
+  });
+
+  function setPanel(open) {
+    panel.classList.toggle("open", open);
+    $("kbaiFab").setAttribute("aria-expanded", String(open));
+    if (open) {
+      if (msgsBox.children.length === 0) {
+        addMsg("bot", "Merhaba! Ben TOPRAK Asistan 🌾 Hazır yanıtlı bir yardımcıyım.\nDeneme analizi, deneme kurulumu, hasat ölçümü, toprak / pH, ürünler ve harita hakkında soru sorabilirsiniz.");
+        renderChips();
+      }
+      input.focus();
+    }
+  }
+  $("kbaiFab").addEventListener("click", () => setPanel(!panel.classList.contains("open")));
+  $("kbaiClose").addEventListener("click", () => { setPanel(false); $("kbaiFab").focus(); });
+  $("kbaiClear").addEventListener("click", () => {
+    msgsBox.innerHTML = "";
+    addMsg("bot", "Sohbet temizlendi. Yukarıdaki konularda soru sorabilirsiniz.");
+  });
+})();
+
+// ===== BAŞLAT (yükleme ekranı yok, hemen çizilir) =====
+renderArticles();
+renderProducts();
+renderTrials();
+</script>
+
+<script>
+// ===== TÜRKİYE TOPRAK VE ÜRÜN HARİTASI =====
+(function(){
+  const GEO={"W":970,"H":446,"cells":["M450,336L482.9,287.6L513.4,294.3L513.8,295.4L495.1,368.1L472.2,384Z","M595.3,298.3L655.1,277.2L681.5,289.1L682.5,295.1L621.8,342.3L595.8,309.8Z","M316.6,238.9L307.4,254.7L226,286.4L214,283.2L214,241.1L240.3,213.8L315.5,237.2Z","M821.6,196.6L831.5,159L882.1,154.3L905.3,212L845.1,220.9L832.6,212.8Z","M486.5,152.4L475.9,90.5L531.6,110.2L503.6,162.9Z","M372.3,226.4L342.8,241.4L316.6,238.9L315.5,237.2L307.6,160.9L337.8,131.6L343.3,130.8L371.9,146L377.9,215.7Z","M183.4,446L191.3,397.2L253.7,329.3L301.1,333.5L310.9,349.6L310.9,446Z","M777.2,119.9L759.4,0L828.2,0L828.2,120.8L820.8,132.3Z","M0,333.6L117.2,272.8L139.4,274.7L139.4,308.8L0,416.9Z","M152.6,209.9L73.4,216.3L62.6,213.6L87.2,142.4L126.2,133.5L155.9,200L153,209.5Z","M227.8,184.6L191.5,181.5L191.5,140.3L200.6,131.9L229.5,135.4L248.9,148.3Z","M722,187.2L746,182.9L769.2,200L759,258.4L756.2,259.9L705,255.6L717.2,192Z","M791.1,268L832.6,212.8L845.1,220.9L855.7,287.1L854.1,287.5Z","M307.6,160.9L271.6,146.4L289.7,90L321.5,103.5L337.8,131.6Z","M253.7,329.3L191.3,397.2L183.1,342.8L210,285.3L214,283.2L226,286.4Z","M191.5,181.5L155.9,200L126.2,133.5L127.9,131L129.5,130.6L191.5,140.3Z","M0,107.6L37.5,107.6L87.2,142.4L62.6,213.6L0,241Z","M371.9,146L343.3,130.8L376.4,84.5L428,99.5L422.6,141.6Z","M486.5,152.4L430,152.4L422.6,141.6L428,99.5L443.9,83.9L471.7,85.6L475.9,90.5Z","M139.4,308.8L139.4,274.7L147.4,267.1L210,285.3L183.1,342.8Z","M681.5,289.1L701.8,257.7L705,255.6L756.2,259.9L748.8,306.1L708.4,330.3L682.5,295.1Z","M0,0L63.4,0L68.7,74L37.5,107.6L0,107.6Z","M615.9,216.2L628.7,196.3L642.4,200.1L701.8,257.7L681.5,289.1L655.1,277.2Z","M626.4,176.2L641.4,163.1L698,154.2L722,187.2L717.2,192L642.4,200.1L628.7,196.3Z","M758.1,134L777.2,119.9L820.8,132.3L831.5,159L821.6,196.6L769.2,200L746,182.9Z","M307.6,160.9L315.5,237.2L240.3,213.8L227.8,184.6L248.9,148.3L259.6,144.9L271.6,146.4Z","M552.7,337.7L595.8,309.8L621.8,342.3L625.5,388.4L551.9,345.6Z","M603.6,153.2L641.7,19.9L664.1,116L641.4,163.1L626.4,176.2Z","M641.4,163.1L664.1,116L699.6,132.5L698,154.2Z","M876,446L869.1,294.8L970,260.7L970,446Z","M453.2,446L472.2,384L495.1,368.1L538.8,363.8L578.5,446Z","M307.4,254.7L301.1,333.5L253.7,329.3L226,286.4Z","M396.8,317.6L450,336L472.2,384L453.2,446L393,446L393,318.4Z","M223,0L215.9,29.5L189.9,93.1L129.5,130.6L127.9,131L122.6,74L163.5,0Z","M0,241L62.6,213.6L73.4,216.3L117.2,272.8L0,333.6Z","M828.2,120.8L952.2,72.7L882.1,154.3L831.5,159L820.8,132.3Z","M376.4,84.5L368.3,59.2L373.7,0L419,0L443.9,83.9L428,99.5Z","M478.5,217L516.6,195.5L563.6,246.7L513.4,294.3L482.9,287.6L471.8,274.7Z","M163.5,0L122.6,74L68.7,74L63.4,0Z","M417,241.8L372.3,226.4L377.9,215.7L427.7,177L455.7,211.7Z","M215.9,29.5L229.5,135.4L200.6,131.9L189.9,93.1Z","M342.8,241.4L392.1,318.1L310.9,349.6L301.1,333.5L307.4,254.7L316.6,238.9Z","M240.3,213.8L214,241.1L153,209.5L155.9,200L191.5,181.5L227.8,184.6Z","M564.8,246.8L615.9,216.2L655.1,277.2L595.3,298.3Z","M152.6,209.9L147.4,267.1L139.4,274.7L117.2,272.8L73.4,216.3Z","M513.4,294.3L563.6,246.7L564.8,246.8L595.3,298.3L595.8,309.8L552.7,337.7L513.8,295.4Z","M720.1,446L708.4,330.3L748.8,306.1L793.5,325.1L795.9,328.5L800.6,446Z","M0,446L0,416.9L139.4,308.8L183.1,342.8L191.3,397.2L183.4,446Z","M759,258.4L769.2,200L821.6,196.6L832.6,212.8L791.1,268L788.9,268.8Z","M417,241.8L455.7,211.7L478.5,217L471.8,274.7L433.9,271.4Z","M433.9,271.4L471.8,274.7L482.9,287.6L450,336L396.8,317.6Z","M550.9,100.1L583.1,0L641.7,0L641.7,19.9L603.6,153.2L581.4,147.5Z","M758.1,134L718.6,116.4L696.1,0L759.4,0L777.2,119.9Z","M259.6,144.9L248.9,148.3L229.5,135.4L215.9,29.5L223,0L230.7,0L250.2,42.3Z","M475.9,90.5L471.7,85.6L545.3,0L583.1,0L550.9,100.1L531.6,110.2Z","M788.9,268.8L791.1,268L854.1,287.5L795.9,328.5L793.5,325.1Z","M545.3,0L471.7,85.6L443.9,83.9L419,0Z","M516.9,190.4L581.4,147.5L603.6,153.2L626.4,176.2L628.7,196.3L615.9,216.2L564.8,246.8L563.6,246.7L516.6,195.5Z","M126.2,133.5L87.2,142.4L37.5,107.6L68.7,74L122.6,74L127.9,131Z","M516.9,190.4L503.6,162.9L531.6,110.2L550.9,100.1L581.4,147.5Z","M641.7,0L696.1,0L718.6,116.4L699.6,132.5L664.1,116L641.7,19.9Z","M701.8,257.7L642.4,200.1L717.2,192L705,255.6Z","M621.8,342.3L682.5,295.1L708.4,330.3L720.1,446L645,446L625.5,388.4Z","M214,283.2L210,285.3L147.4,267.1L152.6,209.9L153,209.5L214,241.1Z","M845.1,220.9L905.3,212L970,235.2L970,260.7L869.1,294.8L855.7,287.1Z","M427.7,177L430,152.4L486.5,152.4L503.6,162.9L516.9,190.4L516.6,195.5L478.5,217L455.7,211.7Z","M268.7,0L326.7,75.2L321.5,103.5L289.7,90L250.2,42.3L230.7,0Z","M417,241.8L433.9,271.4L396.8,317.6L393,318.4L392.1,318.1L342.8,241.4L372.3,226.4Z","M699.6,132.5L718.6,116.4L758.1,134L746,182.9L722,187.2L698,154.2Z","M393,318.4L393,446L310.9,446L310.9,349.6L392.1,318.1Z","M427.7,177L377.9,215.7L371.9,146L422.6,141.6L430,152.4Z","M756.2,259.9L759,258.4L788.9,268.8L793.5,325.1L748.8,306.1Z","M854.1,287.5L855.7,287.1L869.1,294.8L876,446L800.6,446L795.9,328.5Z","M326.7,75.2L268.7,0L373.7,0L368.3,59.2Z","M970,0L970,58.9L952.2,72.7L828.2,120.8L828.2,0Z","M970,235.2L905.3,212L882.1,154.3L952.2,72.7L970,58.9Z","M191.5,140.3L129.5,130.6L189.9,93.1L200.6,131.9Z","M376.4,84.5L343.3,130.8L337.8,131.6L321.5,103.5L326.7,75.2L368.3,59.2Z","M551.9,345.6L625.5,388.4L645,446L578.5,446L538.8,363.8Z","M495.1,368.1L513.8,295.4L552.7,337.7L551.9,345.6L538.8,363.8Z","M289.7,90L271.6,146.4L259.6,144.9L250.2,42.3Z"],"sites":[[485,330],[634.2,304.4],[243.8,250],[870.5,182.8],[499.9,118.8],[355.7,176.4],[258.7,358.8],[805.8,90],[109.5,301.2],[109.5,182.8],[208.9,154],[736.2,227.6],[820.7,259.6],[293.5,112.4],[223.9,326.8],[174.1,154],[44.8,160.4],[388,115.6],[462.6,125.2],[169.2,301.2],[731.2,288.4],[44.8,54.8],[661.6,243.6],[681.5,173.2],[785.9,160.4],[263.7,186],[582,346],[636.7,122],[676.5,141.2],[905.3,323.6],[527.3,390.8],[263.7,301.2],[422.8,358.8],[159.2,90],[89.6,262.8],[865.5,128.4],[402.9,64.4],[502.4,250],[89.6,51.6],[422.8,211.6],[213.9,112.4],[343.2,307.6],[204,211.6],[621.8,269.2],[114.4,243.6],[557.1,307.6],[756.1,330],[139.3,339.6],[790.9,237.2],[447.7,243.6],[442.7,301.2],[591.9,109.2],[741.1,99.6],[238.8,109.2],[512.3,83.6],[810.8,291.6],[467.6,45.2],[572,186],[89.6,96.4],[542.2,141.2],[691.4,109.2],[686.4,218],[661.6,339.6],[184.1,250],[880.4,250],[462.6,179.6],[308.4,77.2],[402.9,269.2],[721.2,144.4],[363.1,358.8],[393,173.2],[771,294.8],[835.6,326.8],[333.3,58],[850.6,90],[910.2,166.8],[179.1,122],[343.2,83.6],[567.1,371.6],[522.3,339.6],[273.6,106]],"thr":"M115.9,33.7L102.0,30.5L89.6,26.0L79.6,32.4L64.7,36.9L52.3,42.0L42.3,43.9L32.9,51.0L38.8,56.7L42.3,67.6L37.4,80.4L33.9,96.4L29.9,104.1L20.9,110.5L17.0,113.7L28.9,114.3L39.8,119.4L46.8,125.8L42.8,131.0L36.9,136.7L29.9,143.8L23.9,151.4L20.9,158.5L24.9,155.9L29.4,150.2L34.9,143.1L40.8,137.4L45.8,133.5L50.8,131.6L57.3,129.0L62.2,126.5L69.7,121.4L72.2,118.8L82.1,104.1L90.1,99.0L104.5,99.6L113.5,98.3L126.9,93.2L143.3,95.1L154.2,98.3L163.2,95.8L166.7,90.0L169.2,82.3L165.7,80.4L156.7,77.2L146.8,74.0L131.9,67.6L120.4,58.0L113.5,46.5L114.4,40.1Z","ana":"M171.6,82.3L186.6,86.8L195.0,84.9L211.4,85.5L226.4,83.6L246.3,88.7L269.6,90.6L284.6,78.5L303.5,67.6L318.4,56.7L332.3,48.4L349.2,37.5L365.6,38.8L388.0,32.4L401.4,33.7L422.8,35.6L442.7,35.6L462.6,26.0L470.1,30.5L475.0,42.0L492.5,48.4L509.9,51.6L517.3,64.4L528.8,77.8L544.7,70.8L562.1,82.3L576.0,88.1L587.0,93.2L605.9,96.4L631.7,100.9L654.1,97.0L697.4,96.4L718.8,94.5L737.2,94.5L755.1,84.9L780.9,69.5L786.9,63.1L800.8,61.2L818.2,64.4L833.2,64.4L845.6,61.2L855.5,70.8L870.5,80.4L882.9,90.0L890.4,102.8L892.8,112.4L896.3,128.4L890.4,141.2L895.3,152.7L907.8,158.5L919.2,168.1L935.1,178.3L951.0,182.8L940.1,189.2L929.1,197.5L920.2,208.4L911.2,214.8L912.7,234.0L922.7,253.2L930.1,269.2L930.1,285.2L939.1,302.5L941.1,317.2L949.0,341.5L940.1,344.1L920.2,344.7L900.3,339.6L885.4,340.9L865.5,330.0L850.6,330.0L838.1,342.8L828.7,346.0L800.8,347.3L772.0,347.9L746.1,346.0L713.8,362.6L686.4,371.6L659.1,371.6L636.7,358.8L612.8,363.3L591.9,370.3L572.0,374.8L559.6,379.3L546.2,402.3L538.2,415.1L529.8,420.9L519.8,426.0L513.3,425.4L508.4,418.3L504.9,397.2L506.4,389.5L518.3,381.2L522.3,371.6L520.8,362.0L509.9,362.0L501.4,367.1L487.5,376.1L481.5,379.3L467.6,371.6L455.1,366.5L444.7,365.2L425.3,378.0L409.4,392.7L390.5,406.8L370.6,411.3L354.7,413.2L338.3,410.0L328.3,400.4L313.4,383.1L298.5,374.8L283.6,366.5L263.7,362.0L248.7,361.4L242.8,371.6L239.8,387.6L236.3,397.2L221.4,398.5L212.9,401.0L196.0,405.5L184.1,399.1L169.2,376.7L160.7,370.3L154.2,368.4L127.9,362.0L114.4,370.3L99.5,374.2L82.6,372.9L99.5,366.5L116.9,362.6L129.4,353.7L131.9,349.2L114.4,350.5L99.5,349.2L87.1,353.7L79.6,352.4L78.6,347.3L84.6,344.7L87.1,339.6L94.6,336.4L87.1,331.9L78.6,328.1L73.2,320.4L72.2,307.6L77.6,297.4L72.2,287.1L62.2,280.7L54.8,276.2L42.3,275.6L29.9,271.8L27.4,266.0L37.4,261.5L33.9,253.2L31.4,244.9L42.3,248.7L48.8,257.7L54.8,264.1L64.7,264.1L72.2,259.6L64.7,253.2L59.7,248.7L52.8,244.2L57.3,234.0L59.7,221.2L53.8,211.6L49.8,203.9L58.7,195.6L67.2,191.1L59.7,186.0L49.8,187.3L37.4,192.4L24.9,194.3L17.5,193.7L20.9,184.7L23.9,173.2L24.4,160.4L27.9,156.6L33.9,152.1L40.8,145.7L49.8,137.4L63.7,136.1L79.6,134.8L92.1,138.0L103.5,129.7L109.5,136.1L129.4,138.6L144.3,137.4L158.2,136.1L164.2,133.5L171.6,132.9L166.7,130.3L159.2,127.8L155.7,125.2L161.7,120.7L169.2,118.2L177.6,118.8L194.0,115.6L205.0,114.3L211.4,111.8L204.0,110.5L189.1,110.5L179.1,107.9L171.6,102.8L165.7,97.0L166.7,91.3L170.2,86.8Z"};
+  const PR=[["01","Adana","A","A",3,["pamuk","mısır","soya","narenciye","yerfıstığı","sera sebze","buğday"]],["02","Adıyaman","G","R",1,["tütün","pamuk","buğday","mercimek","nohut","arpa","zeytin"]],["03","Afyonkarahisar","E","K",1,["haşhaş","şeker pancarı","patates","buğday","arpa","kiraz"]],["04","Ağrı","D","D",1,["arpa","buğday","patates","yem bitkisi","arıcılık"]],["05","Amasya","K","A",0,["elma","kiraz","domates","buğday","şeker pancarı","sebze"]],["06","Ankara","I","K",1,["buğday","arpa","şeker pancarı","nohut","mercimek","ayçiçeği","üzüm"]],["07","Antalya","A","R",2,["sera sebze","narenciye","muz","zeytin","avokado","domates"]],["08","Artvin","K","B",0,["fındık","kivi","mısır","sebze","arıcılık","kestane"]],["09","Aydın","E","A",0,["incir","zeytin","pamuk","mısır","narenciye","kestane","üzüm"]],["10","Balıkesir","M","A",4,["zeytin","ayçiçeği","buğday","mısır","domates","şeker pancarı"]],["11","Bilecik","M","K",1,["buğday","arpa","ayçiçeği","şeker pancarı","kiraz"]],["12","Bingöl","D","D",1,["buğday","arpa","ceviz","arıcılık","yem bitkisi"]],["13","Bitlis","D","D",1,["buğday","arpa","patates","tütün","arıcılık"]],["14","Bolu","K","B",1,["patates","buğday","arpa","yem bitkisi","ceviz"]],["15","Burdur","A","K",0,["elma","buğday","arpa","haşhaş","kiraz","şeker pancarı"]],["16","Bursa","M","A",0,["şeftali","zeytin","kestane","domates","mısır","buğday","ayçiçeği"]],["17","Çanakkale","M","R",1,["zeytin","domates","buğday","ayçiçeği","üzüm","çeltik"]],["18","Çankırı","I","K",1,["buğday","arpa","nohut","mercimek","ayçiçeği","kiraz"]],["19","Çorum","K","K",1,["buğday","nohut","ayçiçeği","şeker pancarı","mercimek","arpa"]],["20","Denizli","E","A",5,["üzüm","buğday","mısır","pamuk","zeytin","nar"]],["21","Diyarbakır","G","V",1,["pamuk","buğday","mısır","mercimek","nohut","arpa","kavun-karpuz"]],["22","Edirne","M","V",4,["ayçiçeği","çeltik","buğday","şeker pancarı","kanola","arpa"]],["23","Elazığ","D","K",0,["buğday","arpa","üzüm","kayısı","ceviz","yem bitkisi"]],["24","Erzincan","D","A",1,["buğday","şeker pancarı","patates","üzüm","yem bitkisi"]],["25","Erzurum","D","D",1,["arpa","buğday","patates","yem bitkisi","şeker pancarı"]],["26","Eskişehir","I","K",1,["buğday","şeker pancarı","ayçiçeği","arpa","nohut","mısır"]],["27","Gaziantep","G","R",0,["antep fıstığı","zeytin","üzüm","buğday","mercimek","biber"]],["28","Giresun","K","B",0,["fındık","kivi","mısır","sebze","arıcılık"]],["29","Gümüşhane","K","D",1,["patates","buğday","arpa","kiraz","dut","arıcılık"]],["30","Hakkâri","D","D",1,["arpa","buğday","patates","yem bitkisi","arıcılık"]],["31","Hatay","A","A",0,["zeytin","narenciye","pamuk","mısır","buğday","sera sebze"]],["32","Isparta","A","K",0,["gül","elma","kiraz","buğday","yem bitkisi"]],["33","Mersin","A","A",2,["narenciye","sera sebze","muz","çilek","mısır","soya"]],["34","İstanbul","M","B",2,["sebze","ayçiçeği","buğday","kiraz","mantar"]],["35","İzmir","E","A",0,["zeytin","üzüm","incir","pamuk","mısır","sebze","kiraz"]],["36","Kars","D","D",1,["arpa","buğday","patates","yem bitkisi","arıcılık"]],["37","Kastamonu","K","B",1,["buğday","arpa","sarımsak","patates","ceviz","yem bitkisi"]],["38","Kayseri","I","K",1,["buğday","şeker pancarı","patates","arpa","elma","nohut"]],["39","Kırklareli","M","V",4,["ayçiçeği","buğday","üzüm","arpa","kanola"]],["40","Kırşehir","I","K",1,["buğday","arpa","nohut","ayçiçeği","kavun-karpuz"]],["41","Kocaeli","M","B",4,["ayçiçeği","sebze","çilek","kanola","fındık"]],["42","Konya","I","K",1,["buğday","arpa","şeker pancarı","mısır","ayçiçeği","nohut","patates"]],["43","Kütahya","E","K",1,["buğday","arpa","şeker pancarı","patates","ayçiçeği","elma"]],["44","Malatya","D","K",0,["kayısı","elma","buğday","arpa","üzüm","ceviz"]],["45","Manisa","E","A",5,["üzüm","zeytin","pamuk","mısır","domates","kiraz","nar"]],["46","Kahramanmaraş","A","R",3,["pamuk","mısır","buğday","antep fıstığı","biber","zeytin"]],["47","Mardin","G","R",1,["buğday","mercimek","nohut","arpa","zeytin","üzüm"]],["48","Muğla","E","R",0,["zeytin","narenciye","incir","sera sebze","arıcılık","üzüm"]],["49","Muş","D","A",1,["buğday","arpa","şeker pancarı","yem bitkisi","nohut","arıcılık"]],["50","Nevşehir","I","L",5,["üzüm","patates","buğday","arpa"]],["51","Niğde","I","K",0,["elma","patates","soğan","buğday","arpa","şeker pancarı"]],["52","Ordu","K","B",0,["fındık","kivi","mısır","sebze","arıcılık"]],["53","Rize","K","B",0,["çay","kivi","fındık","mısır","sebze","arıcılık"]],["54","Sakarya","M","A",3,["fındık","mısır","şeker pancarı","sebze","çilek","ayçiçeği"]],["55","Samsun","K","A",3,["mısır","çeltik","fındık","tütün","sebze","sera sebze"]],["56","Siirt","G","R",0,["antep fıstığı","buğday","arpa","mercimek","nohut","arıcılık"]],["57","Sinop","K","B",1,["buğday","arpa","fındık","patates","sebze"]],["58","Sivas","I","K",1,["buğday","arpa","şeker pancarı","yem bitkisi","patates","nohut"]],["59","Tekirdağ","M","V",4,["ayçiçeği","buğday","üzüm","kanola","arpa","mısır"]],["60","Tokat","K","A",5,["üzüm","domates","kiraz","buğday","şeker pancarı","sebze"]],["61","Trabzon","K","B",0,["fındık","çay","mısır","kivi","sebze","arıcılık"]],["62","Tunceli","D","D",1,["buğday","arpa","ceviz","arıcılık","yem bitkisi"]],["63","Şanlıurfa","G","R",1,["pamuk","buğday","mısır","mercimek","antep fıstığı","arpa","kavun-karpuz"]],["64","Uşak","E","K",1,["buğday","arpa","şeker pancarı","ayçiçeği","nohut","üzüm"]],["65","Van","D","D",1,["arpa","buğday","patates","yem bitkisi","şeker pancarı"]],["66","Yozgat","I","K",1,["buğday","nohut","arpa","ayçiçeği","patates","mercimek"]],["67","Zonguldak","K","B",3,["mısır","fındık","sebze","kivi","yem bitkisi"]],["68","Aksaray","I","T",1,["şeker pancarı","buğday","arpa","patates","soğan","ayçiçeği","mısır"]],["69","Bayburt","K","D",1,["arpa","buğday","patates","yem bitkisi","arıcılık"]],["70","Karaman","I","K",0,["elma","buğday","arpa","şeker pancarı","nohut","mısır"]],["71","Kırıkkale","I","K",1,["buğday","arpa","nohut","mercimek","ayçiçeği"]],["72","Batman","G","R",1,["buğday","arpa","mercimek","pamuk","nohut"]],["73","Şırnak","G","D",1,["buğday","arpa","nohut","mercimek","arıcılık"]],["74","Bartın","K","B",3,["mısır","sebze","fındık","yem bitkisi","kivi"]],["75","Ardahan","D","D",1,["arpa","yem bitkisi","patates","arıcılık"]],["76","Iğdır","D","T",0,["kayısı","pamuk","mısır","çeltik","buğday"]],["77","Yalova","M","B",2,["sebze","kivi","çilek","kesme çiçek","zeytin"]],["78","Karabük","K","B",1,["buğday","arpa","patates","ceviz","sebze"]],["79","Kilis","G","R",0,["zeytin","antep fıstığı","buğday","üzüm","nar"]],["80","Osmaniye","A","A",3,["yerfıstığı","pamuk","mısır","buğday","narenciye","soya"]],["81","Düzce","K","B",3,["fındık","mısır","kivi","sebze","arıcılık"]]]; // [plaka, il, bölge, toprak, sihirbaz ürünü, [ürünler]]
+  const REG={
+    M:{n:"Marmara",c:"#38bdf8",i:"Akdeniz ile Karadeniz arasında geçiş iklimi; yağış orta-fazla, Trakya'da kışlar soğuk, yazlar sıcaktır."},
+    E:{n:"Ege",c:"#a78bfa",i:"Akdeniz iklimi: sıcak ve kurak yazlar, ılık ve yağışlı kışlar; iç kesimlerde karasal etki artar."},
+    A:{n:"Akdeniz",c:"#fb923c",i:"Akdeniz iklimi: çok sıcak yaz, ılık kış; kıyıda örtü altı tarım, Toros yaylalarında serin iklim."},
+    I:{n:"İç Anadolu",c:"#facc15",i:"Karasal step iklimi: soğuk kış, sıcak ve kurak yaz; yağış azdır, su yönetimi belirleyicidir."},
+    K:{n:"Karadeniz",c:"#22c55e",i:"Nemli Karadeniz iklimi: yıl boyu yağış, ılıman kış; Doğu Karadeniz'de yağış çok yüksektir."},
+    D:{n:"Doğu Anadolu",c:"#f472b6",i:"Sert karasal iklim: uzun ve çok soğuk kışlar, kısa serin yazlar; don riski yüksektir."},
+    G:{n:"Güneydoğu Anadolu",c:"#ef4444",i:"Sıcak ve kurak yazlar, ılık kışlar; Harran ve Dicle gibi ovalarda sulu tarım öne çıkar."}
+  };
+  const SOIL={
+    A:{n:"Alüviyal–kolüviyal ova toprakları",s:"Alüviyal ova",c:"#84cc16",ph:"nötr–hafif alkalin",
+       d:"Nehir ve ova çökeltisi; derin ve genelde verimli, tınlı–killi-tınlı yapıda. Su ve besin tutma kapasitesi iyidir.",
+       k:"Taban suyu, drenaj ve tuzlanma riskini izleyin. Sulamaya uygun, yüksek verimli topraklardır.",w:4,ph2:"Nötr"},
+    R:{n:"Kırmızı Akdeniz ve kireçli kırmızı-kahverengi topraklar",s:"Kırmızı Akdeniz / kireçli",c:"#f87171",ph:"hafif–orta alkalin",
+       d:"Kırmızımsı renkli, killi-tınlı, çoğunlukla taşlı ve kireçli; orta derinlikte, organik maddesi düşüktür.",
+       k:"Yüksek kireç nedeniyle demir ve çinko eksikliği (kloroz) görülebilir. Organik madde ve nem tutma önemlidir.",w:3,ph2:"Alkalin"},
+    K:{n:"Kestane–kahverengi step toprakları",s:"Kestane–kahverengi step",c:"#d6a35c",ph:"alkalin",
+       d:"Bozkır kuşağında yaygın; killi-tınlı, kireçli, organik maddesi düşük-orta. Kuru dönemde su kısıtı belirleyicidir.",
+       k:"Su ve organik madde yönetimi ile çinko/demir gibi mikro besinlerin takibi önemlidir.",w:0,ph2:"Alkalin"},
+    B:{n:"Kahverengi orman ve yıkanmış (asidik) topraklar",s:"Orman / asidik",c:"#15803d",ph:"asidik–hafif asidik (çoğunlukla 4.5–6.5)",
+       d:"Nemli iklimde tınlı ve organik maddece zengin; yıkanma nedeniyle asidik. Eğimli arazide erozyon riski vardır.",
+       k:"Kireçleme gerekebilir; kalsiyum, magnezyum ve fosfor yarayışlılığını ve erozyonu takip edin.",w:4,ph2:"Asidik"},
+    V:{n:"Ağır killi topraklar (vertisol / pseudogley)",s:"Ağır killi",c:"#a8a29e",ph:"nötr–alkalin",
+       d:"Ağır killi; ıslakken yapışkan, kuruyunca çatlar. Su geçirgenliği azdır, drenaj sorunu görülebilir.",
+       k:"Toprak işleme zamanı ve drenaj kritiktir; organik madde yapıyı iyileştirir.",w:2,ph2:"Alkalin"},
+    T:{n:"Tuzlu–alkali ve kireçli, organik maddesi düşük topraklar",s:"Tuzlu–alkali",c:"#e2e8f0",ph:"yüksek pH (alkalin)",
+       d:"Tuz birikimi, yüksek pH ve düşük organik madde; bitki besin alımı kısıtlıdır.",
+       k:"Tuzluluk (EC) analizi yaptırın; yıkama, drenaj ve tuza dayanıklı çeşit seçimi gerekebilir.",w:3,ph2:"Alkalin"},
+    D:{n:"Yüksek dağlık, sığ ve taşlı topraklar (çayır-mera)",s:"Dağlık, sığ-taşlı",c:"#60a5fa",ph:"nötr civarı",
+       d:"Yüksek rakım, kısa vejetasyon ve soğuk kışlar; toprak sığ ve taşlıdır. Ova içlerinde alüviyal şeritler bulunur.",
+       k:"Don riski ve kısa sezon nedeniyle çeşit seçimi önemlidir; yem bitkisi ve mera ağırlıklıdır.",w:0,ph2:"Nötr"},
+    L:{n:"Hafif yapılı (kumlu-tınlı / volkanik tüf) topraklar",s:"Hafif (kumlu / tüf)",c:"#fde047",ph:"nötr–hafif alkalin",
+       d:"Hafif ve geçirgen; su ve besin tutma kapasitesi düşük, çabuk ısınır.",
+       k:"Sık ve az sulama, organik madde ve nem tutmayı artıran uygulamalar faydalı olur.",w:1,ph2:"Nötr"}
+  };
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const tr=(a,b)=>a.localeCompare(b,"tr");
+  let mode="reg",crop="",sel=-1,labels=true;
+
+  // --- SVG ---
+  const box=$("tmBox");
+  box.insertAdjacentHTML("afterbegin",
+    `<svg id="tmSvg" viewBox="0 0 ${GEO.W} ${GEO.H}" role="img" aria-label="Türkiye il haritası (yaklaşık şema)">
+      <defs><clipPath id="tmClip"><path d="${GEO.thr}"/><path d="${GEO.ana}"/></clipPath></defs>
+      <g id="tmCells" clip-path="url(#tmClip)">${GEO.cells.map((d,i)=>`<path class="tm-c" data-i="${i}" d="${d}"/>`).join("")}</g>
+      <path class="tm-out" d="${GEO.thr}"/><path class="tm-out" d="${GEO.ana}"/>
+      <g>${GEO.sites.map((s,i)=>`<text class="tm-l" x="${s[0]}" y="${s[1]}">${PR[i][0]}</text>`).join("")}</g>
+    </svg>`);
+  const svg=$("tmSvg"),cells=[...svg.querySelectorAll(".tm-c")],gCells=$("tmCells");
+
+  // --- filtre ve il listeleri ---
+  const cnt={};PR.forEach(p=>p[5].forEach(c=>cnt[c]=(cnt[c]||0)+1));
+  $("tmCrop").innerHTML='<option value="">Tüm iller (ürün seçin)</option>'+Object.keys(cnt).sort(tr).map(c=>`<option value="${esc(c)}">${esc(c)} (${cnt[c]} il)</option>`).join("");
+  $("tmProv").innerHTML='<option value="">İl seçin…</option>'+PR.map((p,i)=>[p[1],i]).sort((a,b)=>tr(a[0],b[0])).map(a=>`<option value="${a[1]}">${esc(a[0])}</option>`).join("");
+
+  function paint(){
+    cells.forEach((el,i)=>{
+      const p=PR[i];el.style.fill=mode==="reg"?REG[p[2]].c:SOIL[p[3]].c;
+      const on=!crop||p[5].includes(crop);el.style.opacity=on?1:.18;el.classList.toggle("tm-hit",!!crop&&on);
+    });
+    const items=mode==="reg"?Object.keys(REG).map(k=>[REG[k].c,REG[k].n]):Object.keys(SOIL).map(k=>[SOIL[k].c,SOIL[k].s]);
+    $("tmLegend").innerHTML=items.map(a=>`<span class="tm-lg"><i style="background:${a[0]}"></i>${esc(a[1])}</span>`).join("");
+    const ci=$("tmCropInfo");
+    if(crop){
+      const list=PR.map((p,i)=>[p,i]).filter(a=>a[0][5].includes(crop)).sort((a,b)=>tr(a[0][1],b[0][1]));
+      ci.innerHTML=`<p style="font-size:.8rem;color:#e2e8f0;margin:0 0 .3rem 0"><b style="color:#a3e635">${esc(crop)}</b> yaygın olarak yetiştirilen / uygun iller (${list.length}):</p>`+list.map(a=>`<button type="button" class="tm-chip" data-pick="${a[1]}">${esc(a[0][1])}</button>`).join("");
+    }else ci.innerHTML="";
+  }
+
+  // --- bilgi paneli ---
+  function render(i){
+    const p=PR[i],r=REG[p[2]],s=SOIL[p[3]];
+    $("tmInfo").innerHTML=`<span class="tm-badge" style="background:${r.c}">${esc(r.n)} Bölgesi</span>
+      <h3>${p[0]} · ${esc(p[1])}</h3>
+      <h4>Toprak yapısı</h4><p><span class="tm-dot" style="background:${s.c}"></span><b>${esc(s.n)}</b></p><p>${esc(s.d)}</p><p><b>pH eğilimi:</b> ${esc(s.ph)}</p>
+      <h4>İklim</h4><p>${esc(r.i)}</p>
+      <h4>Yaygın / uygun ürünler</h4><div>${p[5].map(c=>`<button type="button" class="tm-chip" data-crop="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+      <h4>Dikkat edilecekler</h4><p>${esc(s.k)}</p>
+      <button type="button" class="tm-go" data-wiz="${i}">⚡ Bu ilin bilgilerini Saha Sihirbazına aktar</button>
+      <p class="tm-note" style="margin-top:.8rem!important">Bilgiler genel eğilimlerdir; ilçe ve parsel bazında toprak yapısı ve ürün uygunluğu değişir. Karar vermeden önce toprak analizi yaptırın ve il/ilçe tarım müdürlüğünün görüşünü alın.</p>`;
+  }
+  function select(i){
+    sel=+i;cells.forEach((c,j)=>c.classList.toggle("tm-sel",j===sel));
+    gCells.appendChild(cells[sel]);$("tmProv").value=String(sel);render(sel);
+  }
+  $("tmInfo").innerHTML=`<div style="text-align:center;padding:2rem 0"><div style="font-size:2.5rem">🗺️</div><h3 style="margin:.5rem 0">Bir il seçin</h3><p>Haritada bir ile tıklayın veya yukarıdan il seçin; toprak yapısı, iklim ve yetişebilecek ürünler burada görünür.</p></div>`;
+
+  // --- sihirbaza aktarım ---
+  function toast(t){const e=$("tmToast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",4500)}
+  function toWizard(i){
+    const p=PR[i],r=REG[p[2]],s=SOIL[p[3]],rg=$("wRegion"),so=$("wSoilType"),ph=$("wPh"),cr=$("wCrop");
+    if(!rg||!so||!ph||!cr){toast("Saha Sihirbazı bulunamadı.");return}
+    rg.querySelectorAll("[data-tm]").forEach(o=>o.remove());
+    const o=new Option(`${p[1]} / ${r.n} (${r.i.split(":")[0].split(";")[0]})`,`${p[1]} / ${r.n} Bölgesi`);o.dataset.tm="1";rg.add(o);rg.value=o.value;
+    so.selectedIndex=s.w;cr.selectedIndex=p[4];
+    const k=[...ph.options].findIndex(x=>x.value.startsWith(s.ph2));if(k>=0)ph.selectedIndex=k;
+    const sec=$("wizard-sec");if(sec)sec.scrollIntoView({behavior:"smooth"});
+    const f=$("wizardForm");if(f){f.classList.remove("tm-flash");void f.offsetWidth;f.classList.add("tm-flash")}
+    toast(`${p[1]} bilgileri aktarıldı. Sulama yöntemi ve hedef sorununuzu seçip analizi başlatın.`);
+  }
+
+  // --- olaylar ---
+  svg.addEventListener("click",e=>{const c=e.target.closest(".tm-c");if(c)select(c.dataset.i)});
+  const tip=$("tmTip");
+  svg.addEventListener("mousemove",e=>{
+    const c=e.target.closest(".tm-c");if(!c){tip.style.display="none";return}
+    const p=PR[c.dataset.i],b=box.getBoundingClientRect();
+    tip.innerHTML=`<b>${esc(p[1])}</b> (${p[0]})<br>${esc(SOIL[p[3]].s)}<br><span style="color:#a3e635">${esc(p[5].slice(0,3).join(", "))}</span>`;
+    tip.style.display="block";
+    tip.style.left=Math.min(e.clientX-b.left+14,b.width-tip.offsetWidth-4)+"px";tip.style.top=Math.max(e.clientY-b.top-tip.offsetHeight-10,0)+"px";
+  });
+  svg.addEventListener("mouseleave",()=>tip.style.display="none");
+  $("tmProv").addEventListener("change",e=>{if(e.target.value!=="")select(e.target.value)});
+  $("tmCrop").addEventListener("change",e=>{crop=e.target.value;paint()});
+  function setMode(m){mode=m;$("tmModeReg").classList.toggle("on",m==="reg");$("tmModeSoil").classList.toggle("on",m==="soil");$("tmModeReg").setAttribute("aria-pressed",String(m==="reg"));$("tmModeSoil").setAttribute("aria-pressed",String(m==="soil"));paint()}
+  $("tmModeReg").addEventListener("click",()=>setMode("reg"));$("tmModeSoil").addEventListener("click",()=>setMode("soil"));
+  $("tmLab").addEventListener("click",()=>{labels=!labels;svg.classList.toggle("tm-nolabel",!labels);$("tmLab").classList.toggle("on",labels);$("tmLab").setAttribute("aria-pressed",String(labels))});
+  $("map-sec").addEventListener("click",e=>{
+    const t=e.target.closest("[data-pick],[data-crop],[data-wiz]");if(!t)return;
+    if(t.dataset.pick!==undefined)select(t.dataset.pick);
+    else if(t.dataset.crop!==undefined){crop=t.dataset.crop;$("tmCrop").value=crop;paint()}
+    else if(t.dataset.wiz!==undefined)toWizard(+t.dataset.wiz);
+  });
+  paint();
+})();
+</script>
+
+</body>
+</html>

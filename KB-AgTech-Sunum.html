@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KB AgTech – Biyo-Organik Gübre Sunumu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23a3e635'/%3E%3Ctext x='50' y='66' font-size='44' font-weight='800' text-anchor='middle' fill='%2304170c' font-family='Arial'%3EKB%3C/text%3E%3C/svg%3E">
+<!-- Inter yazı tipi isteğe bağlı: internet yoksa Arial kullanılır -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0a0f0c;overflow:hidden;font-family:Inter,Arial,sans-serif}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:none!important}
+#stage>section.on{display:flex!important;animation:fade .35s ease}
+#stage section p,#stage section h1,#stage section h2,#stage section h3{margin:0}
+#stage section aside{display:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;
+  background:rgba(10,15,12,.82);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:6px;z-index:5;
+  font:600 14px system-ui,sans-serif;color:#e5efe7;transition:opacity .3s}
+.bar button{min-width:44px;min-height:44px;border:0;border-radius:999px;background:transparent;color:#e5efe7;font:inherit;font-size:18px;cursor:pointer;padding:0 12px}
+.bar button:hover{background:rgba(255,255,255,.12)}
+.bar button:focus-visible{outline:3px solid #a3e635}
+.bar .txt{font-size:13px;white-space:nowrap}
+@media (max-width:420px){.bar{gap:2px}.bar button{padding:0 8px}}
+#count{min-width:58px;text-align:center}
+.idle .bar{opacity:0}
+
+#notes{position:fixed;left:16px;right:16px;top:16px;max-width:720px;margin:0 auto;background:#fffbe6;color:#3b3300;border-radius:12px;
+  padding:12px 16px;font:15px/1.45 system-ui,sans-serif;z-index:6;display:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#notes b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#7a6a00}
+#help{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:7;padding:16px}
+#help div{background:#fff;color:#14301e;border-radius:14px;padding:20px 24px;max-width:420px;font:15px/1.6 system-ui,sans-serif}
+#help h2{margin:0 0 8px;font-size:18px}
+#help kbd{background:#eef2ee;border:1px solid #cfd8d1;border-radius:6px;padding:1px 7px;font-family:inherit}
+
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{overflow:visible;height:auto;background:#fff}
+  #viewport{position:static;overflow:visible}
+  #stage{position:static;transform:none!important;width:auto;height:auto}
+  #stage>section{display:flex!important;position:relative;page-break-after:always;break-after:page;animation:none}
+  .bar,#notes,#help{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="viewport">
+<div id="stage">
+
+<section id="cover" style="display:flex; flex-direction:column; gap:48px; justify-content:space-between; padding:128px 128px 160px; background:#04170c">
+  <p style="font-family:Inter, Arial, sans-serif; font-size:28px; font-weight:600; color:#a3e635">BİYO-ORGANİK GÜBRE TEKNOLOJİSİ</p>
+  <div style="display:flex; flex-direction:column; gap:32px">
+    <h1 style="font-family:Inter, Arial, sans-serif; font-size:120px; font-weight:800; line-height:1.05; color:#f4f7ef">Toprağın gücünü <span style="color:#a3e635">KB ile</span> açığa çıkarın</h1>
+    <p style="font-family:Inter, Arial, sans-serif; font-size:36px; color:#9db5a4">Biyo-organik gübre ve toprak teknolojileri · Tanıtım sunumu</p>
+  </div>
+  <p style="position:absolute; bottom:64px; left:128px; width:1664px; font-family:Inter, Arial, sans-serif; font-size:24px; color:#9db5a4">keybrotherstech · KB AgTech</p>
+  <div style="position:absolute; top:40px; left:128px; width:640px; display:flex; flex-direction:row; gap:16px; align-items:center">
+    <div style="width:48px; height:48px; display:flex; flex-direction:row; align-items:center; justify-content:center; background:#a3e635; border-radius:12px">
+      <p style="font-family:Inter, Arial, sans-serif; font-size:24px; font-weight:800; color:#04170c">KB</p>
+    </div>
+    <p style="font-family:Inter, Arial, sans-serif; font-size:24px; font-weight:700; color:#f4f7ef">keybrotherstech</p>
+  </div>
+  <aside>Açılış: KB AgTech’i ve sunumun amacını tanıtın. ARKADA MOZART ÇALSIN</aside>
+</section>
+
+<section id="problem" style="background:#f4f7ef;color:#14301e;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;justify-content:space-between;gap:48px">
+<h2 style="font-size:72px;font-weight:800;line-height:1.1;color:#14301e">Çiftçinin üç büyük derdi</h2><div style="display:flex;gap:32px"><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#ffffff;padding:40px;border:1px solid #d9e2d3;border-radius:16px"><h3 style="font-size:40px;font-weight:700">Suyu tutmayan toprak</h3><p style="font-size:30px;color:#4b5d52">Kurak dönemde kök bölgesi çabuk kuruyor.</p><div style="flex:1"></div><p style="font-size:28px;font-weight:700;color:#15803d">→ KB Bio-Gel</p></div><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#ffffff;padding:40px;border:1px solid #d9e2d3;border-radius:16px"><h3 style="font-size:40px;font-weight:700">Bitki stresi</h3><p style="font-size:30px;color:#4b5d52">Zayıf gelişim ve stres dönemleri verimi düşürüyor.</p><div style="flex:1"></div><p style="font-size:28px;font-weight:700;color:#15803d">→ KB Liquid Organic</p></div><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#ffffff;padding:40px;border:1px solid #d9e2d3;border-radius:16px"><h3 style="font-size:40px;font-weight:700">Yüksek gübre maliyeti</h3><p style="font-size:30px;color:#4b5d52">Azot ve fosfor giderleri bütçeyi zorluyor.</p><div style="flex:1"></div><p style="font-size:28px;font-weight:700;color:#15803d">→ KB Nitro-Boost</p></div></div><div style="position:absolute;left:128px;top:40px;width:640px;display:flex;align-items:center;gap:16px"><div style="width:48px;height:48px;background:#14301e;border-radius:12px;display:flex;align-items:center;justify-content:center"><p style="font-size:24px;font-weight:800;color:#a3e635">KB</p></div><p style="font-size:24px;font-weight:700;color:#14301e">keybrotherstech</p></div>
+<aside>Her sorun için bir KB ürünü: sonraki slaytta ayrıntılar.</aside>
+</section>
+
+<section id="products" style="background:#0b2a17;color:#f4f7ef;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;justify-content:space-between;gap:48px">
+<h2 style="font-size:72px;font-weight:800;line-height:1.1;color:#f4f7ef">KB Ürün Serisi</h2><div style="display:flex;gap:32px"><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#12391f;padding:40px;border:1px solid #1f4a2c;border-radius:16px"><p style="font-size:24px;font-weight:600;color:#a3e635">Toprak Düzenleyici</p><h3 style="font-size:44px;font-weight:700">KB Bio-Gel</h3><p style="font-size:28px;color:#9db5a4">Yüksek hidrasyon kapasiteli biyo-jel. Kök bölgesinde nem tutulumunu destekler.</p><div style="flex:1"></div><p style="font-size:24px;color:#9db5a4">Dozaj</p><p style="font-size:36px;font-weight:700;color:#a3e635">1.0 - 1.5 L / dönüm</p></div><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#12391f;padding:40px;border:1px solid #1f4a2c;border-radius:16px"><p style="font-size:24px;font-weight:600;color:#a3e635">Yaprak Besleme</p><h3 style="font-size:44px;font-weight:700">KB Liquid Organic</h3><p style="font-size:28px;color:#9db5a4">Enzim ve serbest aminoasit içeren sıvı biyo-organik gübre. Yapraktan veya damla ile uygulanır.</p><div style="flex:1"></div><p style="font-size:24px;color:#9db5a4">Dozaj</p><p style="font-size:36px;font-weight:700;color:#a3e635">2.0 - 2.5 L / dönüm</p></div><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#12391f;padding:40px;border:1px solid #1f4a2c;border-radius:16px"><p style="font-size:24px;font-weight:600;color:#a3e635">Biyo-Azot Aşılayıcı</p><h3 style="font-size:44px;font-weight:700">KB Nitro-Boost</h3><p style="font-size:28px;color:#9db5a4">Azot bağlayan ve fosfor çözen faydalı bakteri içeren biyolojik aşılayıcı.</p><div style="flex:1"></div><p style="font-size:24px;color:#9db5a4">Dozaj</p><p style="font-size:36px;font-weight:700;color:#a3e635">1.0 L / dönüm</p></div></div><p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#9db5a4">Dozaj ve uygulama için daima ürün etiketine uyun.</p><div style="position:absolute;left:128px;top:40px;width:640px;display:flex;align-items:center;gap:16px"><div style="width:48px;height:48px;background:#a3e635;border-radius:12px;display:flex;align-items:center;justify-content:center"><p style="font-size:24px;font-weight:800;color:#04170c">KB</p></div><p style="font-size:24px;font-weight:700;color:#f4f7ef">keybrotherstech</p></div>
+<aside>Ürünleri tek tek tanıtın; kesin dozaj için etikete yönlendirin.</aside>
+</section>
+
+<section id="calendar" style="background:#f4f7ef;color:#14301e;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;justify-content:space-between;gap:48px">
+<h2 style="font-size:72px;font-weight:800;line-height:1.1;color:#14301e">Uygulama takvimi</h2><div style="display:flex;gap:32px"><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#ffffff;padding:40px;border:1px solid #d9e2d3;border-radius:16px"><p style="font-size:72px;font-weight:800;color:#15803d">1</p><h3 style="font-size:40px;font-weight:700">Ekim öncesi</h3><p style="font-size:28px;font-weight:700;color:#15803d">KB Bio-Gel</p><p style="font-size:28px;color:#4b5d52">Son sürümden sonra uygulayın; toprağın biyolojik yapısını canlandırır.</p></div><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#ffffff;padding:40px;border:1px solid #d9e2d3;border-radius:16px"><p style="font-size:72px;font-weight:800;color:#15803d">2</p><h3 style="font-size:40px;font-weight:700">Gelişim dönemi</h3><p style="font-size:28px;font-weight:700;color:#15803d">KB Liquid Organic</p><p style="font-size:28px;color:#4b5d52">4-6 yapraklı dönemde yapraktan başlayın. Rüzgârlı, çok sıcak havada uygulamayın.</p></div><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#ffffff;padding:40px;border:1px solid #d9e2d3;border-radius:16px"><p style="font-size:72px;font-weight:800;color:#15803d">3</p><h3 style="font-size:40px;font-weight:700">Damla sulama</h3><p style="font-size:28px;font-weight:700;color:#15803d">KB Nitro-Boost</p><p style="font-size:28px;color:#4b5d52">Sulamanın son bölümünde enjekte edin, sonra hatları temiz suyla durulayın.</p></div></div><p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#4b5d52">Karışım yapmadan önce etiketi okuyun ve küçük çaplı deneme yapın.</p><div style="position:absolute;left:128px;top:40px;width:640px;display:flex;align-items:center;gap:16px"><div style="width:48px;height:48px;background:#14301e;border-radius:12px;display:flex;align-items:center;justify-content:center"><p style="font-size:24px;font-weight:800;color:#a3e635">KB</p></div><p style="font-size:24px;font-weight:700;color:#14301e">keybrotherstech</p></div>
+<aside>Üç aşamalı program: ekim öncesi, gelişim, damla sulama.</aside>
+</section>
+
+<section id="roi" style="background:#04170c;color:#f4f7ef;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;justify-content:space-between;gap:48px">
+<h2 style="font-size:72px;font-weight:800;line-height:1.1;color:#f4f7ef">Kazancı kendi verinizle hesaplayın</h2><div style="display:flex;gap:32px"><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#12391f;padding:40px;border:1px solid #1f4a2c;border-radius:16px"><p style="font-size:64px;font-weight:800;line-height:1;color:#a3e635">1</p><h3 style="font-size:40px;font-weight:700">Ölçün</h3><p style="font-size:28px;color:#9db5a4">Kontrol ve KB parselini hasatta ayrı ayrı tartın (kg/dönüm).</p></div><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#12391f;padding:40px;border:1px solid #1f4a2c;border-radius:16px"><p style="font-size:64px;font-weight:800;line-height:1;color:#a3e635">2</p><h3 style="font-size:40px;font-weight:700">Farkı bulun</h3><p style="font-size:28px;color:#9db5a4">Ortalama fark ve %95 güven aralığı. Aralık sıfırı kapsıyorsa fark gösterilemez.</p></div><div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#12391f;padding:40px;border:1px solid #1f4a2c;border-radius:16px"><p style="font-size:64px;font-weight:800;line-height:1;color:#a3e635">3</p><h3 style="font-size:40px;font-weight:700">Maliyetle karşılaştırın</h3><p style="font-size:28px;color:#9db5a4">Farkın değerini KB ürün maliyetinin yanına koyun.</p></div></div><div style="display:flex;flex-direction:column;gap:8px;background:#a3e635;color:#04170c;padding:32px 40px;border-radius:16px"><p style="font-size:26px;font-weight:700">Net fark (₺)</p><p style="font-size:40px;font-weight:800;line-height:1.2">(KB verimi − kontrol verimi) × ürün fiyatı × dönüm − KB ürün maliyeti</p></div><p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#9db5a4">Hazır rakam vermiyoruz: sonuç her arazide farklıdır ve yalnızca sizin ölçümlerinizden çıkar.</p><div style="position:absolute;left:128px;top:40px;width:640px;display:flex;align-items:center;gap:16px"><div style="width:48px;height:48px;background:#a3e635;border-radius:12px;display:flex;align-items:center;justify-content:center"><p style="font-size:24px;font-weight:800;color:#04170c">KB</p></div><p style="font-size:24px;font-weight:700;color:#f4f7ef">keybrotherstech</p></div>
+<aside>Müşteriyle birlikte kendi değerleriyle hesaplayın; KB TOPRAK sayfasındaki Deneme Analizi bölümünü gösterin.</aside>
+</section>
+
+<section id="close" style="background:#a3e635;color:#04170c;font-family:'Inter', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;justify-content:space-between;gap:48px">
+<p style="font-size:28px;font-weight:700">TEŞEKKÜRLER</p>
+<div style="display:flex;flex-direction:column;gap:32px"><h1 style="font-size:120px;font-weight:800;line-height:1.05">Birlikte planlayalım</h1><p style="font-size:40px">Arazinize özel doz ve teklif için bize yazın.</p></div>
+<div style="display:flex;flex-direction:column;gap:12px"><p style="font-size:32px;font-weight:700">WhatsApp: [0 5XX XXX XX XX]</p><p style="font-size:32px">[web adresi]</p></div>
+<div style="position:absolute;left:128px;top:40px;width:640px;display:flex;align-items:center;gap:16px"><div style="width:48px;height:48px;background:#04170c;border-radius:12px;display:flex;align-items:center;justify-content:center"><p style="font-size:24px;font-weight:800;color:#a3e635">KB</p></div><p style="font-size:24px;font-weight:700;color:#04170c">keybrotherstech</p></div>
+<aside>Kapanış: iletişim bilgilerini ekleyin ve teklif formuna yönlendirin.</aside>
+</section>
+
+</div>
+</div>
+
+<div id="notes" role="note"><b>Konuşmacı notu</b><span id="notesText"></span></div>
+
+<div class="bar" role="toolbar" aria-label="Sunum kontrolleri">
+  <button id="prev" aria-label="Önceki slayt">‹</button>
+  <span id="count" aria-live="polite">1 / 6</span>
+  <button id="next" aria-label="Sonraki slayt">›</button>
+  <button id="notesBtn" class="txt" aria-pressed="false" title="Konuşmacı notları (N)">Not</button>
+  <button id="fsBtn" class="txt" title="Tam ekran (F)">Tam ekran</button>
+  <button id="helpBtn" class="txt" aria-label="Yardım" title="Yardım (?)">?</button>
+</div>
+
+<div id="help" role="dialog" aria-modal="true" aria-label="Sunum yardımı"><div>
+  <h2>Sunumu kullanma</h2>
+  <kbd>→</kbd> <kbd>Boşluk</kbd> sonraki · <kbd>←</kbd> önceki<br>
+  <kbd>Home</kbd> ilk slayt · <kbd>End</kbd> son slayt<br>
+  <kbd>F</kbd> tam ekran · <kbd>N</kbd> konuşmacı notları<br>
+  Ekranın sağına tıklayın: ileri, soluna: geri. Telefonda kaydırın.<br>
+  PDF için: <kbd>Ctrl</kbd>+<kbd>P</kbd> → "PDF olarak kaydet".
+</div></div>
+
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var slides = [].slice.call(stage.children);
+  var i = 0, notesOn = false;
+  var $ = function(id){ return document.getElementById(id); };
+
+  function fit(){
+    var w = window.innerWidth, h = window.innerHeight;
+    var k = Math.min(w / 1920, h / 1080);
+    stage.style.transform = 'translate(' + ((w - 1920 * k) / 2) + 'px,' + ((h - 1080 * k) / 2) + 'px) scale(' + k + ')';
+  }
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, j){ s.classList.toggle('on', j === i); });
+    $('count').textContent = (i + 1) + ' / ' + slides.length;
+    var a = slides[i].querySelector('aside');
+    $('notesText').textContent = a ? a.textContent : '';
+    $('notes').style.display = notesOn && a ? 'block' : 'none';
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+  }
+  function toggleNotes(){ notesOn = !notesOn; $('notesBtn').setAttribute('aria-pressed', String(notesOn)); show(i); }
+  function toggleFs(){
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  }
+  function toggleHelp(on){ $('help').style.display = on ? 'flex' : 'none'; }
+
+  $('prev').onclick = function(e){ e.stopPropagation(); show(i - 1); };
+  $('next').onclick = function(e){ e.stopPropagation(); show(i + 1); };
+  $('notesBtn').onclick = function(e){ e.stopPropagation(); toggleNotes(); };
+  $('fsBtn').onclick = function(e){ e.stopPropagation(); toggleFs(); };
+  $('helpBtn').onclick = function(e){ e.stopPropagation(); toggleHelp(true); };
+  $('help').onclick = function(){ toggleHelp(false); };
+
+  document.addEventListener('keydown', function(e){
+    if ($('help').style.display === 'flex'){ toggleHelp(false); return; }
+    var k = e.key;
+    // Odak bir düğmedeyse Enter/Boşluk o düğmeye aittir, slaytı ilerletmez
+    if ((k === 'Enter' || k === ' ') && e.target.closest && e.target.closest('button')) return;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter'){ e.preventDefault(); show(i + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace'){ e.preventDefault(); show(i - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F') toggleFs();
+    else if (k === 'n' || k === 'N') toggleNotes();
+    else if (k === '?') toggleHelp(true);
+  });
+  document.addEventListener('click', function(e){
+    if (e.target.closest('.bar, #notes, #help')) return;
+    show(e.clientX > window.innerWidth / 2 ? i + 1 : i - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 40) show(dx < 0 ? i + 1 : i - 1);
+  });
+
+  var idle;
+  function wake(){ document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(function(){ document.body.classList.add('idle'); }, 2500); }
+  document.addEventListener('mousemove', wake); document.addEventListener('touchstart', wake, {passive:true});
+
+  function fromHash(){
+    var n = parseInt((location.hash || '').slice(1), 10);
+    if (!isNaN(n) && n - 1 !== i) show(n - 1);
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', fromHash);
+  fit();
+  var startN = parseInt((location.hash || '').slice(1), 10);
+  show(isNaN(startN) ? 0 : startN - 1);
+  wake();
+})();
+</script>
+</body>
+</html>

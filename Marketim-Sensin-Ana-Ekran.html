@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marketim Sensin – Ana Ekran</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231F7A4D'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='Arial'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --green:#1F7A4D; --ink:#16251D; --muted:#48574E; --muted2:#5C6B62; --bg:#F6F8F5;
+  --line:#DDE5DF; --red:#B42318; --page:#E4EAE5;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 16px}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #F2C94C;outline-offset:2px}
+
+/* Telefon çerçevesi (masaüstünde) */
+.phone{width:390px;height:min(844px,calc(100vh - 90px));min-height:560px;background:var(--bg);border-radius:36px;
+  overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 10px #16251D,0 30px 60px rgba(0,0,0,.25)}
+.caption{font-size:13px;color:var(--muted);text-align:center;max-width:390px}
+@media (max-width:500px){
+  body{padding:0;display:block;background:var(--bg)}
+  .phone{width:100%;height:100vh;height:100dvh;min-height:0;border-radius:0;box-shadow:none}
+  .caption{display:none}
+}
+
+.top{background:var(--green);color:#fff;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;flex:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
+.brand{font-size:20px;font-weight:700}
+.o{background:transparent;color:#fff;border:1px solid #fff;border-radius:20px;padding:0 12px;min-height:44px;font-size:14px}
+.search{height:48px;border:0;border-radius:12px;padding:0 14px;font-size:15px;width:100%;color:var(--ink)}
+
+.body{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;gap:8px}
+.c{flex:1;min-height:44px;background:#fff;border:1px solid #C9D6CE;border-radius:12px;font-size:14px;font-weight:600;color:var(--ink)}
+.hero{border:0;background:var(--ink);color:#fff;border-radius:16px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.hero b{font-size:18px}.hero span{font-size:14px;color:#D5E2DA}
+.h{font-size:17px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.t{min-height:80px;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;color:var(--ink);text-align:left;display:flex;align-items:flex-end}
+.t0{background:#DDF0E0}.t1{background:#F9DDD6}.t2{background:#DDE9F7}.t3{background:#F6E8C8}
+.t4{background:#E6DDF3}.t5{background:#EFE4D6}.t6{background:#D9EEF0}.t7{background:#E4E8D2}
+
+.title{font-size:20px;font-weight:700}.sub{font-size:13px;color:var(--muted)}
+.card{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.name{font-size:16px;font-weight:700}.note{font-size:13px;color:var(--muted)}.price{font-size:15px;font-weight:700}
+.old{font-size:13px;color:var(--muted2)}.old b{color:var(--red)}
+.qty{display:flex;align-items:center;gap:8px;flex:none}
+.q{width:44px;height:44px;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:12px;font-size:20px;font-weight:700}
+.a{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--green);color:#fff;font-size:14px;font-weight:700;flex:none}
+.empty{font-size:15px;color:var(--muted)}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:700;padding:8px 2px}
+
+.nav{display:flex;border-top:1px solid #D5DED8;flex:none;padding-bottom:env(safe-area-inset-bottom,0px);background:#fff}
+.n{flex:1;min-height:56px;border:0;background:#fff;font-size:13px;color:var(--muted)}
+.n.on{color:var(--green);font-weight:700}
+.notice{background:#FFF4D6;border:1px solid #F2C94C;color:#5C4400;border-radius:12px;padding:10px 12px;font-size:14px}
+</style>
+</head>
+<body>
+
+<main class="phone" aria-label="Marketim Sensin uygulama önizlemesi">
+  <div class="top">
+    <div class="row" id="topRow"></div>
+    <input class="search" id="search" type="search" aria-label="Ürün ara" placeholder="Ürün ara" autocomplete="off">
+  </div>
+  <div class="body" id="view" aria-live="polite"></div>
+  <nav class="nav" id="nav" aria-label="Alt menü"></nav>
+</main>
+<p class="caption">Tasarım önizlemesi · tüm ürünler, fiyatlar ve marketler <b>demo verisidir</b>.</p>
+
+<script>
+(function(){
+  var M = ['Bizim Market','Yan Sokak Market','Köşe Market'];
+  var C = ['Meyve & Sebze','Et & Tavuk','Süt & Kahvaltılık','Fırın & Pastane','İçecek','Temel Gıda','Atıştırmalık','Temizlik & Bakım'];
+  // [ad, kategori, fiyat, eski fiyat (0 = indirim yok), bulunduğu marketler]
+  var P = [['Domates 1 kg',0,50,0,'12'],['Salatalık 1 kg',0,35,40,'01'],['Muz 1 kg',0,80,0,'012'],['Tavuk göğsü 1 kg',1,180,200,'01'],['Kıyma 500 g',1,260,0,'02'],['Süt 1 L',2,30,40,'01'],['Yumurta 15’li',2,90,0,'12'],['Beyaz peynir 500 g',2,150,170,'012'],['Simit 4’lü',3,40,0,'02'],['Ekmek',3,10,0,'012'],['Su 6’lı',4,45,0,'012'],['Çay 1 kg',4,180,200,'01'],['Makarna 500 g',5,18,24,'012'],['Pirinç 1 kg',5,70,0,'01'],['Zeytinyağı 1 L',5,420,0,'12'],['Çikolata',6,25,30,'012'],['Cips',6,40,0,'02'],['Deterjan 3 kg',7,90,120,'01'],['Sabun',7,30,0,'012']]
+    .map(function(p,i){ return {id:i,name:p[0],cat:p[1],price:p[2],old:p[3],has:p[4]}; });
+
+  var s = {screen:'home', cat:-1, market:0, q:'', cart:{}, ordered:false, notice:''};
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(t){ return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+  var fmt = function(n){ return '₺' + n.toFixed(2).replace('.',','); };
+  var inM = function(p){ return p.has.indexOf(String(s.market)) >= 0; };
+  var lower = function(t){ return t.toLocaleLowerCase('tr'); };
+
+  function set(o){ if (!('notice' in o)) s.notice = ''; for (var k in o) s[k] = o[k]; render(); }
+
+  // Market değişince o markette olmayan ürünler sepetten çıkar ve kullanıcıya söylenir
+  function changeMarket(){
+    var next = (s.market + 1) % M.length, c = {}, removed = [];
+    for (var id in s.cart){
+      if (P[id].has.indexOf(String(next)) >= 0) c[id] = s.cart[id]; else removed.push(P[id].name);
+    }
+    set({market:next, cart:c, notice: removed.length ? M[next] + ' marketinde olmadığı için sepetten çıkarıldı: ' + removed.join(', ') + '.' : ''});
+  }
+
+  function card(p){
+    var qty = s.cart[p.id] || 0, av = inM(p);
+    var where = M.filter(function(m,i){ return p.has.indexOf(String(i)) >= 0; }).join(', ');
+    var note = av ? 'Stokta' : 'Burada yok · ' + where + ' var';
+    var oldLine = (av && p.old > 0) ? '<div class="old"><s>'+fmt(p.old)+'</s> <b>%'+Math.round((p.old-p.price)/p.old*100)+'</b></div>' : '';
+    var action = !av ? '' : qty === 0
+      ? '<button class="a" data-inc="'+p.id+'">Ekle</button>'
+      : '<div class="qty"><button class="q" aria-label="Azalt" data-dec="'+p.id+'">−</button><b>'+qty+'</b><button class="q" aria-label="Arttır" data-inc="'+p.id+'">+</button></div>';
+    return '<div class="card"><div class="info"><div class="name">'+esc(p.name)+'</div><div class="note">'+esc(note)+'</div><div class="price">'+fmt(p.price)+'</div>'+oldLine+'</div>'+action+'</div>';
+  }
+
+  function render(){
+    var q = lower(s.q.trim());
+    var mode = (q && s.screen !== 'sepet') ? 'ara' : s.screen;
+    var titles = {ara:'Arama sonuçları', cat:C[s.cat], indirim:'Bugün indirimde', eksik:'Eksik ürünler'};
+
+    $('topRow').innerHTML =
+      (mode === 'home' ? '<div class="brand">Marketim Sensin</div>' : '<button class="o" data-go="home">‹ Ana ekran</button>') +
+      '<button class="o" data-market aria-label="Market değiştir">'+esc(M[s.market])+' ▾</button>';
+
+    var html = '';
+    if (mode === 'home'){
+      html = '<div class="chips"><button class="c" data-go="indirim">Bugün indirimde</button><button class="c" data-go="eksik">Eksik ürünler</button></div>'
+        + '<button class="hero" data-go="indirim"><b>Günün indirimleri</b><span>'+esc(M[s.market])+' marketindeki indirimli ürünler</span></button>'
+        + '<div class="h">Kategoriler</div><div class="grid">'
+        + C.map(function(n,i){ return '<button class="t t'+i+'" data-cat="'+i+'">'+esc(n)+'</button>'; }).join('')
+        + '</div>';
+    } else if (titles[mode]){
+      var list = [];
+      if (mode === 'cat') list = P.filter(function(p){ return p.cat === s.cat; });
+      if (mode === 'indirim') list = P.filter(function(p){ return inM(p) && p.old > 0; });
+      if (mode === 'eksik') list = P.filter(function(p){ return !inM(p); });
+      if (mode === 'ara') list = P.filter(function(p){ return lower(p.name).indexOf(q) >= 0; });
+      html = '<div><div class="title">'+esc(titles[mode])+'</div><div class="sub">'+esc(M[s.market])+' · demo verisi</div></div>'
+        + (list.length ? list.map(card).join('') : '<div class="empty">Ürün bulunamadı.</div>');
+    } else if (mode === 'sepet'){
+      var inCart = P.filter(function(p){ return s.cart[p.id] > 0; });
+      var total = inCart.reduce(function(a,p){ return a + p.price * s.cart[p.id]; }, 0);
+      html = '<div class="title">Sepetim</div>';
+      if (!inCart.length) html += '<div class="empty">'+(s.ordered ? 'Siparişin alındı (demo).' : 'Sepetin boş.')+'</div>';
+      html += inCart.map(function(p){
+        return '<div class="card"><div class="info"><div class="name">'+esc(p.name)+'</div><div class="note">'+fmt(p.price*s.cart[p.id])+'</div></div>'
+          + '<div class="qty"><button class="q" aria-label="Azalt" data-dec="'+p.id+'">−</button><b>'+s.cart[p.id]+'</b><button class="q" aria-label="Arttır" data-inc="'+p.id+'">+</button></div></div>';
+      }).join('');
+      if (inCart.length) html += '<div class="total"><span>Toplam</span><span>'+fmt(total)+'</span></div><button class="a" data-order>Siparişi tamamla (demo)</button>';
+    }
+    if (s.notice) html = '<div class="notice" role="status">' + esc(s.notice) + '</div>' + html;
+    $('view').innerHTML = html;
+
+    var count = Object.keys(s.cart).reduce(function(a,k){ return a + s.cart[k]; }, 0);
+    $('nav').innerHTML =
+      '<button class="n'+(mode==='home'?' on':'')+'" data-go="home">Ana sayfa</button>' +
+      '<button class="n'+(mode==='indirim'?' on':'')+'" data-go="indirim">Kampanyalar</button>' +
+      '<button class="n'+(mode==='sepet'?' on':'')+'" data-go="sepet">'+(count ? 'Sepet ('+count+')' : 'Sepet')+'</button>';
+  }
+
+  function setQty(id, n){
+    var c = {}; for (var k in s.cart) c[k] = s.cart[k];
+    if (n > 0) c[id] = n; else delete c[id];
+    set({cart:c, ordered:false});
+  }
+
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    var d = b.dataset;
+    if (d.go !== undefined){ $('search').value = ''; set({screen:d.go, cat:-1, q:''}); $('view').scrollTop = 0; }
+    else if (d.cat !== undefined){ $('search').value = ''; set({screen:'cat', cat:+d.cat, q:''}); $('view').scrollTop = 0; }
+    else if (d.market !== undefined) changeMarket();
+    else if (d.inc !== undefined) setQty(+d.inc, (s.cart[d.inc]||0) + 1);
+    else if (d.dec !== undefined) setQty(+d.dec, (s.cart[d.dec]||0) - 1);
+    else if (d.order !== undefined) set({cart:{}, ordered:true});
+  });
+  $('search').addEventListener('input', function(e){ set({q:e.target.value}); });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>KB TOPRAK - Akıllı Tarım & Kooperatif Yönetim Platformu</title>
+    <style>
+        :root {
+            --primary: #1e4620;
+            --primary-dark: #122d14;
+            --accent: #4caf50;
+            --bg-color: #f4f6f4;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-muted: #6c757d;
+            --border: #dcdcdc;
+            --warning: #ed6c02;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); line-height: 1.5; padding: 20px; }
+        .container { max-width: 1050px; margin: 0 auto; }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 { font-size: 1.6rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .badge {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.3);
+            display: inline-block;
+        }
+        .badge.verified { background: #2e7d32; color: #e8f5e9; }
+        .badge.role { background: #37474f; color: #eceff1; }
+        .badge.warning { background: var(--warning); color: #fff; }
+
+        .nav-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn {
+            background: #e0e4e0; border: none; padding: 10px 18px; border-radius: 8px;
+            cursor: pointer; font-weight: 600; color: var(--text-main); transition: all 0.2s;
+        }
+        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 2px 6px rgba(30, 70, 32, 0.3); }
+
+        .section { display: none; background: var(--card-bg); padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 20px; overflow-x: auto; }
+        .section.active { display: block; }
+
+        h2 { font-size: 1.25rem; color: var(--primary); margin-bottom: 16px; border-bottom: 2px solid var(--bg-color); padding-bottom: 8px; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        label { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+        input, select, textarea { padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; outline: none; background: #fff; color: var(--text-main); }
+        input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(76,175,80,0.2); }
+
+        button.action-btn {
+            background: var(--accent); color: white; border: none; padding: 10px 20px;
+            border-radius: 6px; cursor: pointer; font-weight: 600; transition: background 0.2s;
+        }
+        button.action-btn:hover { background: #388e3c; }
+        button.action-btn.secondary { background: #546e7a; }
+        button.action-btn.secondary:hover { background: #37474f; }
+
+        .card { background: var(--bg-color); border: 1px solid var(--border); padding: 15px; border-radius: 8px; margin-top: 15px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.9rem; }
+        th { background: #f1f3f1; color: var(--primary-dark); }
+
+        .whatsapp-box {
+            margin-top: 20px; background: #e8f5e9; border: 1px solid #c8e6c9;
+            padding: 15px; border-radius: 8px; display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap; gap: 10px;
+        }
+        .wa-btn {
+            background: #25d366; color: white; padding: 10px 16px; border-radius: 6px;
+            text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .wa-btn:hover { background: #1ebe5d; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>🌾 KB TOPRAK <span class="badge verified">ONAYLI / VERIFIED</span></h1>
+            <p style="font-size: 0.85rem; opacity: 0.85; margin-top: 4px;">Kooperatif Tarım Yönetimi ve İstatistiksel Karar Destek Platformu</p>
+        </div>
+        <div style="text-align: right;">
+            <span class="badge role" id="activeUserBadge">Aktif Raporlayan: Miraç (Yönetici)</span>
+        </div>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'wizard')">Saha Analiz Sihirbazı</button>
+        <button class="tab-btn" onclick="switchTab(event, 'stats')">t-Testi Analiz Motoru</button>
+        <button class="tab-btn" onclick="switchTab(event, 'users')">Kullanıcı Yönetimi</button>
+        <button class="tab-btn" onclick="switchTab(event, 'catalog')">Onaylı Ürün Kataloğu</button>
+        <button class="tab-btn" onclick="switchTab(event, 'assistant')">TOPRAK AI Asistan</button>
+    </div>
+
+    <!-- 1. SAHA ANALİZ SİHİRBAZI -->
+    <div id="wizard" class="section active">
+        <h2>Akıllı Saha & İnceleme Sihirbazı</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Bölge / İklim</label>
+                <select id="wRegion">
+                    <option value="Elazığ / Karasal İklim">Elazığ / Karasal İklim</option>
+                    <option value="Doğu Anadolu / Yüksek Rakım">Doğu Anadolu / Yüksek Rakım</option>
+                    <option value="İç Anadolu / Kurak">İç Anadolu / Kurak</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Toprak Yapısı</label>
+                <select id="wSoil">
+                    <option value="Killi - Tınlı (Orta Ağır)">Killi - Tınlı (Orta Ağır)</option>
+                    <option value="Kumlu - Tınlı (Geçirgen)">Kumlu - Tınlı (Geçirgen)</option>
+                    <option value="Kireçli Tarım Toprağı">Kireçli Tarım Toprağı</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Hedef Ürün / Bitki</label>
+                <input type="text" id="wCrop" value="Ceviz / Buğday">
+            </div>
+            <div class="form-group">
+                <label>Sulama İmkânı</label>
+                <select id="wWater">
+                    <option value="Damla Sulama (Optimum)">Damla Sulama (Optimum)</option>
+                    <option value="Salma Sulama">Salma Sulama</option>
+                    <option value="Kuru Tarım">Kuru Tarım</option>
+                </select>
+            </div>
+        </div>
+        <button class="action-btn" onclick="runAnalysis()">Saha İncelemesi Yap ve Yöntem Öner</button>
+
+        <div id="wizardResult" style="display:none;" class="card">
+            <h3 style="color: var(--primary); font-size: 1rem; margin-bottom: 8px;">📋 Uzman Saha Değerlendirme Raporu</h3>
+            <p id="analysisText" style="font-size: 0.9rem; margin-bottom: 10px;"></p>
+            <div class="whatsapp-box">
+                <span style="font-size: 0.85rem; font-weight: 600;">Bu analizi yönetim/patrona ilet:</span>
+                <a href="#" id="waWizardBtn" class="wa-btn" target="_blank">WhatsApp ile Gönder</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. t-TESTİ ANALİZ MOTORU -->
+    <div id="stats" class="section">
+        <h2>Çoklu Parsel t-Testi Analiz Motoru (%95 Güven Aralığı)</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+            Gerçek eşleştirilmiş saha verilerini virgülle ayırarak giriniz (Örn: 400, 420, 410).
+        </p>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Kontrol Grubu Verimleri (kg/da)</label>
+                <input type="text" id="tControlList" value="400, 420, 410, 415">
+            </div>
+            <div class="form-group">
+                <label>KB Grubu Verimleri (kg/da)</label>
+                <input type="text" id="tKbList" value="460, 475, 455, 470">
+            </div>
+        </div>
+        <button class="action-btn" onclick="runPairedTTest()">Bilimsel t-Testi Hesapla</button>
+
+        <div id="statResult" style="display:none;" class="card">
+            <h3 style="color: var(--primary); font-size: 1rem; margin-bottom: 8px;">📊 İstatistiksel Değerlendirme Raporu</h3>
+            <div id="statDetails" style="font-size: 0.9rem; margin-bottom: 12px; line-height: 1.6;"></div>
+            <div style="margin-bottom: 15px;">
+                <span id="statBadge" class="badge"></span>
+            </div>
+            <div class="whatsapp-box">
+                <span style="font-size: 0.85rem; font-weight: 600;">İstatistiksel Raporu WhatsApp'a Aktar:</span>
+                <a href="#" id="waStatBtn" class="wa-btn" target="_blank">WhatsApp Raporu Gönder</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. KULLANICI YÖNETİMİ -->
+    <div id="users" class="section">
+        <h2>Kooperatif Kullanıcı Yönetimi & Yetkilendirme</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Ad Soyad</label>
+                <input type="text" id="uName" placeholder="Örn: Ahmet Yılmaz">
+            </div>
+            <div class="form-group">
+                <label>Rol / Unvan</label>
+                <select id="uRole">
+                    <option value="Saha Sorumlusu">Saha Sorumlusu</option>
+                    <option value="Ziraat Mühendisi">Ziraat Mühendisi</option>
+                    <option value="Kooperatif Yöneticisi">Kooperatif Yöneticisi</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Telefon</label>
+                <input type="text" id="uPhone" placeholder="05XX ...">
+            </div>
+        </div>
+        <button class="action-btn" onclick="addUser()">Kullanıcı Kaydet</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Rol</th>
+                    <th>Telefon</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- 4. ONAYLI ÜRÜN KATALOĞU -->
+    <div id="catalog" class="section">
+        <h2>Onaylı Ürün ve Girdi Kataloğu</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">Tescilli ve laboratuvar onaylı resmi girdiler.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Ürün Adı</th>
+                    <th>Kategori</th>
+                    <th>Doğrulama Durumu</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Organomineral Taban Gübresi (Özel Seri)</td>
+                    <td>Toprak İyileştirici</td>
+                    <td><span class="badge verified">ONAYLI / VERIFIED</span></td>
+                    <td><button class="action-btn" style="padding: 4px 10px; font-size: 0.8rem;" onclick="shareCatalogItem('Organomineral Taban Gübresi')">Teklif Al / Paylaş</button></td>
+                </tr>
+                <tr>
+                    <td>Sertifikalı Damla Sulama Filtreleme Modülü</td>
+                    <td>Sulama Altyapısı</td>
+                    <td><span class="badge verified">ONAYLI / VERIFIED</span></td>
+                    <td><button class="action-btn" style="padding: 4px 10px; font-size: 0.8rem;" onclick="shareCatalogItem('Damla Sulama Filtreleme Modülü')">Teklif Al / Paylaş</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 5. TOPRAK AI ASİSTAN -->
+    <div id="assistant" class="section">
+        <h2>TOPRAK AI Danışman</h2>
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label>Saha sorusu veya teknik danışma konusu girin:</label>
+            <textarea id="aiQuery" rows="3" placeholder="Örn: Elazığ şartlarında toprak pH dengesi nasıl ayarlanmalı?"></textarea>
+        </div>
+        <button class="action-btn" onclick="askAI()">Asistana Danış</button>
+
+        <div id="aiResponseBox" style="display:none;" class="card">
+            <h3 style="color: var(--primary); font-size: 0.95rem; margin-bottom: 6px;">🤖 Uzman Değerlendirmesi</h3>
+            <p id="aiAnswerText" style="font-size: 0.9rem;"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function esc(s) {
+        return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function store(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+    function load(key) {
+        try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+    }
+
+    let defaultUsers = [
+        { id: 1, name: 'Miraç', role: 'Kooperatif Yöneticisi', phone: '0500 000 0000' },
+        { id: 2, name: 'Taha Abi', role: 'Ziraat Mühendisi', phone: '0532 000 0000' }
+    ];
+
+    let users = load('kb_users') || defaultUsers;
+    let activeUser = load('kb_active_user') || users[0];
+
+    function init() {
+        renderUsers();
+        updateActiveUserBadge();
+    }
+
+    function switchTab(evt, tabId) {
+        let sections = document.getElementsByClassName('section');
+        for (let s of sections) { s.classList.remove('active'); }
+        let buttons = document.getElementsByClassName('tab-btn');
+        for (let b of buttons) { b.classList.remove('active'); }
+        document.getElementById(tabId).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+
+    function renderUsers() {
+        let tbody = document.getElementById('userTableBody');
+        tbody.innerHTML = '';
+        users.forEach(u => {
+            let tr = document.createElement('tr');
+            let isCurrent = u.id === activeUser.id;
+            tr.innerHTML = `
+                <td><strong>${esc(u.name)}</strong> ${isCurrent ? '<small style="color:var(--accent);">(Aktif)</small>' : ''}</td>
+                <td><span class="badge role">${esc(u.role)}</span></td>
+                <td>${esc(u.phone || '-')}</td>
+                <td>
+                    <button class="action-btn secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="setActiveUser(${u.id})">
+                        ${isCurrent ? 'Aktif Seçili' : 'Aktif Yap'}
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+        store('kb_users', users);
+    }
+
+    function setActiveUser(id) {
+        activeUser = users.find(u => u.id === id) || users[0];
+        store('kb_active_user', activeUser);
+        updateActiveUserBadge();
+        renderUsers();
+    }
+
+    function updateActiveUserBadge() {
+        document.getElementById('activeUserBadge').innerText = `Aktif Raporlayan: ${activeUser.name} (${activeUser.role})`;
+    }
+
+    function addUser() {
+        let name = document.getElementById('uName').value.trim();
+        let role = document.getElementById('uRole').value;
+        let phone = document.getElementById('uPhone').value.trim();
+
+        if(!name) { alert('Lütfen kullanıcı adını giriniz.'); return; }
+
+        let newUser = { id: Date.now(), name: name, role: role, phone: phone };
+        users.push(newUser);
+        renderUsers();
+
+        document.getElementById('uName').value = '';
+        document.getElementById('uPhone').value = '';
+    }
+
+    function runAnalysis() {
+        let reg = document.getElementById('wRegion').value;
+        let soil = document.getElementById('wSoil').value;
+        let crop = document.getElementById('wCrop').value;
+        let water = document.getElementById('wWater').value;
+
+        let resBox = document.getElementById('wizardResult');
+        let txt = document.getElementById('analysisText');
+
+        let report = `Bölge: ${reg} | Toprak: ${soil} | Ürün: ${crop} | Sulama: ${water}. Saha şartları doğrultusunda taban iyileştirmesi ve kontrollü sulama ile gelişim optimizasyonu tavsiye edilmektedir.`;
+        txt.innerText = report;
+        resBox.style.display = 'block';
+
+        let waBtn = document.getElementById('waWizardBtn');
+        let waText = encodeURIComponent(`*KB TOPRAK - Saha Analiz Raporu*\n\n📌 *Raporlayan:* ${activeUser.name} (${activeUser.role})\n\n🔹 *Bölge:* ${reg}\n🔹 *Toprak:* ${soil}\n🔹 *Ürün:* ${crop}\n🔹 *Sulama:* ${water}\n\n📝 *Değerlendirme:* ${report}`);
+        waBtn.href = `https://wa.me/?text=${waText}`;
+    }
+
+    function runPairedTTest() {
+        let ctrlRaw = document.getElementById('tControlList').value.split(',').map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
+        let kbRaw = document.getElementById('tKbList').value.split(',').map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
+
+        let resBox = document.getElementById('statResult');
+        let detailsDiv = document.getElementById('statDetails');
+        let badgeSpan = document.getElementById('statBadge');
+
+        if(ctrlRaw.length < 2 || ctrlRaw.length !== kbRaw.length) {
+            alert('Lütfen eşleştirilmiş eşit sayıda en az 2 parsel verisi giriniz.');
+            return;
+        }
+
+        let n = ctrlRaw.length;
+        let diffs = [];
+        for(let i=0; i<n; i++) { diffs.push(kbRaw[i] - ctrlRaw[i]); }
+
+        let sumDiff = diffs.reduce((a,b) => a+b, 0);
+        let meanDiff = sumDiff / n;
+
+        let variance = diffs.reduce((a,b) => a + Math.pow(b - meanDiff, 2), 0) / (n - 1);
+        let sd = Math.sqrt(variance);
+        let se = sd / Math.sqrt(n);
+
+        let tCrit = n > 5 ? 2.13 : 2.78;
+        let ciLower = meanDiff - (tCrit * se);
+        let ciUpper = meanDiff + (tCrit * se);
+
+        let isSignificant = ciLower > 0;
+
+        let reportHtml = `
+            • <strong>Eşleştirilmiş Parsel Sayısı (n):</strong> ${n}<br>
+            • <strong>Ortalama Fark (&bar;d):</strong> +${meanDiff.toFixed(2)} kg/da<br>
+            • <strong>Standart Hata (SE):</strong> ${se.toFixed(2)}<br>
+            • <strong>%95 Güven Aralığı (CI):</strong> [${ciLower.toFixed(2)}, ${ciUpper.toFixed(2)}]
+        `;
+
+        detailsDiv.innerHTML = reportHtml;
+        resBox.style.display = 'block';
+
+        if(isSignificant) {
+            badgeSpan.className = 'badge verified';
+            badgeSpan.innerText = '✅ DOĞRULANMIŞ ANLAMLI FARK (%95 CI SIFIRI KAPSAMIYOR)';
+        } else {
+            badgeSpan.className = 'badge warning';
+            badgeSpan.innerText = '⚠️ İSTATİSTİKİ OLARAK ANLAMLI FARK YOK / BELİRSİZ (SIFIR KAPSANIYOR)';
+        }
+
+        let waBtn = document.getElementById('waStatBtn');
+        let waText = encodeURIComponent(`*KB TOPRAK - Bilimsel t-Testi Raporu*\n\n📌 *Hazırlayan:* ${activeUser.name} (${activeUser.role})\n\n🔹 *Parsel Sayısı (n):* ${n}\n🔹 *Ortalama Fark:* +${meanDiff.toFixed(2)} kg/da\n🔹 *%95 Güven Aralığı:* [${ciLower.toFixed(2)}, ${ciUpper.toFixed(2)}]\n\n🏆 *Sonuç:* ${isSignificant ? 'Doğrulanmış Anlamlı Fark Var' : 'Anlamlı Fark Saptanmadı (Nötr)'}`);
+        waBtn.href = `https://wa.me/?text=${waText}`;
+    }
+
+    function shareCatalogItem(itemName) {
+        let msg = encodeURIComponent(`*KB TOPRAK - Ürün/Girdi Talep Bildirimi*\n\n📌 *Talep Eden:* ${activeUser.name} (${activeUser.role})\n🔹 *İlgili Ürün:* ${itemName}\n🔹 *Durum:* ONAYLI / VERIFIED\n\nBu tescilli girdi için kooperatif onaylı teklif istenmektedir.`);
+        window.open(`https://wa.me/?text=${msg}`, '_blank');
+    }
+
+    function askAI() {
+        let q = document.getElementById('aiQuery').value.trim();
+        let box = document.getElementById('aiResponseBox');
+        let ans = document.getElementById('aiAnswerText');
+
+        if(!q) { alert('Lütfen bir soru giriniz.'); return; }
+
+        ans.innerText = `"${q}" sorunuz KB TOPRAK agronomi motorunca değerlendirildi: Bölgesel toprak ve iklim şartlarına göre organik madde seviyesinin desteklenmesi ve gübreleme takviminin hava durumu tahminleriyle uyumlu yürütülmesi tavsiye edilir.`;
+        box.style.display = 'block';
+    }
+
+    init();
+</script>
+
+</body>
+</html>

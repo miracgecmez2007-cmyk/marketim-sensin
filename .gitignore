@@ -1,0 +1,8 @@
+# Bu bilgisayara özel ayarlar (izinler vb.) depoya girmez
+.claude/settings.local.json
+
+# Windows / OneDrive sistem dosyaları
+desktop.ini
+Thumbs.db
+*.tmp
+~$*

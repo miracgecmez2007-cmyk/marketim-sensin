@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Marketim Sensin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+.o{background:transparent;color:#fff;border:1px solid #fff;border-radius:20px;padding:0 12px;min-height:44px;font-size:14px}
+.c{flex:1;min-height:44px;background:#fff;border:1px solid #C9D6CE;border-radius:12px;font-size:14px;font-weight:600;color:#16251D}
+.t{min-height:80px;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;color:#16251D;text-align:left;display:flex;align-items:flex-end}
+.t0{background:#DDF0E0}.t1{background:#F9DDD6}.t2{background:#DDE9F7}.t3{background:#F6E8C8}.t4{background:#E6DDF3}.t5{background:#EFE4D6}.t6{background:#D9EEF0}.t7{background:#E4E8D2}
+.q{width:44px;height:44px;border:1px solid #1F7A4D;background:#fff;color:#1F7A4D;border-radius:12px;font-size:20px;font-weight:700}
+.a{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#1F7A4D;color:#fff;font-size:14px;font-weight:700}
+.n{flex:1;min-height:56px;border:0;background:#fff;font-size:13px;color:#48574E}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#F6F8F5;color:#16251D;font-family:system-ui,-apple-system,'Segoe UI',sans-serif">
+<div style="background:#1F7A4D;color:#fff;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}"><div style="font-size:20px;font-weight:700">Marketim Sensin</div></sc-if>
+<sc-if value="{{notHome}}" hint-placeholder-val="{{ false }}"><button class="o" onClick="{{goHome}}">‹ Ana ekran</button></sc-if>
+<button class="o" onClick="{{nextMarket}}">{{marketName}} ▾</button>
+</div>
+<input type="text" aria-label="Ürün ara" placeholder="Ürün ara" value="{{q}}" onChange="{{setQ}}" style="height:48px;box-sizing:border-box;border:0;border-radius:12px;padding:0 14px;font-size:15px;width:100%">
+</div>
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:8px">
+<button class="c" onClick="{{goIndirim}}">Bugün indirimde</button>
+<button class="c" onClick="{{goEksik}}">Eksik ürünler</button>
+</div>
+<button onClick="{{goIndirim}}" style="border:0;background:#16251D;color:#fff;border-radius:16px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:18px;font-weight:700">Günün indirimleri</span>
+<span style="font-size:14px;color:#D5E2DA">{{marketName}} marketindeki indirimli ürünler</span>
+</button>
+<div style="font-size:17px;font-weight:700">Kategoriler</div>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+<button class="t {{c.cls}}" onClick="{{c.go}}">{{c.name}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
+<div style="padding:14px 16px 0">
+<div style="font-size:20px;font-weight:700">{{listTitle}}</div>
+<div style="font-size:13px;color:#48574E">{{listSub}}</div>
+</div>
+<div style="flex:1;min-height:0;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}"><div style="font-size:15px;color:#48574E">Ürün bulunamadı.</div></sc-if>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #DDE5DF;border-radius:14px;padding:12px 14px">
+<div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+<div style="font-size:16px;font-weight:700">{{r.name}}</div>
+<div style="font-size:13px;color:#48574E">{{r.note}}</div>
+<div style="font-size:15px;font-weight:700">{{r.price}}</div>
+<sc-if value="{{r.hasOld}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#5C6B62"><s>{{r.old}}</s> <b style="color:#B42318">{{r.tag}}</b></div></sc-if>
+</div>
+<sc-if value="{{r.showAdd}}" hint-placeholder-val="{{ true }}"><button class="a" onClick="{{r.inc}}">Ekle</button></sc-if>
+<sc-if value="{{r.showQty}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:8px"><button class="q" aria-label="Azalt" onClick="{{r.dec}}">−</button><b>{{r.qty}}</b><button class="q" aria-label="Arttır" onClick="{{r.inc}}">+</button></div></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isCart}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="font-size:20px;font-weight:700">Sepetim</div>
+<sc-if value="{{cartEmpty}}" hint-placeholder-val="{{ false }}"><div style="font-size:15px;color:#48574E">{{cartMsg}}</div></sc-if>
+<sc-for list="{{cartRows}}" as="r" hint-placeholder-count="2">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #DDE5DF;border-radius:14px;padding:12px 14px">
+<div style="display:flex;flex-direction:column;gap:3px"><div style="font-size:16px;font-weight:700">{{r.name}}</div><div style="font-size:14px;color:#48574E">{{r.line}}</div></div>
+<div style="display:flex;align-items:center;gap:8px"><button class="q" aria-label="Azalt" onClick="{{r.dec}}">−</button><b>{{r.qty}}</b><button class="q" aria-label="Arttır" onClick="{{r.inc}}">+</button></div>
+</div>
+</sc-for>
+<sc-if value="{{hasCart}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;padding:8px 2px"><span>Toplam</span><span>{{total}}</span></div>
+<button class="a" onClick="{{order}}">Siparişi tamamla (demo)</button>
+</sc-if>
+</div>
+</sc-if>
+<div style="display:flex;border-top:1px solid #D5DED8">
+<button class="n" onClick="{{goHome}}">Ana sayfa</button>
+<button class="n" onClick="{{goIndirim}}">Kampanyalar</button>
+<button class="n" onClick="{{goCart}}">{{cartLabel}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = Object.assign({ screen: 'home', cat: -1, market: 0, q: '', cart: {}, ordered: false }, this.state);
+const set = (o) => () => this.setState(o);
+const M = ['Bizim Market', 'Yan Sokak Market', 'Köşe Market'];
+const C = ['Meyve & Sebze', 'Et & Tavuk', 'Süt & Kahvaltılık', 'Fırın & Pastane', 'İçecek', 'Temel Gıda', 'Atıştırmalık', 'Temizlik & Bakım'];
+const P = [['Domates 1 kg',0,50,0,'12'],['Salatalık 1 kg',0,35,40,'01'],['Muz 1 kg',0,80,0,'012'],['Tavuk göğsü 1 kg',1,180,200,'01'],['Kıyma 500 g',1,260,0,'02'],['Süt 1 L',2,30,40,'01'],['Yumurta 15’li',2,90,0,'12'],['Beyaz peynir 500 g',2,150,170,'012'],['Simit 4’lü',3,40,0,'02'],['Ekmek',3,10,0,'012'],['Su 6’lı',4,45,0,'012'],['Çay 1 kg',4,180,200,'01'],['Makarna 500 g',5,18,24,'012'],['Pirinç 1 kg',5,70,0,'01'],['Zeytinyağı 1 L',5,420,0,'12'],['Çikolata',6,25,30,'012'],['Cips',6,40,0,'02'],['Deterjan 3 kg',7,90,120,'01'],['Sabun',7,30,0,'012']].map((p, i) => ({ id: i, name: p[0], cat: p[1], price: p[2], old: p[3], has: p[4] }));
+const fmt = (n) => '₺' + n.toFixed(2).replace('.', ',');
+const inM = (p) => p.has.indexOf(String(s.market)) >= 0;
+const q = s.q.trim().toLocaleLowerCase('tr');
+const mode = q && s.screen !== 'sepet' ? 'ara' : s.screen;
+const setQty = (p, n) => () => { const c = Object.assign({}, s.cart); if (n > 0) c[p.id] = n; else delete c[p.id]; this.setState({ cart: c, ordered: false }); };
+let list = [];
+if (mode === 'cat') list = P.filter((p) => p.cat === s.cat);
+if (mode === 'indirim') list = P.filter((p) => inM(p) && p.old > 0);
+if (mode === 'eksik') list = P.filter((p) => !inM(p));
+if (mode === 'ara') list = P.filter((p) => p.name.toLocaleLowerCase('tr').indexOf(q) >= 0);
+const rows = list.map((p) => {
+const qty = s.cart[p.id] || 0, av = inM(p);
+const where = M.filter((m, i) => p.has.indexOf(String(i)) >= 0).join(', ');
+return { name: p.name, price: fmt(p.price), old: fmt(p.old), tag: '%' + Math.round((p.old - p.price) / p.old * 100), hasOld: av && p.old > 0, note: av ? 'Stokta' : 'Burada yok · ' + where + ' var', qty: qty, showAdd: av && qty === 0, showQty: av && qty > 0, inc: setQty(p, qty + 1), dec: setQty(p, qty - 1) };
+});
+const inCart = P.filter((p) => s.cart[p.id] > 0);
+const cartRows = inCart.map((p) => ({ name: p.name, qty: s.cart[p.id], line: fmt(p.price * s.cart[p.id]), inc: setQty(p, s.cart[p.id] + 1), dec: setQty(p, s.cart[p.id] - 1) }));
+const count = inCart.reduce((a, p) => a + s.cart[p.id], 0);
+const total = inCart.reduce((a, p) => a + p.price * s.cart[p.id], 0);
+const titles = { ara: 'Arama sonuçları', cat: C[s.cat], indirim: 'Bugün indirimde', eksik: 'Eksik ürünler' };
+const isList = !!titles[mode];
+return {
+marketName: M[s.market], q: s.q, isHome: mode === 'home', notHome: mode !== 'home', isList: isList, isCart: mode === 'sepet',
+listTitle: titles[mode] || '', listSub: M[s.market] + ' · demo verisi', rows: rows, isEmpty: isList && rows.length === 0,
+cats: C.map((n, i) => ({ name: n, cls: 't' + i, go: set({ screen: 'cat', cat: i, q: '' }) })),
+cartRows: cartRows, cartEmpty: count === 0, hasCart: count > 0, total: fmt(total), cartLabel: count > 0 ? 'Sepet (' + count + ')' : 'Sepet',
+cartMsg: s.ordered ? 'Siparişin alındı (demo).' : 'Sepetin boş.',
+goHome: set({ screen: 'home', cat: -1, q: '' }), goIndirim: set({ screen: 'indirim', q: '' }), goEksik: set({ screen: 'eksik', q: '' }), goCart: set({ screen: 'sepet', q: '' }),
+nextMarket: set({ market: (s.market + 1) % 3 }), order: set({ cart: {}, ordered: true }), setQ: (e) => this.setState({ q: e.target.value })
+};
+}
+}
+</script>
+</body>
+</html>
