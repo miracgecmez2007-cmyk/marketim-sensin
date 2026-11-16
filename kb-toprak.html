@@ -2950,7 +2950,7 @@ async function syncNow() {
     syncing = false;
     updateSyncUi();
     if (currentRoute === "denemeler" || currentRoute === "ozet") refreshCurrent();
-    else if (currentRoute === "ayarlar") { renderOrgList(); renderDataInfo(); }
+    else if (currentRoute === "ayarlar") { renderOrgList(); renderDataInfo(); refreshImportPrompt(); }
     if (syncAgain && cloudReady()) { syncAgain = false; scheduleSync(); }
   }
 }
@@ -3160,15 +3160,23 @@ function orgListHtml() {
       <span class="hint">Açıkken hesabınızdaki ölçümleri seçili kurumun üyeleri görebilir; uygulamada adınız gösterilmez. Kapatırsanız ölçümler yeniden yalnızca size görünür. ÖRNEK kayıtlar paylaşılmaz.</span></span></label></div>`;
 }
 function renderOrgList() { const el = $("acOrgList"); if (el) el.innerHTML = orgListHtml(); }
+// Çekme sonrası aynı kimlikli kayıtlar "eşitlendi" olabilir: aktarma sorusundaki sayı güncellenir
+function refreshImportPrompt() {
+  const h = $("acImpH");
+  if (!h) return;
+  const n = ownLocalOnly().length;
+  if (!n) { const had = document.activeElement === h; renderAccount(had ? "#stAcctH" : null); return; }
+  h.textContent = `Bu cihazdaki ${n} ölçümü hesabına aktaralım mı?`;
+}
 function tplReady(s) {
   const m = getMeta(), uid = s.user.id;
   const name = m.account && m.account.name ? m.account.name : "";
   const localN = ownLocalOnly().length, ans = importAnswer(uid);
-  const imp = localN && !ans ? `<div class="band band-info" style="margin-bottom:16px"><span class="band-ico">${icon("upload", 20)}</span><div>
+  const imp = localN && ans !== "no" ? `<div class="band band-info" style="margin-bottom:16px"><span class="band-ico">${icon("upload", 20)}</span><div>
       <p class="band-title" id="acImpH" tabindex="-1" style="font-size:16px;color:var(--ink)">Bu cihazdaki ${localN} ölçümü hesabına aktaralım mı?</p>
       <p class="band-text">Aktarırsanız bu ölçümler hesabınıza yüklenir ve diğer cihazlarınızda da görünür. ÖRNEK kayıtlar aktarılmaz. Aktarmazsanız yalnızca bu cihazda kalırlar.</p>
       <div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn-primary btn-sm" data-act="ac-import-yes">Aktar</button><button type="button" class="btn btn-ghost btn-sm" data-act="ac-import-no">Şimdi değil</button></div></div></div>` : "";
-  const transfer = localN && ans ? `<div class="btn-row" style="margin-top:10px"><span class="hint">${localN} ölçüm yalnızca bu cihazda duruyor.</span><button type="button" class="btn btn-secondary btn-sm" data-act="ac-transfer">Bu ölçümleri hesaba aktar</button></div>` : "";
+  const transfer = localN && ans === "no" ? `<div class="btn-row" style="margin-top:10px"><span class="hint">${localN} ölçüm yalnızca bu cihazda duruyor.</span><button type="button" class="btn btn-secondary btn-sm" data-act="ac-transfer">Bu ölçümleri hesaba aktar</button></div>` : "";
   const pend = pendingCount();
   const so = acct.signoutAsk ? `<div class="band band-warning" style="margin-top:14px"><span class="band-ico">${icon("alert", 20)}</span><div>
       <p class="band-title" id="acSoH" tabindex="-1" style="font-size:16px">Bu cihazdaki ölçümler kalsın mı?</p>
@@ -3342,9 +3350,8 @@ async function afterSignIn(sess) {
 function onReady(focus) {
   acct.step = "ready"; acct.prefill = null;
   const uid = getSession().user.id;
-  const local = ownLocalOnly();
-  if (local.length && importAnswer(uid) === "yes") markPending(local.map(t => t.id)); // daha önce "Aktar" denmişti
-  renderAccount(focus ? (ownLocalOnly().length && !importAnswer(uid) ? "#acImpH" : "#stAcctH") : null);
+  // Yerel kayıtlar asla kendiliğinden yüklenmez: önceki "Aktar" yanıtı yeni kayıtları kapsamaz, yeniden sorulur.
+  renderAccount(focus ? (ownLocalOnly().length && importAnswer(uid) !== "no" ? "#acImpH" : "#stAcctH") : null);
   if (currentRoute !== "ayarlar") refreshCurrent();
   syncNow();
 }
