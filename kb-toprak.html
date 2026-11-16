@@ -483,6 +483,36 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .toast .t-act:focus-visible{outline-color:var(--accent)}
 @media (min-width:1024px){.toast{bottom:24px;left:calc(50% + 124px)}}
 
+/* ===== Bulut: hesap, eşitleme, kurum ===== */
+.sync-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:0;padding:0 10px;border-radius:9999px;text-decoration:none;color:var(--ink-2);font-size:13px;font-weight:600;white-space:nowrap}
+.sync-chip:hover{background:var(--bg-2);color:var(--ink)}
+.sync-chip span:last-child{overflow:hidden;text-overflow:ellipsis}
+.sync-dot{width:8px;height:8px;border-radius:9999px;background:var(--muted);flex:none}
+.sync-chip[data-k="ok"] .sync-dot{background:var(--success)}
+.sync-chip[data-k="pending"] .sync-dot,.sync-chip[data-k="busy"] .sync-dot{background:var(--warning)}
+.sync-chip[data-k="offline"] .sync-dot{background:transparent;border:2px solid var(--muted)}
+.acct-lead{margin:0 0 14px;color:var(--ink-2)}
+.acct-msg{margin-top:12px}
+.notice-box{max-height:220px;overflow-y:auto;padding:14px 16px;border:1px solid var(--border-strong);border-radius:var(--r-md);background:var(--bg-2);font-size:14px;color:var(--ink-2)}
+.notice-box p{margin:0 0 8px}
+.notice-box ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.notice-h{font-weight:600;color:var(--ink)}
+.checks{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+.check{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);cursor:pointer;font-size:15px;color:var(--ink)}
+.check input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--primary);cursor:pointer}
+.check:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.check .hint{display:block;margin-top:2px}
+.acct-sec{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.org-list{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.org-item{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-2);min-width:0}
+.org-item>div{min-width:0}
+.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:600;letter-spacing:.08em}
+.inp-code{font-size:22px;letter-spacing:.3em;font-variant-numeric:tabular-nums;max-width:220px}
+.cloud-nudge{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-top:14px;border-top:1px solid var(--border)}
+.cloud-nudge p{margin:0;font-size:14px;color:var(--ink-2)}
+.full-text{max-height:260px;overflow-y:auto;font-size:14px}
+.full-text p{font-size:14px}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
@@ -502,7 +532,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
     <div class="side-bottom">
       <button type="button" class="nav-item" data-act="help"><span data-ic="chat"></span>Yardımcı</button>
       <a class="nav-item" href="#/ayarlar" data-route="ayarlar"><span data-ic="sliders"></span>Ayarlar</a>
-      <p class="side-note">Veriler bu cihazda saklanır.</p>
+      <p class="side-note" id="sideNote">Veriler bu cihazda saklanır.</p>
     </div>
   </aside>
 
@@ -519,6 +549,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
         <input type="search" id="topSearchInput" placeholder="Bilgi Bankası'nda ara (ör. güven aralığı)" autocomplete="off" maxlength="80">
       </form>
       <span class="spacer"></span>
+      <a href="#/ayarlar" class="sync-chip" id="syncChip" hidden><span class="sync-dot" aria-hidden="true"></span><span id="syncChipTxt">Bu cihazda</span></a>
       <button type="button" class="icon-btn" data-act="theme-toggle" aria-label="Koyu temaya geç"></button>
       <button type="button" class="btn btn-primary btn-sm top-offer" data-open="offer-modal">Teklif iste</button>
     </header>
@@ -574,6 +605,17 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
           <button type="button" class="btn btn-primary" data-act="entry"><span data-ic="plus" data-size="18"></span>Yeni ölçüm</button>
         </header>
         <div class="tr-grid">
+          <div id="scopeBox" class="field" hidden>
+            <span class="lbl" id="scopeLbl">Gösterilen ölçümler</span>
+            <div class="seg" role="group" aria-labelledby="scopeLbl">
+              <button type="button" data-act="scope" data-scope="mine" aria-pressed="true">Benim ölçümlerim</button>
+              <button type="button" data-act="scope" data-scope="org" aria-pressed="false">Kurumun paylaşılan ölçümleri</button>
+            </div>
+          </div>
+          <div id="orgViewNote" class="band band-info slim" role="status" hidden>
+            <span class="band-ico" data-ic="info"></span>
+            <div><p class="band-text"><b>Kurum görünümü (yalnızca okunur):</b> <span id="orgViewName" class="u-text"></span> üyelerinin paylaştığı ölçümler. Ölçüm sahiplerinin adları gösterilmez; bu kayıtlar düzenlenemez veya silinemez.</p></div>
+          </div>
           <div class="field" style="max-width:420px">
             <label for="tGroup">Analiz edilen ürün</label>
             <select id="tGroup" class="inp" aria-describedby="tGroupHint"></select>
@@ -604,9 +646,9 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
           <div class="block-head">
             <h2 class="h2" id="listH" tabindex="-1">Ölçümler</h2>
             <div class="btn-row">
-              <button type="button" class="btn btn-secondary btn-sm" data-act="load-samples">Örnek veri yükle</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-act="load-samples" id="loadSamplesBtn">Örnek veri yükle</button>
               <button type="button" class="btn btn-secondary btn-sm" data-act="remove-samples" id="removeSamplesBtn" hidden>Örnekleri kaldır</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-act="csv"><span data-ic="download" data-size="18"></span>CSV indir</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-act="csv" id="trCsvBtn"><span data-ic="download" data-size="18"></span>CSV indir</button>
             </div>
           </div>
           <div id="trialList"></div>
@@ -712,6 +754,10 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
             <input type="file" id="importFile" accept="application/json,.json" hidden>
             <div id="importBox" class="import-box" aria-live="polite"></div>
           </section>
+          <section class="card set-card" aria-labelledby="stAcctH" id="acctCard">
+            <h2 class="h3" id="stAcctH" tabindex="-1">Hesap</h2>
+            <div id="acctBody"></div>
+          </section>
           <section class="card set-card" aria-labelledby="stBizH">
             <h2 class="h3" id="stBizH">İşletme bilgisi</h2>
             <p>Bu bilgiler dosyanın başındaki <b>ISLETME</b> bölümünden düzenlenir.</p>
@@ -723,7 +769,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
               <li>Saha Sihirbazı <b>kural tabanlıdır</b>: önceden yazılmış kurallarla genel öneri üretir; toprak analizi, ürün etiketi ve uzman görüşünün yerini tutmaz.</li>
               <li>Yardımcı <b>hazır yanıtlı</b> bir yardımcıdır; yalnızca önceden yazılmış konularda yanıt verir.</li>
               <li>Deneme sonuçları yalnızca girdiğiniz ölçümlere dayanır; hazır verim veya tasarruf oranı verilmez.</li>
-              <li><b>Veriler bu cihazda kalır</b>: ölçümler tarayıcınızda saklanır, hiçbir sunucuya gönderilmez.</li>
+              <li id="aboutData"><b>Veriler bu cihazda kalır</b>: ölçümler tarayıcınızda saklanır, hiçbir sunucuya gönderilmez.</li>
               <li>Harita il merkezlerinden türetilmiş <b>yaklaşık</b> bir şemadır; gerçek il sınırı değildir.</li>
             </ul>
             <div class="btn-row" style="margin-top:14px"><button type="button" class="btn btn-ghost btn-sm" data-act="onb-show">Tanıtımı yeniden göster</button></div>
@@ -769,7 +815,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
       <li><a class="menu-item" href="#/sihirbaz"><span class="ico-box" data-ic="compass"></span><span>Saha Sihirbazı<small>Kural tabanlı öneri</small></span></a></li>
       <li><a class="menu-item" href="#/ayarlar"><span class="ico-box" data-ic="sliders"></span><span>Ayarlar<small>Tema, yedek, işletme bilgisi</small></span></a></li>
       <li><button type="button" class="menu-item" data-act="help"><span class="ico-box" data-ic="chat"></span><span>Yardımcı<small>Hazır yanıtlı yardımcı</small></span></button></li>
-      <li><button type="button" class="menu-item" data-open="offer-modal"><span class="ico-box" data-ic="send"></span><span>Teklif iste<small>İşletmeye WhatsApp ile ulaşın</small></span></button></li>
+      <li><button type="button" class="menu-item" data-open="offer-modal"><span class="ico-box" data-ic="send"></span><span>Teklif iste<small id="moreOfferSub">İşletmeye WhatsApp ile ulaşın</small></span></button></li>
     </ul>
   </div>
 </div>
@@ -828,7 +874,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="offerTitle">
     <div class="grip" aria-hidden="true"></div>
     <div class="sheet-head"><h2 class="h3" id="offerTitle">Teklif iste</h2><button type="button" class="icon-btn" data-close-layer aria-label="Kapat" data-ic="x"></button></div>
-    <p class="sheet-sub">Ürün etiket bilgisi, fiyat teklifi ve deneme talepleri için işletmeye ulaşın. Mesajınız WhatsApp'ta açılır; göndermeden önce kontrol edebilirsiniz.</p>
+    <p class="sheet-sub" id="offerSub">Ürün etiket bilgisi, fiyat teklifi ve deneme talepleri için işletmeye ulaşın. Mesajınız WhatsApp'ta açılır; göndermeden önce kontrol edebilirsiniz.</p>
     <div id="offerWarn" class="band band-warning slim" role="alert" hidden style="margin-bottom:14px">
       <span class="band-ico" data-ic="alert"></span>
       <div><p class="band-text">WhatsApp numarası henüz girilmedi; form gönderilemez.</p></div>
@@ -849,6 +895,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
       <div class="field"><label for="oDesc">Mesaj / Detaylar</label><textarea id="oDesc" rows="3" class="inp" placeholder="Arazim için fiyat teklifi ve deneme protokolü talep ediyorum..." required maxlength="1000"></textarea></div>
       <button type="submit" id="offerSubmit" class="btn btn-primary btn-block">WhatsApp ile gönder</button>
     </form>
+    <div id="offerResult" class="acct-msg" aria-live="polite" hidden></div>
   </div>
 </div>
 
@@ -867,6 +914,16 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 // whatsapp: ülke koduyla, yalnızca rakam (ör. "905xxxxxxxxx"). Boş bırakılırsa teklif formu gönderilemez.
 // telefon, eposta, adres: doldurulursa Ayarlar > İşletme bilgisi bölümünde görünür; boş olanlar "henüz girilmedi" olarak gösterilir.
 const ISLETME = { ad: "KB TOPRAK", whatsapp: "", telefon: "", eposta: "", adres: "" };
+
+// ===== BULUT BAĞLANTISI (Supabase) — İSTEĞE BAĞLI =====
+// url: Supabase proje adresi, ör. "https://abcdefghijkl.supabase.co" (Supabase paneli → Project Settings → API).
+// anonKey: YALNIZCA "anon public" (veya "publishable") anahtar. "service_role" / "secret" anahtarı ASLA buraya yazılmaz;
+//          yazılırsa uygulama bağlantıyı reddeder.
+// İkisi de boş bırakılırsa (varsayılan) bulut özellikleri kapalıdır: uygulama bugünkü gibi yalnızca bu cihazda çalışır
+// ve hiçbir ağ isteği yapılmaz. Ayrıntı: docs/FAZ2-VERI-SOZLESMESI.md ve docs/SUPABASE-KURULUM.md.
+// Test notu: yalnızca otomatik testlerde, sayfa açıldıktan sonra window.__KB_BULUT_TEST__ = { url, anonKey } atanırsa
+// bu değerler kullanılır. Normal kullanımda bu değişken yoktur ve BULUT geçerlidir.
+const BULUT = { url: "", anonKey: "" };
 
 // ===== YARDIMCILAR =====
 const $ = id => document.getElementById(id);
@@ -1256,9 +1313,9 @@ function isValidTrial(t) {
 }
 function normalizeTrial(t, used) {
   let id = (typeof t.id === "string" || typeof t.id === "number") ? String(t.id) : "";
-  if (!id || used.has(id)) id = newId();
+  if (!id || id.length > 64 || used.has(id)) id = newId(); // bulutta client_id en fazla 64 karakter
   used.add(id);
-  return {
+  const o = {
     id,
     crop: String(t.crop == null ? "" : t.crop),
     variety: String(t.variety == null ? "" : t.variety),
@@ -1266,8 +1323,13 @@ function normalizeTrial(t, used) {
     season: String(t.season == null ? "" : t.season),
     ctrl: t.ctrl,
     kb: t.kb,
-    sample: t.sample === true
+    sample: t.sample === true,
+    // Faz 2 eşitleme alanları: updatedAt (ms), sync ('local' · 'pending' · 'synced'), remoteId (bulut satır kimliği)
+    updatedAt: Number.isFinite(t.updatedAt) ? t.updatedAt : 0,
+    sync: t.sample !== true && (t.sync === "pending" || t.sync === "synced") ? t.sync : "local"
   };
+  if (typeof t.remoteId === "string" && t.remoteId) o.remoteId = t.remoteId.slice(0, 64);
+  return o;
 }
 function isOldAutoSample(t) {
   return OLD_AUTO_SAMPLES.some(s => t.crop === s[0] && t.variety === s[1] && t.region === s[2] &&
@@ -1602,7 +1664,7 @@ function renderOzet() {
     <div style="display:flex;align-items:center;gap:12px"><span class="ico-box">${icon(ns.ic, 20)}</span><p class="eyebrow">Sıradaki adım</p></div>
     <h2 class="h2 u-text">${esc(ns.title)}</h2>
     <p class="u-text">${esc(ns.text)}</p>
-    <div class="btn-row">${ns.acts.map(actBtn).join("")}</div>`;
+    <div class="btn-row">${ns.acts.map(actBtn).join("")}</div>${cloudNudge()}`;
 
   const full = groups.filter(g => g.rows.length >= 3).length;
   const samples = trials.filter(t => t.sample).length;
@@ -1741,7 +1803,17 @@ function wizardFromMap(p, r, s) {
 // ===== DENEMELER EKRANI =====
 const BAND = { few: ["neutral", "clock"], flat: ["neutral", "info"], pos: ["success", "check"], neg: ["danger", "alert"], zero: ["warning", "info"] };
 function renderTrials() {
-  const trials = getStoredTrials();
+  // Kurum görünümü: yalnızca giriş yapılmış ve bir kuruma üye iken; yalnızca okunur
+  const orgAvail = orgViewAvailable();
+  if (!orgAvail) trialScope = "mine";
+  const orgView = trialScope === "org";
+  $("scopeBox").hidden = !orgAvail;
+  document.querySelectorAll('#scopeBox [data-scope]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scope === trialScope)));
+  $("orgViewNote").hidden = !orgView;
+  if (orgView) { const o = viewOrg(); $("orgViewName").textContent = o ? o.name : "Kurum"; }
+  $("loadSamplesBtn").hidden = orgView;
+  $("trCsvBtn").hidden = orgView;
+  const trials = orgView ? orgTrials() : getStoredTrials();
   const groups = groupTrials(trials);
   if (!groups.some(g => g.key === selectedGroup)) selectedGroup = groups.length ? groups[0].key : null;
   const sel = $("tGroup");
@@ -1756,8 +1828,8 @@ function renderTrials() {
     sel.value = selectedGroup;
   }
   renderStats(groups.find(g => g.key === selectedGroup) || null);
-  renderList(trials);
-  $("removeSamplesBtn").hidden = !trials.some(t => t.sample);
+  renderList(trials, orgView);
+  $("removeSamplesBtn").hidden = orgView || !trials.some(t => t.sample);
 }
 $("tGroup").addEventListener("change", e => { selectedGroup = e.target.value; renderTrials(); });
 
@@ -1854,17 +1926,27 @@ window.addEventListener("resize", () => {
   ciResizeT = setTimeout(() => { if (currentRoute === "denemeler") renderCiChart(lastChart); }, 150);
 });
 
-function renderList(trials) {
+function renderList(trials, readOnly) {
   const box = $("trialList");
   if (!trials.length) {
-    box.innerHTML = `<div class="empty"><span class="ico-box">${icon("clipboard", 24)}</span><p>Henüz kaydedilmiş ölçüm yok. İlk eşleştirilmiş ölçümünüzü girin ya da aracı örnek veriyle deneyin.</p><button type="button" class="btn btn-primary btn-sm" data-act="entry">${icon("plus", 18)}Yeni ölçüm</button></div>`;
+    box.innerHTML = readOnly
+      ? `<div class="empty"><span class="ico-box">${icon("chart", 24)}</span><p>Bu kurumda henüz paylaşılmış ölçüm yok. Üyeler “Ölçümlerimi kurumumla paylaş” seçeneğini açtığında burada görünür.</p></div>`
+      : `<div class="empty"><span class="ico-box">${icon("clipboard", 24)}</span><p>Henüz kaydedilmiş ölçüm yok. İlk eşleştirilmiş ölçümünüzü girin ya da aracı örnek veriyle deneyin.</p><button type="button" class="btn btn-primary btn-sm" data-act="entry">${icon("plus", 18)}Yeni ölçüm</button></div>`;
     return;
   }
   const isSel = t => lowerTr(t.crop.trim()) === selectedGroup;
   const ordered = trials.filter(isSel).concat(trials.filter(t => !isSel(t)));
   const dcls = d => d > 0 ? "pos-t" : d < 0 ? "neg-t" : "zero-t";
-  const sampleB = t => t.sample ? ` <span class="badge b-sample">ÖRNEK</span>` : "";
-  const delBtn = t => `<button type="button" class="icon-btn" data-act="del" data-id="${esc(t.id)}" aria-label="Ölçümü sil: ${esc(t.crop)}, kontrol ${esc(fmtNum(t.ctrl))}, KB ${esc(fmtNum(t.kb))}" title="Ölçümü sil">${icon("trash", 20)}</button>`;
+  const showSync = !readOnly && cloudReady();
+  const syncB = t => {
+    if (readOnly) return t.mine ? ` <span class="badge b-primary">Benim</span>` : ` <span class="badge">Kurum</span>`;
+    if (!showSync || t.sample) return "";
+    return t.sync === "synced" ? ` <span class="badge b-success">eşitlendi</span>`
+      : t.sync === "pending" ? ` <span class="badge b-warning">bekliyor</span>`
+      : ` <span class="badge">yalnızca bu cihazda</span>`;
+  };
+  const sampleB = t => (t.sample ? ` <span class="badge b-sample">ÖRNEK</span>` : "") + syncB(t);
+  const delBtn = t => readOnly ? "" : `<button type="button" class="icon-btn" data-act="del" data-id="${esc(t.id)}" aria-label="Ölçümü sil: ${esc(t.crop)}, kontrol ${esc(fmtNum(t.ctrl))}, KB ${esc(fmtNum(t.kb))}" title="Ölçümü sil">${icon("trash", 20)}</button>`;
   const table = `<div class="tbl-wrap"><table class="tbl">
     <caption class="sr-only">Girilen eşleştirilmiş ölçümler; seçili ürün en üstte</caption>
     <thead><tr><th scope="col">Ürün / Çeşit</th><th scope="col">Bölge / Sezon</th><th scope="col" class="r">Kontrol</th><th scope="col" class="r">KB parseli</th><th scope="col" class="r">Fark (d)</th><th scope="col" class="r"><span class="sr-only">İşlem</span></th></tr></thead>
@@ -1897,6 +1979,10 @@ function deleteTrial(id) {
   if (idx < 0) return;
   const rec = all.splice(idx, 1)[0];
   saveTrials(all);
+  // Bulutta da olabilecek kayıt: silme işareti (tombstone) bırak
+  const wasCloud = !rec.sample && rec.sync !== "local";
+  if (wasCloud) addTombstone(rec.id);
+  localChanged();
   refreshCurrent();
   const lh = $("listH");
   if (lh && currentRoute === "denemeler") lh.focus({ preventScroll: true });
@@ -1904,7 +1990,11 @@ function deleteTrial(id) {
     label: "Geri al",
     fn: () => {
       const cur = getStoredTrials();
-      if (!cur.some(t => t.id === rec.id)) { cur.splice(Math.min(idx, cur.length), 0, rec); saveTrials(cur); }
+      if (!cur.some(t => t.id === rec.id)) {
+        if (wasCloud) { removeTombstone(rec.id); rec.sync = "pending"; rec.updatedAt = Date.now(); }
+        cur.splice(Math.min(idx, cur.length), 0, rec); saveTrials(cur);
+      }
+      localChanged();
       refreshCurrent();
       toast("Ölçüm geri yüklendi.");
     }
@@ -1912,8 +2002,10 @@ function deleteTrial(id) {
 }
 function loadSamples() {
   const trials = getStoredTrials().filter(t => !t.sample);
+  const now = Date.now();
+  // ÖRNEK kayıtlar asla buluta gönderilmez (sync her zaman 'local')
   SAMPLE_SET.forEach(s => trials.push({
-    id: newId(), crop: s[0], variety: s[1], region: s[2], season: s[3], ctrl: s[4], kb: s[5], sample: true
+    id: newId(), crop: s[0], variety: s[1], region: s[2], season: s[3], ctrl: s[4], kb: s[5], sample: true, updatedAt: now, sync: "local"
   }));
   saveTrials(trials);
   selectedGroup = null;
@@ -1969,10 +2061,12 @@ $("entryForm").addEventListener("submit", e => {
   if (errs.length) { $(errs[0]).focus(); return; }
 
   const trials = getStoredTrials();
-  trials.push({ id: newId(), crop, variety, region, season, ctrl: pc.val, kb: pk.val, sample: false });
+  trials.push({ id: newId(), crop, variety, region, season, ctrl: pc.val, kb: pk.val, sample: false, updatedAt: Date.now(), sync: newSyncState() });
   saveTrials(trials);
   store.set(LAST_KEY, JSON.stringify({ crop, variety, region, season }));
   selectedGroup = lowerTr(crop);
+  trialScope = "mine";
+  localChanged();
   refreshCurrent();
   const n = trials.filter(t => lowerTr(t.crop.trim()) === selectedGroup).length;
   const summary = `Kaydedildi: ${crop}, kontrol ${fmtNum(pc.val)} / KB ${fmtNum(pk.val)} kg/da (bu üründe n=${n}).`;
@@ -2060,8 +2154,11 @@ $("categoryPills").addEventListener("click", e => {
   currentCategory = btn.dataset.cat;
   renderArticles();
 });
+// Bulut yapılandırılmışsa veri saklama yanıtı buna göre gösterilir
+const FAQ_DATA_CLOUD = "Ölçümler önce bu tarayıcıda (localStorage) saklanır. Ayarlar → Hesap bölümünden giriş yapıp KVKK onayını verirseniz ve aktarmayı kabul ederseniz, Supabase'in Almanya (Frankfurt) sunucularında da saklanır ve cihazlarınız arasında eşitlenir. ÖRNEK kayıtlar asla gönderilmez. Yedek için Ayarlar'daki “CSV indir” veya “JSON yedek indir” düğmelerini kullanabilirsiniz.";
 function renderFaqs() {
-  $("faqList").innerHTML = FAQS.map((f, i) => `
+  const list = FAQS.map(f => f[0] === "Verilerim nerede saklanıyor?" && cloudCfg() ? [f[0], FAQ_DATA_CLOUD] : f);
+  $("faqList").innerHTML = list.map((f, i) => `
     <div class="faq-item">
       <h3 style="margin:0"><button type="button" class="faq-q" aria-expanded="false" aria-controls="faqAns-${i}" data-faq="${i}">
         <span>${esc(f[0])}</span>${icon("down", 20)}</button></h3>
@@ -2078,13 +2175,14 @@ $("faqList").addEventListener("click", e => {
 
 // ===== ÜRÜNLER EKRANI =====
 function renderProducts() {
-  $("productsGrid").innerHTML = PRODUCTS.map(p => `
+  $("productsGrid").innerHTML = currentProducts().map(p => `
     <article class="card prod">
-      <div class="art-meta"><span class="badge">${esc(p.tag)}</span>${p.tescilNo ? `<span class="badge b-primary">Tescil No: ${esc(p.tescilNo)}</span>` : ""}</div>
-      <h3>${esc(p.name)}</h3>
-      <p>${esc(p.desc)}</p>
-      <ul class="feat">${p.features.map(f => `<li>${icon("check", 16)}<span>${esc(f)}</span></li>`).join("")}</ul>
-      <p class="dose-line"><b>Etiket dozu:</b> ${esc(p.dose)}, uygulamadan önce etiketi okuyun.</p>
+      <div class="art-meta">${p.tag ? `<span class="badge">${esc(p.tag)}</span>` : ""}${p.tescilNo ? `<span class="badge b-primary">Tescil No: ${esc(p.tescilNo)}</span>` : ""}</div>
+      <h3 class="u-text">${esc(p.name)}</h3>
+      ${p.desc ? `<p class="u-text">${esc(p.desc)}</p>` : ""}
+      ${p.features && p.features.length ? `<ul class="feat">${p.features.map(f => `<li>${icon("check", 16)}<span>${esc(f)}</span></li>`).join("")}</ul>` : ""}
+      <p class="dose-line u-text"><b>Etiket dozu:</b> ${p.dose ? `${esc(p.dose)}, uygulamadan önce etiketi okuyun.` : "ürün etiketinde belirtilen dozu uygulayın."}</p>
+      ${p.labelUrl || (p.tescilNo && p.tescilUrl) ? `<div class="btn-row">${p.labelUrl ? `<a class="link-btn" href="${esc(p.labelUrl)}" target="_blank" rel="noopener noreferrer">Ürün etiketi</a>` : ""}${p.tescilNo && p.tescilUrl ? `<a class="link-btn" href="${esc(p.tescilUrl)}" target="_blank" rel="noopener noreferrer">Tescil belgesi</a>` : ""}</div>` : ""}
       <div class="prod-foot"><b>Fiyat: teklif ile</b>
         <button type="button" class="btn btn-primary btn-sm" data-open="offer-modal" data-prod="${esc(p.name)}">Teklif iste</button></div>
     </article>`).join("");
@@ -2095,9 +2193,12 @@ function renderSettings() {
   updateThemeUi();
   const trials = getStoredTrials();
   const samples = trials.filter(t => t.sample).length;
+  const where = cloudReady() ? "Ölçümler bu cihazda ve hesabınızda saklanır; ÖRNEK kayıtlar yalnızca bu cihazda kalır." : "Ölçümler yalnızca bu tarayıcıda saklanır.";
   $("stDataInfo").textContent = trials.length
-    ? `Bu cihazda ${trials.length} ölçüm kayıtlı${samples ? ` (${samples} tanesi örnek)` : ""}. Ölçümler yalnızca bu tarayıcıda saklanır.`
-    : "Bu cihazda henüz ölçüm yok. Ölçümler yalnızca bu tarayıcıda saklanır.";
+    ? `Bu cihazda ${trials.length} ölçüm kayıtlı${samples ? ` (${samples} tanesi örnek)` : ""}. ${where}`
+    : `Bu cihazda henüz ölçüm yok. ${where}`;
+  applyCloudTexts();
+  renderAccount();
   const rows = [["İşletme adı", ISLETME.ad], ["WhatsApp", ISLETME.whatsapp], ["Telefon", ISLETME.telefon], ["E-posta", ISLETME.eposta], ["Adres", ISLETME.adres]];
   $("bizInfo").innerHTML = rows.map(r => {
     const v = String(r[1] || "").trim();
@@ -2159,10 +2260,11 @@ function importMerge() {
   pendingImport.valid.forEach(t => {
     const id = (typeof t.id === "string" || typeof t.id === "number") ? String(t.id) : "";
     if (id && used.has(id)) { dup++; return; }
-    cur.push(normalizeTrial(t, used));
+    cur.push(stampImported(normalizeTrial(t, used)));
     added++;
   });
   saveTrials(cur);
+  localChanged();
   pendingImport = null;
   selectedGroup = null;
   renderSettings();
@@ -2172,8 +2274,10 @@ function importReplace() {
   if (!pendingImport) return;
   const curN = getStoredTrials().length;
   if (!confirm(`Bu cihazdaki ${curN} ölçüm silinecek ve yedekteki ${pendingImport.valid.length} ölçüm yüklenecek. Bu işlem geri alınamaz. Devam edilsin mi?`)) return;
+  tombstoneCloudRecords(getStoredTrials());
   const used = new Set();
-  saveTrials(pendingImport.valid.map(t => normalizeTrial(t, used)));
+  saveTrials(pendingImport.valid.map(t => stampImported(normalizeTrial(t, used))));
+  localChanged();
   const n = pendingImport.valid.length;
   pendingImport = null;
   selectedGroup = null;
@@ -2191,8 +2295,14 @@ $("importFile").addEventListener("change", e => {
   rd.readAsText(f);
 });
 function resetAll() {
-  if (!confirm("Tüm saha deneme verilerini sıfırlamak istediğinize emin misiniz? Bu işlem geri alınamaz.")) return;
+  const cur = getStoredTrials();
+  const inCloud = cur.filter(t => !t.sample && t.sync !== "local").length;
+  const msg = "Tüm saha deneme verilerini sıfırlamak istediğinize emin misiniz? Bu işlem geri alınamaz." +
+    (inCloud ? ` Hesabınızla eşitlenmiş ${inCloud} ölçüm buluttan da silinecek.` : "");
+  if (!confirm(msg)) return;
+  tombstoneCloudRecords(cur);
   saveTrials([]);
+  localChanged();
   selectedGroup = null;
   refreshCurrent();
   toast("Tüm deneme verileri silindi.");
@@ -2330,7 +2440,7 @@ const GEO={"W":970,"H":446,"cells":["M450,336L482.9,287.6L513.4,294.3L513.8,295.
     });
     paint();
   }
-  return { init, crops };
+  return { init, crops, provinces: PR.map(p => [p[0], p[1]]) };
 })();
 
 // ===== TOPRAK YARDIMCI (HAZIR YANITLI) =====
@@ -2346,7 +2456,8 @@ const Help = (function () {
     { k: ["deneme", "parsel", "kontrol", "eşleştir", "eşleştirilmiş", "kurulur", "kurulum", "tasarım"],
       a: "Eşleştirilmiş denemede yan yana, koşulları benzer iki parsel seçilir: biri kontrol (mevcut yöntem), diğeri KB uygulaması. Çeşit, ekim tarihi, sulama ve bakım aynı olmalıdır. Hasatta her çiftin verimini Denemeler ekranına ayrı kayıt olarak girin." },
     { k: ["veri", "ölçüm", "kayıt", "kaydet", "ekle", "csv", "sil", "sıfırla", "örnek"],
-      a: "Denemeler ekranındaki “Yeni ölçüm” düğmesiyle ürün, çeşit, bölge, sezon ve iki parselin verimini (kg/dönüm) girin. Veriler yalnızca bu tarayıcıda saklanır; Ayarlar'dan CSV veya JSON yedeği alabilirsiniz. “Örnek veri yükle” aracı denemek içindir, örnek sonuçlar karar için kullanılmamalıdır." },
+      a: "Denemeler ekranındaki “Yeni ölçüm” düğmesiyle ürün, çeşit, bölge, sezon ve iki parselin verimini (kg/dönüm) girin. Veriler yalnızca bu tarayıcıda saklanır; Ayarlar'dan CSV veya JSON yedeği alabilirsiniz. “Örnek veri yükle” aracı denemek içindir, örnek sonuçlar karar için kullanılmamalıdır.",
+      cloudA: "Denemeler ekranındaki “Yeni ölçüm” düğmesiyle ürün, çeşit, bölge, sezon ve iki parselin verimini (kg/dönüm) girin. Veriler önce bu tarayıcıda saklanır; Ayarlar → Hesap bölümünden giriş yapıp onay verirseniz hesabınızla eşitlenir. Ayarlar'dan CSV veya JSON yedeği alabilirsiniz. “Örnek veri yükle” aracı denemek içindir; örnek kayıtlar buluta gönderilmez ve karar için kullanılmamalıdır." },
     { k: ["ürün", "fiyat", "teklif", "gübre", "katalog", "doz", "etiket", "bio", "nitro", "liquid", "jel"],
       a: "Ürünler ekranında her ürünün etiket dozu yer alır; uygulamadan önce ürün etiketini okuyun. Fiyat ve güncel etiket bilgisi işletmeden teklif ile alınır: “Teklif iste” formunu kullanabilirsiniz." },
     { k: ["elazığ", "ceviz", "meyve", "bahçe", "kayısı", "elma", "bağ", "üzüm"],
@@ -2380,7 +2491,7 @@ const Help = (function () {
   function answer(q) {
     const tokens = tokenize(q);
     const topic = matchTopic(tokens);
-    if (topic) return topic.a;
+    if (topic) return topic.cloudA && cloudCfg() ? topic.cloudA : topic.a;
     const crop = mapCropFor(tokens);
     return crop
       ? `“${crop}” için ayrıntılı hazır yanıtım yok. Türkiye Toprak ve Ürün Haritası'nda “Ürüne göre filtrele” listesinden bu ürünü seçerek yaygın yetiştiği illeri görebilir, Saha Sihirbazı ile kural tabanlı genel öneri alabilirsiniz. Diğer sorularınız için “Teklif iste” formunu kullanabilirsiniz.`
@@ -2440,8 +2551,10 @@ const ONB = [
   { ic: "shield", t: "Verileriniz bu cihazda kalır", d: "Ölçümler yalnızca bu tarayıcıda saklanır, hiçbir sunucuya gönderilmez. Ayarlar'dan CSV veya JSON yedeği alabilirsiniz." }
 ];
 let onbStep = 0;
+const ONB_CLOUD = { ic: "shield", t: "Verileriniz önce bu cihazda kalır", d: "Ölçümler bu tarayıcıda saklanır. İsterseniz Ayarlar → Hesap bölümünden e-posta koduyla giriş yapıp onay vererek cihazlarınız arasında eşitleyebilirsiniz; aksi halde hiçbir sunucuya gönderilmez." };
 function renderOnb() {
-  const s = ONB[onbStep], last = onbStep === ONB.length - 1;
+  const last = onbStep === ONB.length - 1;
+  const s = last && cloudCfg() ? ONB_CLOUD : ONB[onbStep];
   $("onbBody").innerHTML = `
     <p class="eyebrow">Tanıtım · ${onbStep + 1} / ${ONB.length}</p>
     <div class="onb-ill" style="margin-top:14px">${icon(s.ic, 28)}</div>
