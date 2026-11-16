@@ -2524,22 +2524,80 @@ const Help = (function () {
 
 // ===== TEKLİF MODALI =====
 const WA_NUMBER = String(ISLETME.whatsapp || "").replace(/\D/g, "");
+const OFFER_SUB_WA = $("offerSub").textContent;
+function waOfferText(name, phone, city, prod, desc) {
+  return `Merhaba ${ISLETME.ad || "KB TOPRAK"} Yetkilisi,\n\n*Ad Soyad / Unvan:* ${name}\n*Telefon:* ${phone}\n*Konum:* ${city}\n*İlgilenilen Konu:* ${prod}\n*Mesaj:* ${desc}\n\nFiyat teklifi ve ürün etiket bilgisi hakkında bilgi almak istiyorum.`;
+}
 function openOffer(opener) {
+  const cloud = !!cloudCfg();
   const noWa = !WA_NUMBER;
-  $("offerWarn").hidden = !noWa;
-  $("offerSubmit").disabled = noWa;
+  if (cloud) {
+    fillOfferProducts();
+    loadCloudProducts();
+    $("offerSub").textContent = "Ürün etiket bilgisi, fiyat teklifi ve deneme talepleri için işletmeye ulaşın. Talebiniz işletmeye iletilir ve size telefonla dönülür." + (noWa ? "" : " İsterseniz WhatsApp ile de gönderebilirsiniz.");
+    $("offerSubmit").textContent = "Talebi gönder";
+  } else {
+    $("offerSub").textContent = OFFER_SUB_WA;
+    $("offerSubmit").textContent = "WhatsApp ile gönder";
+  }
+  $("offerResult").hidden = true;
+  $("offerResult").innerHTML = "";
+  $("offerWarn").hidden = cloud || !noWa;
+  $("offerSubmit").disabled = !cloud && noWa;
   if (opener && opener.dataset && opener.dataset.prod) {
     const o = [...$("oProd").options].find(x => x.value === opener.dataset.prod);
     if (o) $("oProd").value = o.value;
   }
   openLayer("offer-modal", opener, $("oName"));
 }
+// Bulut açıkken ürün listesi katalogdan gelir; option.value = ürün adı, data-pid = products.id
+function fillOfferProducts() {
+  const sel = $("oProd"), prev = sel.value;
+  const list = currentProducts();
+  sel.innerHTML = list.map(p => `<option value="${esc(p.name)}"${p.id ? ` data-pid="${esc(p.id)}"` : ""}>${esc(p.name)}${p.tag ? ` (${esc(p.tag)})` : ""}</option>`).join("") +
+    `<option value="Saha Analizi / Özel Önerilen Yöntem">Saha Analizi ve Özel Yöntem Desteği</option>`;
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+function offerResult(kind, msg, waText) {
+  const box = $("offerResult");
+  const wa = waText && WA_NUMBER ? `<div class="btn-row" style="margin-top:10px"><a class="btn btn-secondary btn-sm" href="${esc(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`)}" target="_blank" rel="noopener noreferrer">WhatsApp ile de gönder</a></div>` : "";
+  box.innerHTML = `<div class="band band-${kind === "ok" ? "success" : "danger"} slim" role="${kind === "ok" ? "status" : "alert"}"><span class="band-ico">${icon(kind === "ok" ? "check" : "alert", 20)}</span><div><p class="band-text u-text">${esc(msg)}</p>${wa}</div></div>`;
+  box.hidden = false;
+}
+async function submitQuote() {
+  const btn = $("offerSubmit");
+  const name = $("oName").value.trim(), phone = $("oPhone").value.trim(), city = $("oCity").value.trim(),
+        desc = $("oDesc").value.trim(), opt = $("oProd").selectedOptions[0];
+  const prod = opt ? opt.value : "";
+  if (name.length < 2) { offerResult("err", "Ad soyad en az 2 karakter olmalı."); $("oName").focus(); return; }
+  if (phone.length < 7 || phone.length > 20 || (phone.match(/\d/g) || []).length < 7) { offerResult("err", "Telefon numarasını kontrol edin (ör. 0532 123 45 67)."); $("oPhone").focus(); return; }
+  const pid = opt && opt.dataset.pid ? opt.dataset.pid : null;
+  const message = ((pid || !prod ? "" : "Konu: " + prod + "\n") + desc).slice(0, 1000);
+  const body = { name: name.slice(0, 120), phone, city: city.slice(0, 80), product_id: pid, message };
+  const wa = waOfferText(name, phone, city, prod, desc);
+  btn.disabled = true; btn.textContent = "Gönderiliyor…";
+  try {
+    try {
+      await sbFetch("/rest/v1/quote_requests", { method: "POST", auth: !!getSession(), body, prefer: "return=minimal" });
+    } catch (err) {
+      if (err.code !== "auth") throw err;
+      await sbFetch("/rest/v1/quote_requests", { method: "POST", body, prefer: "return=minimal" }); // oturum düştüyse anonim gönder
+    }
+    $("offerForm").reset();
+    offerResult("ok", "Talebiniz alındı. İşletme en kısa sürede sizinle telefonla iletişime geçecek.", wa);
+  } catch (err) {
+    offerResult("err", "Talep gönderilemedi. " + (err && err.message ? err.message : ""), wa);
+  } finally {
+    btn.disabled = false; btn.textContent = "Talebi gönder";
+  }
+}
 $("offerForm").addEventListener("submit", e => {
   e.preventDefault();
+  if (cloudCfg()) { submitQuote(); return; }
   if (!WA_NUMBER) { $("offerWarn").hidden = false; return; }
   const name = $("oName").value.trim(), phone = $("oPhone").value.trim(), city = $("oCity").value.trim(),
         prod = $("oProd").value, desc = $("oDesc").value.trim();
-  const text = `Merhaba ${ISLETME.ad || "KB TOPRAK"} Yetkilisi,\n\n*Ad Soyad / Unvan:* ${name}\n*Telefon:* ${phone}\n*Konum:* ${city}\n*İlgilenilen Konu:* ${prod}\n*Mesaj:* ${desc}\n\nFiyat teklifi ve ürün etiket bilgisi hakkında bilgi almak istiyorum.`;
+  const text = waOfferText(name, phone, city, prod, desc);
   window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   closeLayer();
 });
