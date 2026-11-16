@@ -5,7 +5,7 @@
 -- NASIL ÇALIŞTIRILIR: Supabase panelinde SQL Editor → yeni sorgu →
 -- bu dosyanın tamamını yapıştırın → Run. Yeni (boş) bir projede
 -- çalıştırılmak üzere yazıldı; tekrar çalıştırmak da güvenlidir
--- (var olan tablolar silinmez, kurallar ve yetkiler yeniden kurulur).
+-- (var olan tablolar ve veriler silinmez, kurallar ve yetkiler yeniden kurulur).
 --
 -- GÜVENLİK İLKESİ: İstemciye (uygulamaya) güvenilmez. Kim neyi
 -- okuyup yazabilir, burada RLS (satır güvenliği) ve GRANT ile belirlenir.
@@ -38,7 +38,8 @@ create table if not exists public.organizations (
   constraint organizations_plate_chk   check (province_plate is null
                                               or (province_plate ~ '^[0-9]{2}$'
                                                   and province_plate between '01' and '81')),
-  constraint organizations_invite_fmt  check (invite_code ~ '^[A-Z0-9]{8}$'),
+  -- Yeni kodlar 10 karakterdir; {8,10} yalnızca eski sürümle açılmış kodlar için tolerans
+  constraint organizations_invite_fmt  check (invite_code ~ '^[A-Z0-9]{8,10}$'),
   constraint organizations_invite_key  unique (invite_code)
 );
 comment on table public.organizations is 'Kurumlar. invite_code sütunu üyelere kapalıdır; yalnızca my_organizations() ile owner/admin görür.';
@@ -61,7 +62,7 @@ create table if not exists public.profiles (
   constraint profiles_notice_v_len  check (kvkk_notice_version is null or char_length(kvkk_notice_version) <= 40),
   constraint profiles_consent_v_len check (kvkk_consent_version is null or char_length(kvkk_consent_version) <= 40)
 );
-comment on table public.profiles is 'Kullanıcı profili; yeni kullanıcı oluşunca tetikleyici boş satır açar.';
+comment on table public.profiles is 'Kullanıcı profili; yeni kullanıcı oluşunca tetikleyici boş satır açar. share_with_org=true olmadan kurumla ölçüm paylaşılamaz.';
 
 -- Kurum üyelikleri
 create table if not exists public.memberships (
@@ -74,7 +75,15 @@ create table if not exists public.memberships (
   constraint memberships_role_chk   check (role in ('owner', 'admin', 'agronomist', 'member')),
   constraint memberships_status_chk check (status in ('active', 'removed'))
 );
-comment on table public.memberships is 'Kurum üyeliği. Doğrudan eklenemez; create_organization / join_organization ile oluşur.';
+comment on table public.memberships is 'Kurum üyeliği. Doğrudan eklenemez/silinemez; create_organization / join_organization / leave_organization ile değişir.';
+
+-- Davet kodu denemeleri (kaba kuvvet / brute force sınırı için).
+-- Uygulama bu tabloya erişemez; yalnızca join_organization() yazar.
+create table if not exists public.invite_attempts (
+  user_id uuid not null default auth.uid(),
+  at      timestamptz not null default now()
+);
+comment on table public.invite_attempts is 'Davet kodu denemeleri. Saatte 10''dan fazla deneme sonuçsuz kalır. İstemci erişimi yok.';
 
 -- Saha ölçümleri (bir satır = bir eşleştirilmiş ölçüm)
 create table if not exists public.trials (
@@ -136,13 +145,15 @@ create table if not exists public.quote_requests (
   product_id text null references public.products (id),
   message    text not null default '',
   status     text not null default 'yeni',
+  constraint quote_requests_user_fk     foreign key (user_id) references auth.users (id) on delete set null,
+  constraint quote_requests_org_fk      foreign key (org_id) references public.organizations (id) on delete set null,
   constraint quote_requests_name_len    check (char_length(btrim(name)) between 2 and 120 and char_length(name) <= 120),
   constraint quote_requests_phone_len   check (char_length(btrim(phone)) between 7 and 20 and char_length(phone) <= 20),
   constraint quote_requests_city_len    check (char_length(city) <= 80),
   constraint quote_requests_message_len check (char_length(message) <= 1000),
   constraint quote_requests_status_chk  check (status in ('yeni', 'arandi', 'teklif_verildi', 'kapandi'))
 );
-comment on table public.quote_requests is 'Teklif talepleri. Ziyaretçi ve üye ekleyebilir; okuma: kendi kaydı veya kurumunun owner/admin''i.';
+comment on table public.quote_requests is 'Teklif talepleri. Ziyaretçi ve üye ekleyebilir (hız sınırlı); okuma: kendi kaydı veya kurumunun owner/admin''i.';
 
 -- Onay kayıtları (değiştirilemez günlük)
 create table if not exists public.consents (
@@ -156,6 +167,38 @@ create table if not exists public.consents (
   constraint consents_version_len check (char_length(version) between 1 and 40)
 );
 comment on table public.consents is 'KVKK onay günlüğü. Yalnızca eklenir; güncelleme/silme yoktur.';
+-- BİLİNÇLİ OLARAK auth.users'a bağlı (foreign key) DEĞİL: kullanıcı hesabı silinse bile
+-- onay kaydı hukuki ispat olarak kalır (yalnızca kullanıcı kimliği uuid'i; ad/e-posta yok).
+-- Ne kadar süre saklanacağına veri sorumlusu / hukukçu karar vermeli (docs/KVKK-TASLAK.md).
+comment on column public.consents.user_id is 'Bilinçli olarak foreign key yok: hesap silinse de onay kaydı ispat için kalır. Saklama süresine hukukçu karar verir.';
+
+
+-- ---------------------------------------------------------------------
+-- 1b) ESKİ SÜRÜMDEN GÜNCELLEME (tekrar çalıştırmada eksikleri tamamlar;
+--     yeni projede hiçbir şey yapmaz)
+-- ---------------------------------------------------------------------
+alter table public.organizations drop constraint if exists organizations_invite_fmt;
+alter table public.organizations add constraint organizations_invite_fmt
+  check (invite_code ~ '^[A-Z0-9]{8,10}$');
+
+do $mig$
+begin
+  if not exists (select 1 from pg_constraint
+                  where conname = 'quote_requests_user_fk'
+                    and conrelid = 'public.quote_requests'::regclass) then
+    alter table public.quote_requests
+      add constraint quote_requests_user_fk foreign key (user_id)
+      references auth.users (id) on delete set null;
+  end if;
+  if not exists (select 1 from pg_constraint
+                  where conname = 'quote_requests_org_fk'
+                    and conrelid = 'public.quote_requests'::regclass) then
+    alter table public.quote_requests
+      add constraint quote_requests_org_fk foreign key (org_id)
+      references public.organizations (id) on delete set null;
+  end if;
+end;
+$mig$;
 
 
 -- ---------------------------------------------------------------------
@@ -165,6 +208,7 @@ create index if not exists trials_org_id_idx            on public.trials (org_id
 create index if not exists trials_user_updated_idx      on public.trials (user_id, updated_at);
 create index if not exists memberships_user_id_idx      on public.memberships (user_id);
 create index if not exists organizations_created_by_idx on public.organizations (created_by);
+create index if not exists invite_attempts_user_at_idx  on public.invite_attempts (user_id, at);
 create index if not exists quote_requests_created_idx   on public.quote_requests (created_at desc);
 create index if not exists quote_requests_org_idx       on public.quote_requests (org_id) where org_id is not null;
 create index if not exists quote_requests_user_idx      on public.quote_requests (user_id) where user_id is not null;
@@ -225,8 +269,9 @@ as $$
   );
 $$;
 
--- 8 karakterlik davet kodu üretir. Karışan karakterler (I, L, O, 0, 1) yok.
--- Alfabe 31 karakter; modülo yanlılığını önlemek için 248 ve üstü baytlar atılır.
+-- 10 karakterlik davet kodu üretir. Karışan karakterler (I, L, O, 0, 1) yok.
+-- Alfabe 31 karakter (31^10 ≈ 8×10^14 olasılık); modülo yanlılığını önlemek
+-- için 248 ve üstü baytlar atılır.
 create or replace function public.generate_invite_code()
 returns text
 language plpgsql
@@ -242,13 +287,13 @@ declare
   v_b        int;
   i          int;
 begin
-  while char_length(v_code) < 8 loop
+  while char_length(v_code) < 10 loop
     v_bytes := decode(replace(gen_random_uuid()::text, '-', ''), 'hex');
     foreach i in array v_pos loop
       v_b := get_byte(v_bytes, i);
       if v_b < 248 then
         v_code := v_code || substr(v_alphabet, (v_b % 31) + 1, 1);
-        exit when char_length(v_code) = 8;
+        exit when char_length(v_code) = 10;
       end if;
     end loop;
   end loop;
@@ -308,8 +353,11 @@ on conflict (id) do nothing;
 
 -- Üyelik güncelleme koruması:
 --  * kurum/kullanıcı alanı değiştirilemez
---  * 'owner' rolünü vermek/almak ya da bir owner'ı çıkarmak yalnızca owner'a açık
+--  * admin yalnızca member/agronomist üyeleri yönetir (rol değiştirir, çıkarır);
+--    owner/admin rolü vermek-almak, owner/admin'i çıkarmak ve çıkarılmış
+--    üyeyi geri almak YALNIZCA owner'a açık
 --  * kurumun son aktif owner'ı düşürülemez/çıkarılamaz
+-- Eşzamanlılık: kurum satırı kilitlenir (iki owner aynı anda birbirini düşüremez).
 -- (Panelden / service_role ile yapılan işlemlerde auth.uid() boştur; kontrol atlanır.)
 create or replace function public.memberships_guard()
 returns trigger
@@ -318,7 +366,8 @@ security definer
 set search_path = public
 as $$
 declare
-  v_uid uuid := auth.uid();
+  v_uid      uuid := auth.uid();
+  v_is_owner boolean;
 begin
   if new.org_id is distinct from old.org_id or new.user_id is distinct from old.user_id then
     raise exception 'Üyelik kaydının kurumu veya kullanıcısı değiştirilemez.';
@@ -328,14 +377,21 @@ begin
     return new;
   end if;
 
-  if (old.role = 'owner' or new.role = 'owner')
+  perform 1 from public.organizations o where o.id = old.org_id for update;
+
+  v_is_owner := exists (
+    select 1 from public.memberships m
+     where m.org_id = old.org_id and m.user_id = v_uid
+       and m.role = 'owner' and m.status = 'active'
+  );
+
+  if not v_is_owner
      and (new.role is distinct from old.role or new.status is distinct from old.status) then
-    if not exists (
-      select 1 from public.memberships m
-       where m.org_id = old.org_id and m.user_id = v_uid
-         and m.role = 'owner' and m.status = 'active'
-    ) then
-      raise exception 'Sahip (owner) rolünü yalnızca kurum sahibi değiştirebilir.';
+    if old.role in ('owner', 'admin') or new.role in ('owner', 'admin') then
+      raise exception 'Sahip ve yönetici rollerini yalnızca kurum sahibi değiştirebilir.';
+    end if;
+    if old.status = 'removed' and new.status = 'active' then
+      raise exception 'Çıkarılmış bir üyeyi yalnızca kurum sahibi geri alabilir.';
     end if;
   end if;
 
@@ -407,12 +463,47 @@ create trigger organizations_before_delete
   before delete on public.organizations
   for each row execute function public.organizations_before_delete();
 
+-- Teklif talebi seli (flood) koruması:
+--  * son 1 dakikada toplam 20'den fazla talep → hata
+--  * aynı telefondan (yalnızca rakamlar karşılaştırılır) son 10 dakikada 3'ten fazla → hata
+-- Danışma kilidi (advisory lock) eşzamanlı eklemelerde sayımın doğru kalmasını sağlar.
+create or replace function public.quote_requests_rate_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_digits text := regexp_replace(coalesce(new.phone, ''), '[^0-9]', '', 'g');
+begin
+  perform pg_advisory_xact_lock(hashtext('kb_toprak_quote_requests_rate'));
+
+  if (select count(*) from public.quote_requests q
+       where q.created_at > now() - interval '1 minute') >= 20 then
+    raise exception 'Şu anda çok fazla teklif talebi alınıyor. Lütfen birkaç dakika sonra tekrar deneyin.';
+  end if;
+
+  if (select count(*) from public.quote_requests q
+       where q.created_at > now() - interval '10 minutes'
+         and regexp_replace(q.phone, '[^0-9]', '', 'g') = v_digits) >= 3 then
+    raise exception 'Bu telefon numarasıyla kısa sürede çok fazla talep gönderildi. Lütfen daha sonra tekrar deneyin.';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists quote_requests_rate_limit on public.quote_requests;
+create trigger quote_requests_rate_limit
+  before insert on public.quote_requests
+  for each row execute function public.quote_requests_rate_limit();
+
 
 -- ---------------------------------------------------------------------
 -- 5) RPC FONKSİYONLARI (POST {url}/rest/v1/rpc/<ad>)
 -- ---------------------------------------------------------------------
 
--- Kurum oluşturur; çağıran 'owner' olur; davet kodu üretilir.
+-- Kurum oluşturur; çağıran 'owner' olur; 10 karakterlik davet kodu üretilir.
 create or replace function public.create_organization(p_name text, p_type text, p_plate text default null)
 returns public.organizations
 language plpgsql
@@ -445,6 +536,10 @@ begin
       raise exception 'İl plaka kodu 01 ile 81 arasında olmalı.';
     end if;
   end if;
+
+  -- Aynı kullanıcının eşzamanlı istekleri sırayla işlenir (sınır aşılamasın)
+  perform pg_advisory_xact_lock(hashtext(v_uid::text));
+
   if (select count(*) from public.organizations o where o.created_by = v_uid) >= 20 then
     raise exception 'Bir kullanıcı en fazla 20 kurum oluşturabilir.';
   end if;
@@ -470,7 +565,13 @@ begin
 end;
 $$;
 
--- Davet koduyla 'member' olarak katılır. Zaten aktif üyeyse aynı id döner.
+-- Davet koduyla 'member' olarak katılır.
+-- DÖNÜŞ: kurum id'si (başarılı ya da zaten aktif üye) VEYA NULL.
+-- NULL şu durumların HEPSİNDE döner ve bilinçli olarak ayırt edilmez
+-- (kaba kuvvetle kod tahminine bilgi sızdırmamak için):
+--   kod yanlış · son 1 saatte 10'dan fazla deneme · kurumdan çıkarılmış · 50 üyelik sınırı dolu.
+-- Hata (exception) yalnızca: oturum yok veya kod biçimi bozuk.
+-- Not: NULL döndürmek (hata yerine) deneme kaydının geri alınmamasını sağlar.
 create or replace function public.join_organization(p_code text)
 returns uuid
 language plpgsql
@@ -487,13 +588,25 @@ begin
   if v_uid is null then
     raise exception 'Bu işlem için oturum açmanız gerekiyor.';
   end if;
-  if v_code !~ '^[A-Z0-9]{8}$' then
-    raise exception 'Davet kodu 8 karakter olmalı (harf ve rakam).';
+  if v_code !~ '^[A-Z0-9]{8,10}$' then
+    raise exception 'Davet kodu 10 karakter olmalı (harf ve rakam).';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext(v_uid::text));
+
+  -- Önce denemeyi kaydet (eski kayıtları temizleyerek)
+  delete from public.invite_attempts a
+   where a.user_id = v_uid and a.at < now() - interval '1 day';
+  insert into public.invite_attempts (user_id) values (v_uid);
+
+  if (select count(*) from public.invite_attempts a
+       where a.user_id = v_uid and a.at > now() - interval '1 hour') > 10 then
+    return null;
   end if;
 
   select o.id into v_org from public.organizations o where o.invite_code = v_code;
   if v_org is null then
-    raise exception 'Davet kodu geçersiz. Kodu kontrol edip tekrar deneyin.';
+    return null;
   end if;
 
   select m.status into v_status
@@ -503,11 +616,11 @@ begin
   if v_status = 'active' then
     return v_org;
   elsif v_status = 'removed' then
-    raise exception 'Bu kurumdan çıkarıldınız. Tekrar katılmak için kurum yöneticisiyle görüşün.';
+    return null;
   end if;
 
   if (select count(*) from public.memberships m where m.user_id = v_uid and m.status = 'active') >= 50 then
-    raise exception 'En fazla 50 kuruma üye olabilirsiniz.';
+    return null;
   end if;
 
   insert into public.memberships (org_id, user_id, role, status)
@@ -515,6 +628,48 @@ begin
   on conflict (org_id, user_id) do nothing;
 
   return v_org;
+end;
+$$;
+
+-- Davet kodunu yeniler (yalnızca owner/admin). Yeni kodu döndürür; eski kod hemen geçersizdir.
+create or replace function public.rotate_invite_code(p_org uuid)
+returns text
+language plpgsql
+volatile
+security definer
+set search_path = public
+as $$
+declare
+  v_uid  uuid := auth.uid();
+  v_code text;
+  v_try  int := 0;
+begin
+  if v_uid is null then
+    raise exception 'Bu işlem için oturum açmanız gerekiyor.';
+  end if;
+  if p_org is null then
+    raise exception 'Kurum belirtilmedi.';
+  end if;
+  if not public.is_org_admin(p_org) then
+    raise exception 'Davet kodunu yalnızca kurum sahibi veya yöneticisi yenileyebilir.';
+  end if;
+
+  perform 1 from public.organizations o where o.id = p_org for update;
+
+  loop
+    v_try := v_try + 1;
+    v_code := public.generate_invite_code();
+    begin
+      update public.organizations set invite_code = v_code where id = p_org;
+      exit;
+    exception when unique_violation then
+      if v_try >= 10 then
+        raise exception 'Davet kodu üretilemedi, lütfen tekrar deneyin.';
+      end if;
+    end;
+  end loop;
+
+  return v_code;
 end;
 $$;
 
@@ -539,7 +694,7 @@ as $$
 $$;
 
 -- Kurumdan ayrılır (üyelik satırı silinir; paylaşılan ölçümler özele döner).
--- Son owner ayrılamaz.
+-- Son owner ayrılamaz. Kurum satırı kilitlenir (iki owner aynı anda ayrılamasın).
 create or replace function public.leave_organization(p_org uuid)
 returns void
 language plpgsql
@@ -557,6 +712,8 @@ begin
   if p_org is null then
     raise exception 'Kurum belirtilmedi.';
   end if;
+
+  perform 1 from public.organizations o where o.id = p_org for update;
 
   select m.role into v_role
     from public.memberships m
@@ -583,13 +740,14 @@ $$;
 -- ---------------------------------------------------------------------
 -- 6) SATIR GÜVENLİĞİ (RLS) — her tabloda açık
 -- ---------------------------------------------------------------------
-alter table public.organizations  enable row level security;
-alter table public.profiles       enable row level security;
-alter table public.memberships    enable row level security;
-alter table public.trials         enable row level security;
-alter table public.products       enable row level security;
-alter table public.quote_requests enable row level security;
-alter table public.consents       enable row level security;
+alter table public.organizations   enable row level security;
+alter table public.profiles        enable row level security;
+alter table public.memberships     enable row level security;
+alter table public.invite_attempts enable row level security;  -- politika YOK = istemciye tamamen kapalı
+alter table public.trials          enable row level security;
+alter table public.products        enable row level security;
+alter table public.quote_requests  enable row level security;
+alter table public.consents        enable row level security;
 
 -- profiles: yalnızca kendi satırı (ekleme tetikleyiciyle, silme hesap silinince)
 drop policy if exists profiles_select_own on public.profiles;
@@ -617,7 +775,7 @@ create policy organizations_update_admin on public.organizations
 
 -- memberships: kendi satırları + owner/admin olduğu kurumların satırları okunur.
 -- Güncelleme yalnızca owner/admin ve KENDİ satırı hariç (kimse kendi rolünü değiştiremez).
--- Doğrudan insert/delete yok (RPC ile).
+-- Ayrıntılı rol kuralları memberships_guard tetikleyicisinde. Doğrudan insert/delete yok.
 drop policy if exists memberships_select on public.memberships;
 create policy memberships_select on public.memberships
   for select to authenticated
@@ -629,7 +787,8 @@ create policy memberships_update_admin on public.memberships
   using (public.is_org_admin(org_id) and user_id <> (select auth.uid()))
   with check (public.is_org_admin(org_id) and user_id <> (select auth.uid()));
 
--- trials: kendi satırları (oku/yaz/sil) + kurumla paylaşılanları YALNIZCA okur
+-- trials: kendi satırları (oku/yaz/sil) + kurumla paylaşılanları YALNIZCA okur.
+-- Kurumla paylaşmak (visibility='org') için profilde share_with_org = true olmalı.
 drop policy if exists trials_select_own on public.trials;
 create policy trials_select_own on public.trials
   for select to authenticated
@@ -651,6 +810,9 @@ create policy trials_insert_own on public.trials
   with check (
     user_id = (select auth.uid())
     and (org_id is null or public.is_org_member(org_id))
+    and (visibility = 'private'
+         or exists (select 1 from public.profiles p
+                     where p.id = (select auth.uid()) and p.share_with_org))
   );
 
 drop policy if exists trials_update_own on public.trials;
@@ -660,6 +822,9 @@ create policy trials_update_own on public.trials
   with check (
     user_id = (select auth.uid())
     and (org_id is null or public.is_org_member(org_id))
+    and (visibility = 'private'
+         or exists (select 1 from public.profiles p
+                     where p.id = (select auth.uid()) and p.share_with_org))
   );
 
 drop policy if exists trials_delete_own on public.trials;
@@ -714,17 +879,28 @@ create policy consents_select_own on public.consents
 -- ---------------------------------------------------------------------
 grant usage on schema public to anon, authenticated, service_role;
 
+-- Gelecekte bu betiği çalıştıran rolün (SQL Editor'de genelde "postgres")
+-- public şemasında oluşturacağı YENİ tablo/fonksiyonlar anon/authenticated'a
+-- otomatik açılmasın. Not: Postgres'in "fonksiyonlar herkese (PUBLIC)
+-- çalıştırılabilir" yerleşik varsayılanı şema bazında geri alınamaz (bu satır
+-- PUBLIC için etkisizdir); bu yüzden aşağıda her fonksiyon için ayrıca REVOKE var.
+-- Panelden ileride yeni tablo açarsanız uygulamanın görmesi için GRANT gerekir.
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
+
 revoke all on table
-  public.organizations, public.profiles, public.memberships, public.trials,
-  public.products, public.quote_requests, public.consents
+  public.organizations, public.profiles, public.memberships, public.invite_attempts,
+  public.trials, public.products, public.quote_requests, public.consents
 from public, anon, authenticated;
 
 grant all on table
-  public.organizations, public.profiles, public.memberships, public.trials,
-  public.products, public.quote_requests, public.consents
+  public.organizations, public.profiles, public.memberships, public.invite_attempts,
+  public.trials, public.products, public.quote_requests, public.consents
 to service_role;
 
 -- organizations: invite_code HARİÇ sütunlar okunabilir (sütun düzeyinde yetki).
+-- Sonuç: invite_code ne okunabilir ne de filtrede (where invite_code=...) kullanılabilir.
 -- DİKKAT (uygulama için): select=* kullanılamaz; sütunlar tek tek yazılmalı.
 grant select (id, name, type, province_plate, created_by, created_at, updated_at)
   on public.organizations to authenticated;
@@ -739,6 +915,8 @@ grant update (full_name, phone, kvkk_notice_version, kvkk_notice_at,
 -- memberships: yalnızca rol/durum güncellenebilir; insert/delete yok
 grant select on public.memberships to authenticated;
 grant update (role, status) on public.memberships to authenticated;
+
+-- invite_attempts: istemciye HİÇBİR yetki yok (yalnızca join_organization yazar)
 
 -- trials
 grant select, insert, update, delete on public.trials to authenticated;
@@ -765,19 +943,22 @@ revoke execute on function
   public.memberships_guard(),
   public.memberships_unshare(),
   public.organizations_before_delete(),
+  public.quote_requests_rate_limit(),
   public.create_organization(text, text, text),
   public.join_organization(text),
+  public.rotate_invite_code(uuid),
   public.my_organizations(),
   public.leave_organization(uuid)
 from public, anon, authenticated;
 
--- Oturumlu kullanıcı: 4 RPC + politikaların kullandığı 2 yardımcı.
+-- Oturumlu kullanıcı: 5 RPC + politikaların kullandığı 2 yardımcı.
 -- (Ziyaretçi/anon hiçbir fonksiyonu çağıramaz.)
 grant execute on function
   public.is_org_member(uuid),
   public.is_org_admin(uuid),
   public.create_organization(text, text, text),
   public.join_organization(text),
+  public.rotate_invite_code(uuid),
   public.my_organizations(),
   public.leave_organization(uuid)
 to authenticated;
@@ -788,6 +969,7 @@ grant execute on function
   public.generate_invite_code(),
   public.create_organization(text, text, text),
   public.join_organization(text),
+  public.rotate_invite_code(uuid),
   public.my_organizations(),
   public.leave_organization(uuid)
 to service_role;

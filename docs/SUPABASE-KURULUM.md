@@ -57,17 +57,35 @@ Bu iki bilgi gizli değildir; güvenlik veritabanındaki kurallarla sağlanır.
      çıkarsa: betik var olan kuralları silip yeniden kurduğu için çıkar.
      **Run this query** / onayla deyin. (Tabloları ve verileri silmez.)
    - Kırmızı hata görürseniz hata metnini kopyalayıp geliştiriciye gönderin.
-7. Kontrol: Sol menüden **Table Editor**'ü açın. Şu 7 tabloyu görmelisiniz:
-   `consents`, `memberships`, `organizations`, `products`, `profiles`,
-   `quote_requests`, `trials`. `products` tablosunda 3 ürün olmalı.
+7. Kontrol: Sol menüden **Table Editor**'ü açın. Şu 8 tabloyu görmelisiniz:
+   `consents`, `invite_attempts`, `memberships`, `organizations`, `products`,
+   `profiles`, `quote_requests`, `trials`. `products` tablosunda 3 ürün olmalı.
 
 Bu dosyayı ileride tekrar çalıştırmak güvenlidir; mevcut verileri silmez.
+
+### Veritabanının kendi koruduğu sınırlar (bilginiz olsun)
+- **Davet kodları 10 karakterdir** (karışan I, L, O, 0, 1 harfleri yok). Kurum sahibi
+  veya yöneticisi kodu uygulamadan **yenileyebilir**; eski kod hemen geçersiz olur.
+  Kod başkasının eline geçtiyse yenileyin.
+- Bir kullanıcı **saatte en fazla 10 davet kodu denemesi** yapabilir; fazlası sonuçsuz
+  kalır (kaba kuvvetle kod tahminine karşı). Denemeler `invite_attempts` tablosunda
+  tutulur; uygulama bu tabloyu göremez.
+- **Teklif formu:** tüm site için dakikada en fazla 20 talep, aynı telefondan 10 dakikada
+  en fazla 3 talep. Fazlası "çok fazla talep" hatası alır.
+- Kişi başı en fazla 20 kurum kurulabilir, 50 kuruma üye olunabilir.
+- Yönetici (admin) yalnızca sıradan üyeleri yönetir; yönetici atamak/çıkarmak ve
+  çıkarılmış üyeyi geri almak **yalnızca kurum sahibine** açıktır.
+- Kullanıcı profilinde **"ölçümlerimi kurumumla paylaş"** (`share_with_org`) açık
+  değilse ölçümler kurumla paylaşılamaz.
+- Panelden ileride **yeni bir tablo** açarsanız uygulama onu otomatik göremez
+  (bilinçli güvenlik ayarı); geliştiriciye sorun.
 
 ---
 
 ## 3. Güvenlik testini çalıştırma (`supabase/test_rls.sql`)
 
-Bu test, "A kullanıcısı B'nin verisini görebiliyor mu?" gibi yaklaşık 70 durumu dener.
+Bu test, "A kullanıcısı B'nin verisini görebiliyor mu?" gibi 100'e yakın durumu dener (davet kodu deneme sınırı ve teklif formu sel
+koruması dahil).
 **Veritabanınızı değiştirmez**: sahte kullanıcılar oluşturur, dener ve sonunda her şeyi geri alır.
 
 1. SQL Editor → **New query**.

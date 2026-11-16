@@ -2586,7 +2586,8 @@ async function submitQuote() {
     $("offerForm").reset();
     offerResult("ok", "Talebiniz alındı. İşletme en kısa sürede sizinle telefonla iletişime geçecek.", wa);
   } catch (err) {
-    offerResult("err", "Talep gönderilemedi. " + (err && err.message ? err.message : ""), wa);
+    // Sunucu sınırı (ör. "çok fazla talep") Türkçe ayrıntı olarak gelir; kullanıcıya gösterilir
+    offerResult("err", "Talep gönderilemedi. " + (err && err.message ? err.message : "") + detailTxt(err), wa);
   } finally {
     btn.disabled = false; btn.textContent = "Talebi gönder";
   }
@@ -3150,7 +3151,8 @@ function orgListHtml() {
   const items = orgs.map(o => `<li class="org-item"><div><b class="u-text">${esc(o.name)}</b>
       <span class="hint" style="display:block">${esc(ORG_TYPES[o.type] || o.type)} · ${esc(ROLE_LABELS[o.role] || o.role)}</span>
       ${o.invite ? `<span style="display:block;margin-top:4px;font-size:14px">Davet kodu: <span class="code">${esc(o.invite)}</span></span>` : ""}</div>
-      <div class="btn-row">${o.invite ? `<button type="button" class="btn btn-secondary btn-sm" data-act="ac-copy" data-code="${esc(o.invite)}" aria-label="Davet kodunu kopyala: ${esc(o.name)}">Kopyala</button>` : ""}
+      <div class="btn-row">${o.invite ? `<button type="button" class="btn btn-secondary btn-sm" data-act="ac-copy" data-code="${esc(o.invite)}" aria-label="Davet kodunu kopyala: ${esc(o.name)}">Kopyala</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-act="ac-rotate" data-org="${esc(o.id)}" aria-label="Yeni davet kodu üret: ${esc(o.name)}">Yeni kod üret</button>` : ""}
       <button type="button" class="btn btn-ghost btn-sm" data-act="ac-leave" data-org="${esc(o.id)}" aria-label="Kurumdan ayrıl: ${esc(o.name)}">Kurumdan ayrıl</button></div></li>`).join("");
   const sel = orgs.length > 1
     ? `<div class="field" style="max-width:420px"><label for="acOrgSel">Paylaşım ve kurum görünümü için kurum</label><select id="acOrgSel" class="inp">${orgs.map(o => `<option value="${esc(o.id)}"${o.id === m.orgId ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</select></div>`
@@ -3217,7 +3219,7 @@ function tplReady(s) {
         </form></details>
       <details class="disclosure"><summary>${icon("down", 18)}Davet koduyla katıl</summary>
         <form id="acOrgJoin" class="form-stack" novalidate style="padding:4px 0 12px">
-          <div class="field" style="max-width:280px"><label for="acJoinCode">Davet kodu (8 karakter)</label><input id="acJoinCode" class="inp code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB12CD34" aria-describedby="acJoinErr"><p class="field-err" id="acJoinErr" role="alert" hidden></p></div>
+          <div class="field" style="max-width:280px"><label for="acJoinCode">Davet kodu (10 karakter)</label><input id="acJoinCode" class="inp code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB12CD34EF" aria-describedby="acJoinErr"><p class="field-err" id="acJoinErr" role="alert" hidden></p></div>
           <div class="btn-row"><button type="submit" class="btn btn-primary btn-sm">Kuruma katıl</button></div>
         </form></details>
       <div id="acOrgMsg" class="acct-msg" hidden></div>
@@ -3458,12 +3460,18 @@ async function onOrgCreate(form) {
 }
 async function onOrgJoin(form) {
   const inp = $("acJoinCode"), code = inp.value.trim().toUpperCase();
-  if (!/^[A-Z0-9]{8}$/.test(code)) { fieldErr(inp, $("acJoinErr"), "Davet kodu 8 karakterdir (büyük harf ve rakam)."); inp.focus(); return; }
+  if (!/^[A-Z0-9]{10}$/.test(code)) { fieldErr(inp, $("acJoinErr"), "Davet kodu 10 karakterdir (büyük harf ve rakam)."); inp.focus(); return; }
   fieldErr(inp, $("acJoinErr"), "");
   const btn = form.querySelector('[type="submit"]');
   btnBusy(btn, true, "Katılınıyor…");
   try {
     const id = await sbFetch("/rest/v1/rpc/join_organization", { method: "POST", auth: true, body: { p_code: code } });
+    // Sunucu geçersiz kodda, çok fazla denemede veya kurumdan çıkarılmış kullanıcıda null döner (deneme sayılır)
+    if (id == null || id === "") {
+      fieldErr(inp, $("acJoinErr"), "Davet kodu geçersiz ya da çok fazla deneme yapıldı. Kodu kontrol edin; gerekirse bir saat sonra yeniden deneyin.");
+      inp.focus();
+      return;
+    }
     form.reset();
     await loadOrgs();
     const o = (orgs || []).find(x => x.id === cstr(id, 64));
@@ -3500,12 +3508,39 @@ async function leaveOrg(id) {
 async function onShareChange(on) {
   const m = getMeta();
   if (on && !m.orgId) { $("acShare").checked = false; return; }
-  setMeta({ shareWithOrg: on });
-  markAllPending();
-  updateSyncUi();
-  boxMsg("acOrgMsg", "ok", on ? "Paylaşım açıldı; ölçümleriniz kurumla paylaşılmak üzere yeniden gönderiliyor." : "Paylaşım kapatıldı; ölçümleriniz yeniden yalnızca size görünür olacak.");
-  if (!(await patchShare(on))) boxMsg("acOrgMsg", "err", "Tercih bu cihazda kaydedildi ama hesabınıza yazılamadı; bağlantı gelince yeniden deneyin.");
+  if (on) {
+    // Sunucu, profilde share_with_org açık değilse kurumla paylaşılan ölçümü reddeder: önce izni yaz, sonra gönder
+    if (!(await patchShare(true))) {
+      $("acShare").checked = false;
+      boxMsg("acOrgMsg", "err", "Paylaşım açılamadı: tercih hesabınıza yazılamadı. Bağlantıyı kontrol edip yeniden deneyin.");
+      return;
+    }
+    setMeta({ shareWithOrg: true });
+    markAllPending();
+    updateSyncUi();
+    boxMsg("acOrgMsg", "ok", "Paylaşım açıldı; ölçümleriniz kurumla paylaşılmak üzere yeniden gönderiliyor.");
+  } else {
+    // Kapatırken önce ölçümler "özel" olarak yeniden gönderilir; izin sonra kapatılır
+    setMeta({ shareWithOrg: false });
+    markAllPending();
+    updateSyncUi();
+    boxMsg("acOrgMsg", "ok", "Paylaşım kapatıldı; ölçümleriniz yeniden yalnızca size görünür olacak.");
+    if (!(await patchShare(false))) boxMsg("acOrgMsg", "err", "Tercih bu cihazda kaydedildi ama hesabınıza yazılamadı; bağlantı gelince yeniden deneyin.");
+  }
   syncNow();
+}
+async function rotateCode(id) {
+  const o = (orgs || []).find(x => x.id === id);
+  if (!o) return;
+  if (!confirm(`“${o.name}” için yeni davet kodu üretilsin mi? Eski kod hemen geçersiz olur; mevcut üyeler etkilenmez.`)) return;
+  try {
+    const code = await sbFetch("/rest/v1/rpc/rotate_invite_code", { method: "POST", auth: true, body: { p_org: id } });
+    await loadOrgs();
+    renderOrgList();
+    boxMsg("acOrgMsg", "ok", typeof code === "string" && code ? `Yeni davet kodu: ${cstr(code, 16)}` : "Yeni davet kodu üretildi.");
+  } catch (e) {
+    boxMsg("acOrgMsg", "err", "Yeni kod üretilemedi. " + e.message + detailTxt(e));
+  }
 }
 function copyCode(code) {
   const done = () => toast("Davet kodu kopyalandı.");
@@ -3535,6 +3570,7 @@ function acctAct(act, el) {
     }
     case "ac-import-no": { const s = getSession(); if (s) setImportAnswer(s.user.id, "no"); renderAccount("#stAcctH"); break; }
     case "ac-copy": copyCode(el.dataset.code || ""); break;
+    case "ac-rotate": rotateCode(el.dataset.org || ""); break;
     case "ac-leave": leaveOrg(el.dataset.org || ""); break;
   }
 }

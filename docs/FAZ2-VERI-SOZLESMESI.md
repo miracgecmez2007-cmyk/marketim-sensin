@@ -24,7 +24,7 @@ Supabase e-posta şablonu `{{ .Token }}` içermelidir (kurulum belgesinde anlat�
 Tüm `id` alanları `uuid default gen_random_uuid()` (aksi yazılmadıkça). Zaman alanları `timestamptz`.
 
 ### organizations (kurum: kooperatif / bayi / işletme)
-`id`, `name text not null` (2–120 karakter), `type text not null check in ('kooperatif','bayi','isletme')`, `province_plate text null` (2 haneli, '01'–'81'), `invite_code text unique not null` (8 karakter, büyük harf + rakam, sunucu üretir), `created_by uuid` (auth.users), `created_at`, `updated_at`.
+`id`, `name text not null` (2–120 karakter), `type text not null check in ('kooperatif','bayi','isletme')`, `province_plate text null` (2 haneli, '01'–'81'), `invite_code text unique not null` (10 karakter, karışmayan büyük harf + rakam, sunucu üretir; yalnızca owner/admin `my_organizations` ile görür), `created_by uuid` (auth.users), `created_at`, `updated_at`.
 
 ### profiles (kullanıcı profili; auth.users ile 1–1)
 `id uuid primary key references auth.users on delete cascade`, `full_name text` (≤120), `phone text null` (≤20), `kvkk_notice_version text null`, `kvkk_notice_at timestamptz null`, `kvkk_consent_version text null`, `kvkk_consent_at timestamptz null`, `marketing_ok boolean not null default false`, `share_with_org boolean not null default false`, `created_at`, `updated_at`.
@@ -52,9 +52,10 @@ Başlangıç verisi: KB Bio-Gel, KB Liquid Organic, KB Nitro-Boost (uygulamadaki
 | Ad | Girdi | Çıktı | Not |
 |---|---|---|---|
 | `create_organization` | `p_name text, p_type text, p_plate text` | kurum satırı | Çağıran `owner` olur; davet kodu üretilir. |
-| `join_organization` | `p_code text` | `org_id uuid` | Geçerli kodla `member` olarak katılır (zaten üyeyse aynı id döner). |
+| `join_organization` | `p_code text` | `org_id uuid` veya `null` | Geçerli kodla `member` olarak katılır (zaten üyeyse aynı id döner). Kod geçersizse, son 1 saatte 10 deneme aşıldıysa ya da kullanıcı o kurumdan çıkarıldıysa **hata değil `null`** döner (deneme kaydı korunur). |
+| `rotate_invite_code` | `p_org uuid` | yeni kod `text` | Yalnızca owner/admin. Eski kod hemen geçersiz olur. |
 | `my_organizations` | — | `org_id, name, type, role, invite_code` | `invite_code` yalnızca owner/admin için dolu, diğerlerine `null`. |
-| `leave_organization` | `p_org uuid` | — | Owner son owner ise ayrılamaz (hata). |
+| `leave_organization` | `p_org uuid` | — | Son owner ayrılamaz (hata). Ayrılanın kurumla paylaştığı ölçümler özele döner. |
 
 Fonksiyonlar `security definer`, `set search_path = public`, girdi doğrular.
 
@@ -79,3 +80,10 @@ Fonksiyonlar `security definer`, `set search_path = public`, girdi doğrular.
 
 ## KVKK metin sürümleri
 `kvkk_notice_version` ve `kvkk_consent_version` = `"2026-11-taslak"` (hukukçu onayından sonra değişir).
+
+## Güvenlik incelemesi sonrası eklemeler (17 Kasım 2026)
+- **invite_attempts** (`user_id`, `at`): yalnızca `join_organization` yazar; istemciye kapalı (RLS açık, yetki yok). Saatte 10 deneme sınırı.
+- **trials** ekleme/güncelleme ek şartı: `visibility = 'private'` ya da kullanıcının `profiles.share_with_org = true` olması (paylaşım onayı sunucuda da denetlenir).
+- **quote_requests** sınırı: dakikada toplam 20, aynı telefondan 10 dakikada 3 talep; aşılırsa Türkçe hata. `user_id` ve `org_id` silinen kullanıcı/kurumda `null` olur.
+- Yalnızca **owner** admin rolünü değiştirebilir veya çıkarılmış üyeyi yeniden etkinleştirebilir; admin yalnızca üyeleri yönetir.
+- İleride eklenecek tablo ve fonksiyonlar anon/authenticated'a kendiliğinden açılmaz (varsayılan yetkiler geri alındı).
