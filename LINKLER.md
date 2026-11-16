@@ -13,7 +13,8 @@ Güncelleme: 10 Kasım 2026
 | Ana sayfa (tüm projeler) | http://localhost:3000/ |
 | Marketim Sensin – Ana Ekran | http://localhost:3000/Marketim-Sensin-Ana-Ekran.html |
 | KB AgTech Sunumu | http://localhost:3000/KB-AgTech-Sunum.html |
-| KB TOPRAK (ana sürüm) | http://localhost:3000/kb-toprak-harita.html |
+| KB TOPRAK (yeni tasarım) | http://localhost:3000/kb-toprak.html |
+| KB TOPRAK (önceki tek sayfa sürüm) | http://localhost:3000/kb-toprak-harita.html |
 
 Eski KB TOPRAK sürümleri ve düzeltme öncesi yedekler `arsiv/` klasöründedir.
 
