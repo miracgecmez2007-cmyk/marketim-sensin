@@ -6,3 +6,6 @@ desktop.ini
 Thumbs.db
 *.tmp
 ~$*
+
+# Yayın klasörü (yayin-hazirla.ps1 her seferinde yeniden üretir)
+yayin/

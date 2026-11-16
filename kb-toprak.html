@@ -6,6 +6,15 @@
 <meta name="color-scheme" content="light dark">
 <title>Özet · KB TOPRAK</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231F5E3B'/%3E%3Cpath d='M6.5 17.5c0-6.5 4-11 11-11 0 7.5-4.5 11.5-10.5 11.5M6.5 17.5l5.5-5.5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<!-- Telefona kurulum (PWA): manifest, simgeler ve tema rengi. Dosya tek başına açılırsa bu bağlantılar yoksayılır. -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1F5E3B" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1410" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KB TOPRAK">
 <!-- Tek dosya, internetsiz çalışır. Yalnızca Inter yazı tipi isteğe bağlıdır; yoksa sistem yazı tipi kullanılır. -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var kbT=localStorage.getItem("kb_toprak_theme");if(kbT==="light"||kbT==="dark")document.documentElement.setAttribute("data-theme",kbT);}catch(e){}</script>
@@ -175,6 +184,10 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .nav-item[aria-current="page"] .ic{color:var(--primary)}
 .side-bottom{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1px solid var(--border)}
 .side-note{font-size:13px;color:var(--muted);padding:8px 12px 0;line-height:1.45}
+.side-link{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:13px;font-weight:500;color:var(--ink-2);text-underline-offset:3px}
+.side-link:hover{color:var(--ink)}
+.offer-priv{margin-top:2px;line-height:1.5}
+.offer-priv a{display:inline-block;padding:4px 0;font-weight:600;text-underline-offset:3px}
 
 /* ===== Ekranlar ===== */
 .screen{animation:enter .6s var(--ease-out)}
@@ -533,6 +546,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
       <button type="button" class="nav-item" data-act="help"><span data-ic="chat"></span>Yardımcı</button>
       <a class="nav-item" href="#/ayarlar" data-route="ayarlar"><span data-ic="sliders"></span>Ayarlar</a>
       <p class="side-note" id="sideNote">Veriler bu cihazda saklanır.</p>
+      <a class="side-link" href="gizlilik.html">Gizlilik ve KVKK</a>
     </div>
   </aside>
 
@@ -733,6 +747,15 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
           <h1 class="h1" id="stH" data-focus tabindex="-1">Ayarlar</h1>
         </header>
         <div class="set-grid">
+          <section class="card set-card" aria-labelledby="stInstallH" id="installCard">
+            <h2 class="h3" id="stInstallH">Uygulamayı telefona kur</h2>
+            <p>Ana ekrana eklediğinizde KB TOPRAK bir uygulama gibi açılır ve internet olmadan da çalışır.</p>
+            <div class="btn-row" id="installBtnRow" hidden><button type="button" class="btn btn-primary btn-sm" data-act="install"><span data-ic="download" data-size="18"></span>Ana ekrana ekle</button></div>
+            <ul class="about" id="installSteps">
+              <li><b>Android (Chrome):</b> sağ üstteki <b>⋮</b> menüsü → <b>Ana ekrana ekle</b> (veya <b>Uygulamayı yükle</b>).</li>
+              <li><b>iPhone (Safari):</b> alttaki <b>Paylaş</b> düğmesi → <b>Ana Ekrana Ekle</b>.</li>
+            </ul>
+          </section>
           <section class="card set-card" aria-labelledby="stThemeH">
             <h2 class="h3" id="stThemeH">Tema</h2>
             <p>Sistem seçeneği cihazınızın açık / koyu ayarını izler.</p>
@@ -772,7 +795,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
               <li id="aboutData"><b>Veriler bu cihazda kalır</b>: ölçümler tarayıcınızda saklanır, hiçbir sunucuya gönderilmez.</li>
               <li>Harita il merkezlerinden türetilmiş <b>yaklaşık</b> bir şemadır; gerçek il sınırı değildir.</li>
             </ul>
-            <div class="btn-row" style="margin-top:14px"><button type="button" class="btn btn-ghost btn-sm" data-act="onb-show">Tanıtımı yeniden göster</button></div>
+            <div class="btn-row" style="margin-top:14px"><button type="button" class="btn btn-ghost btn-sm" data-act="onb-show">Tanıtımı yeniden göster</button><a class="btn btn-ghost btn-sm" href="gizlilik.html"><span data-ic="shield" data-size="18"></span>Gizlilik ve KVKK</a></div>
           </section>
         </div>
       </section>
@@ -894,6 +917,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
         </select></div>
       <div class="field"><label for="oDesc">Mesaj / Detaylar</label><textarea id="oDesc" rows="3" class="inp" placeholder="Arazim için fiyat teklifi ve deneme protokolü talep ediyorum..." required maxlength="1000"></textarea></div>
       <button type="submit" id="offerSubmit" class="btn btn-primary btn-block">WhatsApp ile gönder</button>
+      <p class="hint offer-priv"><span id="offerPrivTxt">Gönder'e bastığınızda bilgileriniz WhatsApp üzerinden işletmeye iletilir.</span> Ayrıntı: <a href="gizlilik.html">Gizlilik ve KVKK</a></p>
     </form>
     <div id="offerResult" class="acct-msg" aria-live="polite" hidden></div>
   </div>
@@ -1469,6 +1493,11 @@ function effectiveTheme() {
 function applyTheme(pref) {
   if (pref === "light" || pref === "dark") document.documentElement.setAttribute("data-theme", pref);
   else document.documentElement.removeAttribute("data-theme");
+  // Telefonun üst çubuk rengi (theme-color) seçilen temaya uysun; "Sistem"de cihaz temasını izler
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+    const sysDark = /dark/.test(m.getAttribute("media") || "");
+    m.setAttribute("content", pref === "dark" || (pref !== "light" && sysDark) ? "#0D1410" : "#1F5E3B");
+  });
   updateThemeUi();
 }
 function setThemePref(pref) {
@@ -2536,9 +2565,11 @@ function openOffer(opener) {
     loadCloudProducts();
     $("offerSub").textContent = "Ürün etiket bilgisi, fiyat teklifi ve deneme talepleri için işletmeye ulaşın. Talebiniz işletmeye iletilir ve size telefonla dönülür." + (noWa ? "" : " İsterseniz WhatsApp ile de gönderebilirsiniz.");
     $("offerSubmit").textContent = "Talebi gönder";
+    $("offerPrivTxt").textContent = "Gönder'e bastığınızda bilgileriniz işletmeye iletilir.";
   } else {
     $("offerSub").textContent = OFFER_SUB_WA;
     $("offerSubmit").textContent = "WhatsApp ile gönder";
+    $("offerPrivTxt").textContent = "Gönder'e bastığınızda bilgileriniz WhatsApp üzerinden işletmeye iletilir.";
   }
   $("offerResult").hidden = true;
   $("offerResult").innerHTML = "";
@@ -3607,7 +3638,7 @@ window.addEventListener("offline", () => updateSyncUi());
 const ONB = [
   { ic: "leaf", t: "Ne işe yarar?", d: "KB TOPRAK; bölgenize göre kural tabanlı saha önerisi, Türkiye toprak haritası ve kendi tarlanızdaki deneme sonuçlarının değerlendirmesini bir arada sunar." },
   { ic: "scale", t: "Nasıl deneme yapılır?", d: "Yan yana, koşulları benzer iki parsel seçin: biri mevcut yönteminiz (kontrol), diğeri KB uygulaması. Hasatta iki parselin verimini girin; aynı ürün için en az 3 eşleştirilmiş ölçümle %95 güven aralığı hesaplanır." },
-  { ic: "shield", t: "Verileriniz bu cihazda kalır", d: "Ölçümler yalnızca bu tarayıcıda saklanır, hiçbir sunucuya gönderilmez. Ayarlar'dan CSV veya JSON yedeği alabilirsiniz." }
+  { ic: "shield", t: "Verileriniz bu cihazda kalır", d: "Ölçümler yalnızca bu tarayıcıda saklanır, hiçbir sunucuya gönderilmez. Ayarlar'dan CSV veya JSON yedeği alabilir, Gizlilik ve KVKK metnini okuyabilirsiniz." }
 ];
 let onbStep = 0;
 const ONB_CLOUD = { ic: "shield", t: "Verileriniz önce bu cihazda kalır", d: "Ölçümler bu tarayıcıda saklanır. İsterseniz Ayarlar → Hesap bölümünden e-posta koduyla giriş yapıp onay vererek cihazlarınız arasında eşitleyebilirsiniz; aksi halde hiçbir sunucuya gönderilmez." };
@@ -3666,6 +3697,7 @@ function handleAct(act, el) {
     case "onb-next": if (onbStep < ONB.length - 1) { onbStep++; renderOnb(); $("onbBody").querySelector('[data-act="onb-next"]').focus(); } else closeLayer(); break;
     case "onb-skip": closeLayer(); break;
     case "onb-show": showOnb(el); break;
+    case "install": promptInstall(); break;
     case "scope": trialScope = el.dataset.scope === "org" ? "org" : "mine"; selectedGroup = null; renderTrials(); break;
     case "cloud-signin": {
       closeAllLayers();
@@ -3719,6 +3751,77 @@ onRoute({ initial: true, force: true });
 if (!store.get(ONB_KEY)) showOnb(null);
 // Bulut yalnızca BULUT doluysa çalışır; boşken hiçbir ağ isteği yapılmaz
 if (cloudCfg()) { loadCloudProducts(); if (cloudReady()) syncNow(); }
+
+// ===== TELEFONA KURULUM (PWA) =====
+// Uygulama zaten ana ekrandan (standalone) açıldıysa kurulum kartı gizlenir.
+let installEvt = null;
+function isStandalone() {
+  try { return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; }
+}
+function updateInstallUi() {
+  const card = $("installCard");
+  if (!card) return;
+  card.hidden = isStandalone();
+  $("installBtnRow").hidden = !installEvt;
+  $("installSteps").hidden = !!installEvt;
+}
+async function promptInstall() {
+  if (!installEvt) { updateInstallUi(); return; }
+  const ev = installEvt;
+  installEvt = null;
+  try {
+    ev.prompt();
+    const choice = await ev.userChoice;
+    if (choice && choice.outcome === "accepted") toast("KB TOPRAK ana ekrana ekleniyor.");
+  } catch (e) {}
+  updateInstallUi();
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; updateInstallUi(); });
+window.addEventListener("appinstalled", () => { installEvt = null; updateInstallUi(); });
+try { window.matchMedia("(display-mode: standalone)").addEventListener("change", updateInstallUi); } catch (e) {}
+updateInstallUi();
+
+// ===== ÇEVRİMDIŞI ÇALIŞMA (service worker) =====
+// Yalnızca http/https üzerinden açılınca kaydedilir; dosya olarak (file://) açılınca veya sw.js yoksa sessizce atlanır.
+// Geliştirme kopyası (…/kb-toprak.html) kaydetmez; yayın kopyası index.html (yayin-hazirla.ps1) kaydeder.
+// Yeni sürüm hazır olduğunda "Yenile" eylemli bildirim gösterilir; basılınca yeni sürüm devreye alınıp sayfa yenilenir.
+(function registerSw() {
+  try {
+    if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+    if (/\/kb-toprak\.html$/i.test(location.pathname)) return;
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      // İlk kurulumda (önceden denetleyici yokken) sayfayı yenilemeye gerek yok
+      if (!hadController || reloading) return;
+      reloading = true;
+      location.reload();
+    });
+    const offerUpdate = worker => {
+      if (!worker) return;
+      toast("Uygulamanın yeni sürümü hazır.", { label: "Yenile", fn: () => { try { worker.postMessage("SKIP_WAITING"); } catch (e) {} } });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 15000); // güncelleme bildirimi biraz daha uzun kalsın
+    };
+    const start = () => {
+      navigator.serviceWorker.register("sw.js").then(reg => {
+        if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) offerUpdate(nw);
+          });
+        });
+        // Uygulama uzun süre açık kalırsa, sekmeye dönüldüğünde yeni sürüm kontrol edilir
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && navigator.onLine) reg.update().catch(() => {});
+        });
+      }).catch(() => {});
+    };
+    if (document.readyState === "complete") start(); else window.addEventListener("load", start, { once: true });
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>

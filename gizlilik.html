@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1F5E3B" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1410" media="(prefers-color-scheme: dark)">
+<title>Gizlilik ve KVKK · KB TOPRAK</title>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<!-- Bu sayfa hiçbir dış kaynak (yazı tipi, betik, görsel) yüklemez. -->
+<script>try{var kbT=localStorage.getItem("kb_toprak_theme");if(kbT==="light"||kbT==="dark")document.documentElement.setAttribute("data-theme",kbT);}catch(e){}</script>
+<style>
+/* Tasarım değişkenleri kb-toprak.html ile aynıdır (docs/TASARIM-SISTEMI.md) */
+:root{
+  color-scheme:light;
+  --bg:#F6F5F0; --bg-2:#EDEBE3; --surface:#FFFFFF;
+  --ink:#15201A; --ink-2:#3C4A41; --muted:#5F6B63;
+  --border:rgba(21,32,26,.10); --border-strong:rgba(21,32,26,.20);
+  --primary:#1F5E3B; --primary-hover:#184B2F; --primary-ink:#FFFFFF; --primary-soft:rgba(31,94,59,.08);
+  --focus:#4D7C0F; --warning-text:#92400E; --warning-soft:rgba(180,83,9,.09); --warning:#B45309;
+  --r-md:10px; --r-lg:14px;
+  --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-display:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0D1410; --bg-2:#131C16; --surface:#131C16;
+    --ink:#ECEEE8; --ink-2:#B7BFB8; --muted:#808A83;
+    --border:rgba(236,238,232,.10); --border-strong:rgba(236,238,232,.20);
+    --primary:#7CC68F; --primary-hover:#95D4A6; --primary-ink:#0D1410; --primary-soft:rgba(124,198,143,.12);
+    --focus:#A3E635; --warning-text:#FBBF24; --warning-soft:rgba(251,191,36,.11); --warning:#FBBF24;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0D1410; --bg-2:#131C16; --surface:#131C16;
+  --ink:#ECEEE8; --ink-2:#B7BFB8; --muted:#808A83;
+  --border:rgba(236,238,232,.10); --border-strong:rgba(236,238,232,.20);
+  --primary:#7CC68F; --primary-hover:#95D4A6; --primary-ink:#0D1410; --primary-soft:rgba(124,198,143,.12);
+  --focus:#A3E635; --warning-text:#FBBF24; --warning-soft:rgba(251,191,36,.11); --warning:#FBBF24;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--font-ui);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+a{color:var(--primary);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:.02em}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;flex:none}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:var(--r-md);border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
+.back:hover{background:var(--bg-2)}
+.eyebrow{font:600 13px/1.3 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font-family:var(--font-display);font-weight:500;letter-spacing:-.01em;font-size:30px;line-height:1.15;margin:6px 0 12px}
+h2{font-size:18px;font-weight:600;line-height:1.35;margin:0 0 8px}
+p{margin:0 0 10px}
+ul{margin:0 0 10px;padding-left:20px;display:grid;gap:6px}
+.lead{color:var(--ink-2);font-size:17px}
+.draft{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);background:var(--warning-soft);border:1px solid color-mix(in srgb,var(--warning) 35%,transparent);color:var(--warning-text);font-weight:600;font-size:15px;margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px 16px;margin-bottom:12px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.ph{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--bg-2);border:1px dashed var(--border-strong);border-radius:6px;padding:0 5px;white-space:nowrap}
+.muted{color:var(--muted);font-size:14px}
+.foot{margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media (min-width:1024px){h1{font-size:40px}.wrap{padding-top:32px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./#/ozet" aria-label="KB TOPRAK ana sayfa">
+      <span class="brand-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18c0-7 4.5-12 13-12 0 8.5-5 13-12 13"/><path d="M6 18l6-6"/></svg></span>
+      <span>KB TOPRAK</span>
+    </a>
+    <a class="back" href="./#/ozet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Uygulamaya dön</a>
+  </header>
+
+  <main>
+    <p class="eyebrow">Aydınlatma metni</p>
+    <h1>Gizlilik ve KVKK</h1>
+    <p class="draft" role="note">TASLAK — yayından önce hukukçuya okutulmalı.</p>
+    <p class="lead">Kısaca: Ölçümleriniz <b>yalnızca bu cihazda</b> saklanır, bize gönderilmez. Teklif formunu gönderirseniz yazdıklarınız WhatsApp üzerinden işletmeye ulaşır. Reklam, takip veya istatistik aracı kullanmıyoruz.</p>
+
+    <section class="card" aria-labelledby="h-sorumlu">
+      <h2 id="h-sorumlu">Veri sorumlusu</h2>
+      <!-- Köşeli parantezli alanlar yayından önce doldurulacak; ileride kb-toprak.html içindeki ISLETME bölümüyle (ad, adres, eposta) aynı olmalı. -->
+      <p><span class="ph">[Unvan]</span>, <span class="ph">[Adres]</span>, <span class="ph">[E-posta]</span></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-cihaz">
+      <h2 id="h-cihaz">Bu cihazda kalan bilgiler</h2>
+      <p>Aşağıdakiler yalnızca bu telefonun / bilgisayarın tarayıcı belleğinde (localStorage) tutulur. Bize veya başka bir sunucuya gönderilmez; biz bu bilgileri göremeyiz.</p>
+      <ul>
+        <li><b>Ölçümler:</b> girdiğiniz ürün, çeşit, bölge/ilçe, sezon ve parsel verimleri (kg/da).</li>
+        <li><b>Son giriş bilgisi:</b> bir sonraki ölçümde kolaylık için son yazdığınız ürün, çeşit, bölge ve sezon.</li>
+        <li><b>Tercihler:</b> açık / koyu tema seçimi ve tanıtımın görüldüğü bilgisi.</li>
+        <li><b>Saha Sihirbazı seçimleri:</b> öneri hesaplamak için yalnızca bu cihazda kullanılır, gönderilmez.</li>
+      </ul>
+      <p class="muted">Uygulamayı ana ekrana eklediğinizde, internetsiz çalışabilmesi için uygulama dosyaları da bu cihazda saklanır. Bu dosyalarda kişisel bilgi yoktur.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-teklif">
+      <h2 id="h-teklif">Teklif formu (WhatsApp)</h2>
+      <p>“Teklif iste” formuna yazdığınız ad soyad, telefon, il/ilçe, ilgilendiğiniz ürün ve mesaj, siz <b>Gönder</b>’e bastığınızda WhatsApp’ta hazır mesaj olarak açılır. Mesajı göndermeden önce görebilir, değiştirebilir veya vazgeçebilirsiniz.</p>
+      <p>Gönderdiğiniz mesaj işletmenin WhatsApp numarasına ulaşır. WhatsApp (Meta) mesajı kendi kullanım koşulları ve gizlilik politikasına göre işler. İşletme bu bilgileri yalnızca talebinize dönmek için kullanır.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-yok">
+      <h2 id="h-yok">Kullanmadıklarımız</h2>
+      <ul>
+        <li>İstatistik / analiz aracı yok.</li>
+        <li>Takip veya reklam çerezi yok.</li>
+        <li>Yayındaki sürümde başka sitelerden yazı tipi, betik veya görsel yüklenmez.</li>
+      </ul>
+      <p class="muted">Uygulama bir barındırma hizmeti (Cloudflare Pages) üzerinden yayınlanır. Sayfa açılırken bağlantı bilgileri (ör. IP adresi, tarayıcı türü) bu hizmet tarafından iletim ve güvenlik için teknik olarak işlenebilir.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-sil">
+      <h2 id="h-sil">Yedekleme ve silme</h2>
+      <ul>
+        <li><b>Yedek almak:</b> Uygulamada <b>Ayarlar → Verilerim</b> bölümünden <b>CSV indir</b> veya <b>JSON yedek indir</b>. JSON yedeğini daha sonra aynı yerden geri yükleyebilirsiniz.</li>
+        <li><b>Ölçümleri silmek:</b> <b>Ayarlar → Tüm verileri sıfırla</b>.</li>
+        <li><b>Her şeyi silmek:</b> tarayıcı ayarlarından bu sitenin verilerini temizleyin (Chrome: site ayarları → <b>Verileri sil</b>). Ana ekrana eklediyseniz uygulamayı kaldırmanız da yeterlidir.</li>
+      </ul>
+      <p class="muted">Veriler yalnızca bu cihazda olduğu için telefonu kaybeder veya tarayıcı verilerini silerseniz ölçümler geri gelmez. Düzenli yedek almanızı öneririz.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-hak">
+      <h2 id="h-hak">Haklarınız (KVKK m.11)</h2>
+      <p>Kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi isteme, işlenme amacını öğrenme, aktarıldığı tarafları öğrenme, düzeltilmesini veya silinmesini isteme, itiraz etme ve zarara uğradıysanız giderilmesini isteme haklarına sahipsiniz.</p>
+      <p>Başvuru: <span class="ph">[E-posta]</span></p>
+    </section>
+
+    <div class="foot">
+      <p class="muted" style="margin:0">Son güncelleme: 17 Kasım 2026</p>
+      <a class="back" href="./#/ozet">Uygulamaya dön</a>
+    </div>
+  </main>
+</div>
+</body>
+</html>
