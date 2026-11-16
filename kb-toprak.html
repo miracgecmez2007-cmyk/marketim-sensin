@@ -1563,7 +1563,7 @@ const ROUTES = {
   denemeler: { title: "Denemeler", render: () => renderTrials() },
   harita: { title: "Harita", render: () => {} },
   bilgi: { title: "Bilgi Bankası", render: () => renderBilgi() },
-  urunler: { title: "Ürünler", render: () => {} },
+  urunler: { title: "Ürünler", render: () => { if (cloudCfg()) { renderProducts(); loadCloudProducts(); } } },
   ayarlar: { title: "Ayarlar", render: () => renderSettings() }
 };
 function routeFromHash() {
@@ -2602,6 +2602,964 @@ $("offerForm").addEventListener("submit", e => {
   closeLayer();
 });
 
+// ===== BULUT: YAPILANDIRMA, API, OTURUM, EŞİTLEME (docs/FAZ2-VERI-SOZLESMESI.md) =====
+// Yerel öncelikli: kayıtlar her zaman önce bu cihaza yazılır. Buluta yalnızca giriş + KVKK onayı sonrası,
+// mevcut kayıtlar için de ayrıca "Aktar" onayıyla gönderilir. ÖRNEK kayıtlar asla gönderilmez.
+const SESSION_KEY = "kb_toprak_session_v1";
+const TOMB_KEY = "kb_toprak_tombstones_v1";
+const META_KEY = "kb_toprak_cloud_meta_v1";
+const PRODUCTS_CACHE_KEY = "kb_toprak_products_cache_v1";
+const KVKK_VER = "2026-11-taslak";
+const SB_TIMEOUT_MS = 12000;
+const ORG_TYPES = { kooperatif: "Kooperatif", bayi: "Bayi", isletme: "İşletme" };
+const ROLE_LABELS = { owner: "Kurucu", admin: "Yönetici", agronomist: "Ziraat mühendisi", member: "Üye" };
+
+function cstr(v, max) { return (v == null ? "" : String(v)).trim().slice(0, max); }
+function readJson(k, def) { try { const v = JSON.parse(store.get(k) || "null"); return v == null ? def : v; } catch (e) { return def; } }
+function jwtRole(k) {
+  try {
+    const p = k.split(".");
+    if (p.length !== 3) return "";
+    const j = JSON.parse(atob(p[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return j && typeof j.role === "string" ? j.role : "";
+  } catch (e) { return ""; }
+}
+// Geçerli yapılandırma veya null. null iken hiçbir ağ isteği yapılmaz.
+function cloudCfg() {
+  let c = BULUT;
+  try { const t = window.__KB_BULUT_TEST__; if (t && typeof t === "object") c = t; } catch (e) {}
+  const url = String((c && c.url) || "").trim().replace(/\/+$/, "");
+  const key = String((c && c.anonKey) || "").trim();
+  if (!url || !key) return null;
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(url)) return null;
+  if (/^sb_secret_/i.test(key) || jwtRole(key) === "service_role") return null; // gizli anahtar asla kullanılmaz
+  return { url, key };
+}
+function getSession() {
+  const s = readJson(SESSION_KEY, null);
+  return s && typeof s === "object" && typeof s.access_token === "string" && typeof s.refresh_token === "string" &&
+    s.user && typeof s.user.id === "string" ? s : null;
+}
+function setSession(s) { if (s) store.set(SESSION_KEY, JSON.stringify(s)); else store.del(SESSION_KEY); }
+function getMeta() { const m = readJson(META_KEY, {}); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; }
+function setMeta(patch) { const m = Object.assign(getMeta(), patch); store.set(META_KEY, JSON.stringify(m)); return m; }
+function getTombs() { const a = readJson(TOMB_KEY, []); return Array.isArray(a) ? a.filter(x => typeof x === "string") : []; }
+function setTombs(a) { store.set(TOMB_KEY, JSON.stringify([...new Set(a)])); }
+function addTombstone(id) { setTombs(getTombs().concat([id])); }
+function removeTombstone(id) { setTombs(getTombs().filter(x => x !== id)); }
+function tombstoneCloudRecords(list) {
+  const ids = list.filter(t => !t.sample && t.sync !== "local").map(t => t.id);
+  if (ids.length) setTombs(getTombs().concat(ids));
+}
+// Giriş yapılmış + bu sürüm KVKK onayı verilmiş mi?
+function cloudReady() {
+  if (!cloudCfg()) return false;
+  const s = getSession();
+  if (!s) return false;
+  const a = getMeta().account;
+  return !!a && a.uid === s.user.id && a.consent === KVKK_VER;
+}
+function newSyncState() { return cloudReady() ? "pending" : "local"; }
+function stampImported(rec) {
+  rec.updatedAt = Date.now();
+  rec.sync = rec.sample ? "local" : newSyncState();
+  delete rec.remoteId;
+  return rec;
+}
+function importAnswer(uid) { const a = getMeta().importAnswer; return a && typeof a === "object" ? a[uid] : undefined; }
+function setImportAnswer(uid, v) { const a = Object.assign({}, getMeta().importAnswer || {}); a[uid] = v; setMeta({ importAnswer: a }); }
+function ownLocalOnly() { return getStoredTrials().filter(t => !t.sample && t.sync === "local"); }
+function markPending(ids) {
+  const set = new Set(ids), now = Date.now(), all = getStoredTrials();
+  all.forEach(t => { if (!t.sample && set.has(t.id)) { t.sync = "pending"; t.updatedAt = now; } });
+  saveTrials(all);
+}
+// Görünürlük değişince (paylaşım aç/kapa, kurum değişimi) buluttaki kayıtlar yeniden gönderilir
+function markAllPending() {
+  const now = Date.now(), all = getStoredTrials();
+  all.forEach(t => { if (!t.sample && t.sync !== "local") { t.sync = "pending"; t.updatedAt = now; } });
+  saveTrials(all);
+}
+function pendingCount() {
+  return getStoredTrials().filter(t => !t.sample && t.sync === "pending").length + getTombs().length;
+}
+
+// ----- API katmanı (fetch; supabase-js yok) -----
+function cloudErr(code, msg, status, detail) { const e = new Error(msg); e.code = code; e.status = status || 0; e.detail = detail || ""; return e; }
+function errDetail(d) {
+  if (!d || typeof d !== "object") return "";
+  return String(d.msg || d.message || d.error_description || d.error || "").slice(0, 200);
+}
+function detailTxt(e) { return e && e.detail ? ` (Ayrıntı: ${e.detail})` : ""; }
+async function sbFetch(path, opts) {
+  opts = opts || {};
+  const cfg = cloudCfg();
+  if (!cfg) throw cloudErr("noconfig", "Bulut bağlantısı henüz kurulmadı.");
+  if (navigator.onLine === false) throw cloudErr("offline", "İnternet bağlantısı yok. Bağlantı gelince yeniden denenecek.");
+  const sess = opts.auth ? await ensureSession() : null;
+  const headers = { apikey: cfg.key, Accept: "application/json" };
+  if (sess) headers.Authorization = "Bearer " + sess.access_token;
+  else if (/^eyJ/.test(cfg.key)) headers.Authorization = "Bearer " + cfg.key; // eski tip anon JWT anahtarı
+  if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+  if (opts.prefer) headers.Prefer = opts.prefer;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), SB_TIMEOUT_MS);
+  let res;
+  try {
+    res = await fetch(cfg.url + path, {
+      method: opts.method || "GET", headers, signal: ctl.signal, cache: "no-store", credentials: "omit",
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+    });
+  } catch (e) {
+    throw e && e.name === "AbortError"
+      ? cloudErr("timeout", "Sunucu zamanında yanıt vermedi. Biraz sonra yeniden deneyin.")
+      : cloudErr("network", "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.");
+  } finally { clearTimeout(timer); }
+  let text = "";
+  try { text = await res.text(); } catch (e) {}
+  let data = null;
+  if (text) { try { data = JSON.parse(text); } catch (e) { data = null; } }
+  if (res.ok) return data;
+  const detail = errDetail(data);
+  if (res.status === 401 && opts.auth) {
+    if (!opts._retried) {
+      await refreshSession(); // başarısızsa oturumu kapatır ve hata fırlatır
+      return sbFetch(path, Object.assign({}, opts, { _retried: true }));
+    }
+    forceSignOut();
+    throw cloudErr("auth", "Oturumunuzun süresi doldu. Lütfen yeniden giriş yapın.", 401, detail);
+  }
+  if (res.status === 429) throw cloudErr("rate", "Çok fazla deneme yapıldı; biraz bekleyip yeniden deneyin.", 429, detail);
+  if (res.status >= 500) throw cloudErr("server", "Sunucuda geçici bir sorun var. Biraz sonra yeniden deneyin.", res.status, detail);
+  throw cloudErr("http", `İstek tamamlanamadı (hata ${res.status}).`, res.status, detail);
+}
+function sessionFrom(d, prevUser) {
+  if (!d || typeof d.access_token !== "string" || typeof d.refresh_token !== "string") return null;
+  const u = d.user && typeof d.user.id === "string" ? d.user : prevUser;
+  if (!u || typeof u.id !== "string") return null;
+  const now = Math.floor(Date.now() / 1000);
+  const exp = Number(d.expires_in) > 0 ? now + Number(d.expires_in) : (Number.isFinite(d.expires_at) ? d.expires_at : now + 3600);
+  return { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: exp, user: { id: u.id, email: cstr(u.email, 254) } };
+}
+async function ensureSession() {
+  const s = getSession();
+  if (!s) throw cloudErr("auth", "Oturum açık değil. Lütfen giriş yapın.");
+  if (!(s.expires_at - Date.now() / 1000 > 60)) return refreshSession(); // süresine 60 sn'den az kaldıysa yenile
+  return s;
+}
+let refreshing = null;
+function refreshSession() {
+  if (refreshing) return refreshing;
+  refreshing = (async () => {
+    const s = getSession();
+    if (!s) throw cloudErr("auth", "Oturum açık değil. Lütfen giriş yapın.");
+    let d;
+    try {
+      d = await sbFetch("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: s.refresh_token } });
+    } catch (e) {
+      if (e.status >= 400 && e.status < 500 && e.status !== 429) {
+        forceSignOut();
+        throw cloudErr("auth", "Oturumunuzun süresi doldu. Lütfen yeniden giriş yapın.", e.status);
+      }
+      throw e; // ağ hatası: oturum korunur, sonra yeniden denenir
+    }
+    const ns = sessionFrom(d, s.user);
+    if (!ns) { forceSignOut(); throw cloudErr("auth", "Oturum yenilenemedi. Lütfen yeniden giriş yapın."); }
+    setSession(ns);
+    return ns;
+  })();
+  const clear = () => { refreshing = null; };
+  refreshing.then(clear, clear);
+  return refreshing;
+}
+
+// ----- Hesap durumu -----
+const acct = { step: "email", email: "", notice: "", info: "", resendAt: 0, signoutAsk: false, prefill: null };
+let resendTimer = null;
+let orgs = null;          // my_organizations sonucu (yalnızca bellekte)
+let orgsErr = "";
+let orgRows = [];         // kurumun diğer üyelerinin paylaştığı ölçümler (yalnızca okunur, bellekte; sahibi tutulmaz)
+let trialScope = "mine";  // Denemeler: "mine" | "org"
+let syncing = false, syncAgain = false, syncTimer = null, lastSyncErr = "", lastSyncAt = 0;
+
+// Oturum geri alınamaz biçimde düştüğünde (yenileme başarısız): veriler cihazda kalır
+function forceSignOut(msg) {
+  const had = !!getSession();
+  setSession(null);
+  orgs = null; orgRows = []; trialScope = "mine";
+  if (!had) return;
+  acct.step = "email"; acct.info = ""; acct.signoutAsk = false;
+  acct.notice = msg || "Oturumunuzun süresi doldu. Ölçümleriniz bu cihazda duruyor; devam etmek için yeniden giriş yapın.";
+  updateSyncUi();
+  if (currentRoute === "ayarlar") renderAccount();
+  else if (currentRoute === "denemeler" || currentRoute === "ozet") refreshCurrent();
+}
+// Başka bir hesapla giriş veya çıkış: kayıtlar "yalnızca bu cihazda" durumuna döner
+function resetCloudLocalState() {
+  const all = getStoredTrials();
+  all.forEach(t => { t.sync = "local"; delete t.remoteId; });
+  saveTrials(all);
+  setTombs([]);
+  const m = getMeta();
+  store.set(META_KEY, JSON.stringify({ lastPullAt: null, orgId: null, shareWithOrg: false, importAnswer: m.importAnswer || {} }));
+  orgs = null; orgsErr = ""; orgRows = []; trialScope = "mine";
+}
+function localChanged() { updateSyncUi(); scheduleSync(); }
+
+// ----- Eşitleme -----
+function scheduleSync() {
+  if (!cloudReady()) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncNow(); }, 2000);
+}
+function quoteIn(id) { return '"' + id.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"'; }
+function round2(x) { return Math.round(x * 100) / 100; }
+function cloudRowOk(t) {
+  return t.crop.trim().length >= 1 && Number.isFinite(t.ctrl) && Number.isFinite(t.kb) &&
+    t.ctrl >= 0 && t.ctrl <= 100000 && t.kb >= 0 && t.kb <= 100000;
+}
+async function loadOrgs() {
+  try {
+    const rows = await sbFetch("/rest/v1/rpc/my_organizations", { method: "POST", auth: true, body: {} });
+    orgs = (Array.isArray(rows) ? rows : []).filter(r => r && r.org_id != null).map(r => ({
+      id: cstr(r.org_id, 64), name: cstr(r.name, 120) || "(adsız kurum)", type: cstr(r.type, 20),
+      role: cstr(r.role, 20), invite: cstr(r.invite_code, 16)
+    }));
+    orgsErr = "";
+  } catch (e) {
+    orgsErr = "Kurum bilgisi alınamadı. " + e.message;
+    return false;
+  }
+  const m = getMeta();
+  if (m.orgId && !orgs.some(o => o.id === m.orgId)) {
+    // Seçili kurumdan çıkarılmış / ayrılmış: paylaşım kapanır, kayıtlar özel olarak yeniden gönderilir
+    setMeta({ orgId: orgs[0] ? orgs[0].id : null, shareWithOrg: false });
+    if (m.shareWithOrg) { markAllPending(); patchShare(false); }
+  } else if (!m.orgId && orgs.length) setMeta({ orgId: orgs[0].id });
+  return true;
+}
+async function pushPending(uid) {
+  const m = getMeta();
+  const share = !!m.shareWithOrg && !!m.orgId && (orgs === null || orgs.some(o => o.id === m.orgId));
+  let all = getStoredTrials();
+  // Sözleşme sınırlarına uymayan kayıt gönderilmez, yalnızca bu cihazda kalır
+  const bad = all.filter(t => !t.sample && t.sync === "pending" && !cloudRowOk(t));
+  if (bad.length) { bad.forEach(t => { t.sync = "local"; }); saveTrials(all); }
+  const pend = all.filter(t => !t.sample && t.sync === "pending");
+  for (let i = 0; i < pend.length; i += 100) {
+    const batch = pend.slice(i, i + 100);
+    const snap = new Map(batch.map(t => [t.id, t.updatedAt]));
+    const body = batch.map(t => ({
+      client_id: t.id, user_id: uid, org_id: share ? m.orgId : null,
+      crop: t.crop.trim().slice(0, 80), variety: t.variety.trim().slice(0, 80), region: t.region.trim().slice(0, 120), season: t.season.trim().slice(0, 40),
+      ctrl_kg_da: round2(t.ctrl), kb_kg_da: round2(t.kb), visibility: share ? "org" : "private", deleted_at: null
+    }));
+    const res = await sbFetch("/rest/v1/trials?on_conflict=user_id,client_id", {
+      method: "POST", auth: true, body, prefer: "resolution=merge-duplicates,return=representation"
+    });
+    const byCid = new Map((Array.isArray(res) ? res : []).filter(r => r && typeof r.client_id === "string").map(r => [r.client_id, r]));
+    const cur = getStoredTrials();
+    cur.forEach(t => {
+      const r = byCid.get(t.id);
+      // Gönderim sırasında yeniden değişen kayıt "bekliyor" kalır
+      if (r && t.sync === "pending" && snap.get(t.id) === t.updatedAt) { t.sync = "synced"; if (r.id != null) t.remoteId = cstr(r.id, 64); }
+    });
+    saveTrials(cur);
+  }
+}
+async function pushTombs(uid) {
+  const tombs = getTombs();
+  if (!tombs.length) return;
+  const now = new Date().toISOString();
+  for (let i = 0; i < tombs.length; i += 50) {
+    const b = tombs.slice(i, i + 50);
+    await sbFetch(`/rest/v1/trials?user_id=eq.${encodeURIComponent(uid)}&client_id=in.(${encodeURIComponent(b.map(quoteIn).join(","))})`, {
+      method: "PATCH", auth: true, body: { deleted_at: now }, prefer: "return=minimal"
+    });
+    setTombs(getTombs().filter(x => !b.includes(x)));
+  }
+}
+async function pullOwn(uid) {
+  const m = getMeta();
+  const since = m.lastPullAt ? Date.parse(m.lastPullAt) : NaN;
+  let q = `/rest/v1/trials?select=id,client_id,crop,variety,region,season,ctrl_kg_da,kb_kg_da,updated_at,deleted_at&user_id=eq.${encodeURIComponent(uid)}`;
+  if (Number.isFinite(since)) q += "&updated_at=gt." + encodeURIComponent(new Date(since - 5000).toISOString()); // 5 sn örtüşme; birleştirme tekrarlanabilir
+  q += "&order=updated_at.asc";
+  let rows = [];
+  for (let off = 0; off < 50000; off += 1000) {
+    const page = await sbFetch(`${q}&limit=1000&offset=${off}`, { auth: true });
+    if (!Array.isArray(page)) break;
+    rows = rows.concat(page);
+    if (page.length < 1000) break;
+  }
+  if (!rows.length) return false;
+  let out = getStoredTrials();
+  const tombs = new Set(getTombs());
+  let maxMs = Number.isFinite(since) ? since : 0, maxRaw = m.lastPullAt || null;
+  rows.forEach(r => {
+    if (!r || typeof r.client_id !== "string" || !r.client_id || r.client_id.length > 64) return;
+    const ms = Date.parse(r.updated_at) || 0;
+    if (ms > maxMs) { maxMs = ms; maxRaw = String(r.updated_at); }
+    const cid = r.client_id;
+    const loc = out.find(t => t.id === cid);
+    const localNewer = loc && loc.sync === "pending" && loc.updatedAt > ms;
+    if (r.deleted_at) { // başka cihazda silinmiş
+      if (loc && !loc.sample && !localNewer) out = out.filter(t => t !== loc);
+      tombs.delete(cid);
+      return;
+    }
+    if (tombs.has(cid)) return; // bu cihazda silindi; silme gönderilecek
+    const ctrl = Number(r.ctrl_kg_da), kb = Number(r.kb_kg_da);
+    if (!Number.isFinite(ctrl) || !Number.isFinite(kb) || ctrl < 0 || kb < 0) return;
+    const rec = { id: cid, crop: cstr(r.crop, 80), variety: cstr(r.variety, 80), region: cstr(r.region, 120), season: cstr(r.season, 40),
+      ctrl, kb, sample: false, updatedAt: ms, sync: "synced", remoteId: cstr(r.id, 64) };
+    if (loc) { if (!loc.sample && !localNewer) Object.assign(loc, rec); } // sunucu daha yeniyse sunucu kazanır
+    else out.push(rec);
+  });
+  saveTrials(out);
+  setTombs([...tombs]);
+  setMeta({ lastPullAt: maxRaw });
+  return true;
+}
+async function pullOrg(uid) {
+  const o = viewOrg();
+  if (!o) { orgRows = []; return; }
+  const rows = await sbFetch(`/rest/v1/trials?select=id,crop,variety,region,season,ctrl_kg_da,kb_kg_da&org_id=eq.${encodeURIComponent(o.id)}&visibility=eq.org&deleted_at=is.null&user_id=neq.${encodeURIComponent(uid)}&order=updated_at.desc&limit=5000`, { auth: true });
+  orgRows = (Array.isArray(rows) ? rows : []).map(r => ({
+    id: "org-" + cstr(r.id, 64), crop: cstr(r.crop, 80), variety: cstr(r.variety, 80), region: cstr(r.region, 120), season: cstr(r.season, 40),
+    ctrl: Number(r.ctrl_kg_da), kb: Number(r.kb_kg_da), sample: false, org: true, orgId: o.id
+  })).filter(t => t.crop && Number.isFinite(t.ctrl) && Number.isFinite(t.kb) && t.ctrl >= 0 && t.kb >= 0);
+}
+async function syncNow() {
+  if (!cloudReady() || navigator.onLine === false) { updateSyncUi(); return; }
+  if (syncing) { syncAgain = true; return; }
+  clearTimeout(syncTimer);
+  syncing = true; syncAgain = false; lastSyncErr = "";
+  updateSyncUi();
+  try {
+    const uid = getSession().user.id;
+    await loadOrgs();
+    await pushPending(uid);
+    await pushTombs(uid);
+    await pullOwn(uid);
+    if (orgs && orgs.length) await pullOrg(uid); else orgRows = [];
+    lastSyncAt = Date.now();
+  } catch (e) {
+    lastSyncErr = e && e.code === "offline" ? "" : (e && e.message ? e.message : "Eşitleme tamamlanamadı.");
+  } finally {
+    syncing = false;
+    updateSyncUi();
+    if (currentRoute === "denemeler" || currentRoute === "ozet") refreshCurrent();
+    else if (currentRoute === "ayarlar") { renderOrgList(); renderDataInfo(); }
+    if (syncAgain && cloudReady()) { syncAgain = false; scheduleSync(); }
+  }
+}
+function orgViewAvailable() { return cloudReady() && Array.isArray(orgs) && orgs.length > 0; }
+function viewOrg() {
+  if (!Array.isArray(orgs) || !orgs.length) return null;
+  const id = getMeta().orgId;
+  return orgs.find(o => o.id === id) || orgs[0];
+}
+// Kurum görünümü: diğer üyelerin paylaştıkları + (paylaşım açıksa) benim buluttaki kayıtlarım
+function orgTrials() {
+  const o = viewOrg();
+  if (!o) return [];
+  const m = getMeta();
+  const mine = m.shareWithOrg && m.orgId === o.id
+    ? getStoredTrials().filter(t => !t.sample && t.sync !== "local").map(t => Object.assign({}, t, { id: "mine-" + t.id, mine: true }))
+    : [];
+  return mine.concat(orgRows.filter(r => r.orgId === o.id));
+}
+
+// ----- Durum göstergeleri -----
+function syncStatus() {
+  if (!cloudCfg()) return null;
+  if (!cloudReady()) return { k: "local", t: "Bu cihazda" };
+  if (navigator.onLine === false) return { k: "offline", t: "Çevrimdışı" };
+  if (syncing) return { k: "busy", t: "Eşitleniyor…" };
+  const n = pendingCount();
+  if (n) return { k: "pending", t: `${n} kayıt bekliyor` };
+  return { k: "ok", t: "Güncel" };
+}
+function updateSyncUi() {
+  const st = syncStatus();
+  const chip = $("syncChip");
+  if (!st) chip.hidden = true;
+  else {
+    chip.hidden = false;
+    chip.dataset.k = st.k;
+    $("syncChipTxt").textContent = st.t;
+    chip.setAttribute("aria-label", `Eşitleme durumu: ${st.t}. Hesap ayarlarını aç`);
+  }
+  $("sideNote").textContent = cloudReady() ? "Veriler bu cihazda ve hesabınızda saklanır." : "Veriler bu cihazda saklanır.";
+  const d = $("acSyncTxt");
+  if (d && st) {
+    const n = pendingCount();
+    let t = st.t;
+    if (st.k === "offline" && n) t += ` · ${n} kayıt bekliyor`;
+    if (lastSyncErr && st.k !== "busy") t += ` · Son deneme başarısız: ${lastSyncErr}`;
+    d.textContent = t;
+  }
+  const ls = $("acLastSync");
+  if (ls) ls.textContent = lastSyncAt ? new Date(lastSyncAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "bu oturumda henüz yok";
+}
+const ABOUT_DATA_HTML = $("aboutData").innerHTML;
+const MORE_OFFER_SUB = $("moreOfferSub").textContent;
+function applyCloudTexts() {
+  const c = !!cloudCfg();
+  $("aboutData").innerHTML = c
+    ? "<b>Veriler önce bu cihazda kalır</b>: hesabınızla giriş yapıp KVKK onayını vermediğiniz ve aktarmayı kabul etmediğiniz sürece hiçbir ölçüm sunucuya gönderilmez. Onay verirseniz ölçümleriniz Supabase'in Almanya (Frankfurt) sunucularında saklanır; ÖRNEK kayıtlar asla gönderilmez."
+    : ABOUT_DATA_HTML;
+  $("moreOfferSub").textContent = c ? "Teklif talebi gönderin" : MORE_OFFER_SUB;
+}
+function renderDataInfo() {
+  if (currentRoute !== "ayarlar") return;
+  const trials = getStoredTrials(), samples = trials.filter(t => t.sample).length;
+  const where = cloudReady() ? "Ölçümler bu cihazda ve hesabınızda saklanır; ÖRNEK kayıtlar yalnızca bu cihazda kalır." : "Ölçümler yalnızca bu tarayıcıda saklanır.";
+  $("stDataInfo").textContent = trials.length
+    ? `Bu cihazda ${trials.length} ölçüm kayıtlı${samples ? ` (${samples} tanesi örnek)` : ""}. ${where}`
+    : `Bu cihazda henüz ölçüm yok. ${where}`;
+}
+// Özet "Sıradaki adım" kartındaki hesap girişi
+function cloudNudge() {
+  if (!cloudCfg() || cloudReady()) return "";
+  const s = getSession();
+  return `<div class="cloud-nudge"><p>${s ? "Hesap kurulumunuz yarım kaldı: bilgilerinizi girip KVKK onayını tamamlayın." : "Ölçümlerinizi hesabınızla yedekleyin ve cihazlarınız arasında eşitleyin."}</p>
+    <button type="button" class="btn btn-ghost btn-sm" data-act="cloud-signin">${s ? "Kurulumu tamamla" : "Hesaba giriş yap"}</button></div>`;
+}
+
+// ----- Ürün kataloğu (bulut) -----
+let cloudProducts = null, productsAt = 0, productsBusy = false;
+function safeHttps(u) { const s = String(u || "").trim(); return s.length <= 500 && /^https:\/\/[^\s"'<>`]+$/i.test(s) ? s : ""; }
+function normProducts(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.filter(r => r && typeof r === "object" && typeof r.name === "string" && r.name.trim()).slice(0, 50).map(r => {
+    const name = cstr(r.name, 120);
+    const builtin = PRODUCTS.find(p => p.name === name);
+    return { id: typeof r.id === "string" ? r.id.slice(0, 64) : "", name, tag: cstr(r.category, 80), desc: cstr(r.description, 800),
+      dose: cstr(r.dose_text, 160), tescilNo: cstr(r.tescil_no, 80), tescilUrl: safeHttps(r.tescil_doc_url), labelUrl: safeHttps(r.label_url),
+      features: builtin ? builtin.features : [] };
+  });
+}
+function currentProducts() {
+  if (!cloudCfg()) return PRODUCTS;
+  if (cloudProducts && cloudProducts.length) return cloudProducts;
+  const c = readJson(PRODUCTS_CACHE_KEY, null);
+  const items = c && typeof c === "object" ? normProducts(c.items) : [];
+  return items.length ? items : PRODUCTS;
+}
+async function loadCloudProducts() {
+  if (!cloudCfg() || productsBusy) return;
+  if (cloudProducts && Date.now() - productsAt < 300000) return;
+  productsBusy = true;
+  try {
+    const rows = await sbFetch("/rest/v1/products?select=id,name,category,description,dose_text,tescil_no,tescil_doc_url,label_url,sort&active=eq.true&order=sort.asc");
+    const items = normProducts(rows);
+    if (items.length) {
+      cloudProducts = items; productsAt = Date.now();
+      store.set(PRODUCTS_CACHE_KEY, JSON.stringify({ savedAt: new Date().toISOString(), items: rows.slice(0, 50) }));
+      renderProducts();
+      if (!$("offer-modal").hidden) fillOfferProducts();
+    }
+  } catch (e) { /* yedek: son iyi kopya veya yerleşik katalog */ }
+  finally { productsBusy = false; }
+}
+
+// ----- KVKK metinleri (docs/KVKK-TASLAK.md, sürüm 2026-11-taslak) -----
+function kvkkContact() { return String(ISLETME.eposta || "").trim() || "[E-posta]"; }
+function kvkkSummaryHtml() {
+  return `<p class="notice-h">KVKK aydınlatma metni (kısa)</p><ul>
+    <li>Hesap için e-posta, ad soyad ve isteğe bağlı telefonunuzu; girdiğiniz saha ölçümlerini, kurum bilginizi, teklif taleplerinizi ve onay kayıtlarınızı işleriz.</li>
+    <li>Veriler hizmet sağlayıcımız Supabase'in <b>Almanya (Frankfurt)</b> sunucularında saklanır; bu bir yurt dışı aktarımdır.</li>
+    <li>Verileriniz satılmaz; kurumunuzla yalnızca “Ölçümlerimi kurumumla paylaş” seçeneğini açarsanız paylaşılır.</li>
+    <li>KVKK m.11 kapsamındaki haklarınız için başvuru: ${esc(kvkkContact())}. Verilerinizi Ayarlar → Hesap bölümünden indirebilirsiniz.</li></ul>`;
+}
+function kvkkFullHtml() {
+  const who = [String(ISLETME.ad || "").trim() || "[Unvan]", String(ISLETME.adres || "").trim() || "[Adres]", kvkkContact()].map(esc).join(", ");
+  return `<p><b>Veri sorumlusu:</b> ${who}.</p>
+    <p>KB TOPRAK hesabı açtığınızda şu verileri işleriz: <b>kimlik ve iletişim</b> (e-posta adresi, ad soyad, isteğe bağlı telefon); <b>saha verileri</b> (girdiğiniz ürün, çeşit, bölge/ilçe metni, sezon ve parsel verimleri, kg/dönüm); <b>kurum bilgisi</b> (üyesi olduğunuz kooperatif/bayi ve rolünüz); <b>teklif talepleri</b> (formda yazdığınız ad, telefon, il/ilçe, ürün ve mesaj); <b>teknik kayıtlar</b> (giriş zamanı ve onay kayıtları).</p>
+    <p><b>Amaçlar:</b> hesabınızı açmak ve korumak; ölçümlerinizi saklamak ve sizin seçiminizle kurumunuzla paylaşmak; ölçümlerinizden istatistik hesaplamak; teklif taleplerinize dönmek; yasal yükümlülükleri yerine getirmek.</p>
+    <p><b>Hukuki sebepler (KVKK m.5):</b> bir sözleşmenin kurulması veya ifası (hesap ve hizmet), veri sorumlusunun meşru menfaati (güvenlik kayıtları), hukuki yükümlülük; pazarlama iletişimi için açık rızanız.</p>
+    <p><b>Aktarım:</b> Veriler hizmet sağlayıcımız Supabase'in Almanya (Frankfurt) sunucularında saklanır. Bu bir yurt dışı aktarımdır ve KVKK m.9 kapsamındaki güvencelerle (ör. standart sözleşme ve Kurul'a bildirim) yapılır. Verileriniz satılmaz; kurumunuzla yalnızca “Ölçümlerimi kurumumla paylaş” seçeneğini açarsanız paylaşılır.</p>
+    <p><b>Saklama süresi:</b> hesabınız açık olduğu sürece; hesabı silmenizden sonra en geç 30 gün içinde silinir veya anonim hale getirilir (yasal saklama yükümlülükleri hariç).</p>
+    <p><b>Haklarınız (KVKK m.11):</b> verilerinizin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini veya silinmesini isteme, aktarıldığı tarafları öğrenme, itiraz etme ve zararın giderilmesini isteme. Başvuru: ${esc(kvkkContact())}. Uygulamada Ayarlar → Hesap bölümünden verilerinizi indirebilir ve hesabınızın silinmesini talep edebilirsiniz.</p>`;
+}
+
+// ----- Hesap kartı (Ayarlar → Hesap) -----
+function bandHtml(kind, text, role) {
+  const ic = kind === "success" ? "check" : kind === "danger" || kind === "warning" ? "alert" : "info";
+  return `<div class="band band-${kind} slim"${role ? ` role="${role}"` : ""}><span class="band-ico">${icon(ic, 20)}</span><div><p class="band-text u-text">${esc(text)}</p></div></div>`;
+}
+function tplEmail() {
+  return `${acct.notice ? `<div style="margin-bottom:14px">${bandHtml("warning", acct.notice, "alert")}</div>` : ""}
+    ${acct.info ? `<div style="margin-bottom:14px">${bandHtml("success", acct.info, "status")}</div>` : ""}
+    <p class="acct-lead">Hesap açarsanız ölçümleriniz cihazlarınız arasında eşitlenir ve isterseniz kurumunuzla paylaşılır. Şifre yoktur: e-postanıza 6 haneli bir giriş kodu gönderilir.</p>
+    <form id="acEmailForm" class="form-stack" novalidate>
+      <div class="field" style="max-width:420px"><label for="acEmail">E-posta adresi</label>
+        <input id="acEmail" class="inp" type="email" autocomplete="email" inputmode="email" maxlength="254" spellcheck="false" placeholder="ad@ornek.com" value="${esc(acct.email)}" aria-describedby="acEmailErr">
+        <p class="field-err" id="acEmailErr" role="alert" hidden></p></div>
+      <div class="btn-row"><button type="submit" class="btn btn-primary">Kod gönder</button></div>
+    </form>
+    <p class="hint" style="margin-top:12px">Giriş yaptıktan sonra KVKK aydınlatma metni ve onay adımı gelir. Onay vermeden hiçbir ölçüm gönderilmez.</p>`;
+}
+function tplCode() {
+  return `<p class="acct-lead"><b class="u-text">${esc(acct.email)}</b> adresine 6 haneli bir giriş kodu gönderdik. Birkaç dakika içinde gelmezse istenmeyen e-posta klasörüne bakın.</p>
+    <form id="acCodeForm" class="form-stack" novalidate>
+      <div class="field"><label for="acCode">Giriş kodu</label>
+        <input id="acCode" class="inp inp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" spellcheck="false" aria-describedby="acCodeHint acCodeErr">
+        <p class="hint" id="acCodeHint">${acct.info ? esc(acct.info) : "E-postadaki 6 haneli kodu girin."}</p>
+        <p class="field-err" id="acCodeErr" role="alert" hidden></p></div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary">Giriş yap</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-act="ac-resend" id="acResend" disabled>Kodu yeniden gönder</button>
+      </div>
+      <div><button type="button" class="link-btn" data-act="ac-change-email">E-posta adresini değiştir</button></div>
+    </form>`;
+}
+function tplConsent(s) {
+  const p = acct.prefill || {};
+  return `<p class="acct-lead">Giriş yapıldı: <b class="u-text">${esc(s.user.email)}</b>. Hesabı kullanmadan önce bilgilerinizi girin ve aydınlatma metnini okuyun.</p>
+    <form id="acConsentForm" class="form-stack" novalidate>
+      <div class="grid-2">
+        <div class="field"><label for="acName">Ad soyad</label><input id="acName" class="inp" autocomplete="name" maxlength="120" value="${esc(p.name || "")}" aria-describedby="acNameErr"><p class="field-err" id="acNameErr" role="alert" hidden></p></div>
+        <div class="field"><label for="acPhone">Telefon (isteğe bağlı)</label><input id="acPhone" class="inp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="05XX XXX XX XX" value="${esc(p.phone || "")}" aria-describedby="acPhoneErr"><p class="field-err" id="acPhoneErr" role="alert" hidden></p></div>
+      </div>
+      <div class="notice-box" tabindex="0" role="region" aria-label="KVKK aydınlatma metni, kısa sürüm">${kvkkSummaryHtml()}</div>
+      <details class="disclosure" style="margin-top:0">
+        <summary>${icon("down", 18)}Tam metin</summary>
+        <div class="notice-box full-text" tabindex="0" role="region" aria-label="KVKK aydınlatma metni, tam metin">${kvkkFullHtml()}</div>
+      </details>
+      <fieldset class="checks" aria-describedby="acChkErr">
+        <legend class="lbl" style="margin-bottom:8px">Onaylar</legend>
+        <label class="check"><input type="checkbox" id="acC1"><span><b>Zorunlu bilgilendirme:</b> Aydınlatma metnini okudum.</span></label>
+        <label class="check"><input type="checkbox" id="acC2"><span><b>Açık rıza (bulut kullanımı için):</b> Ölçüm ve hesap verilerimin Almanya'daki sunucularda saklanmasına açık rıza veriyorum.</span></label>
+        <label class="check"><input type="checkbox" id="acC3"><span><b>İsteğe bağlı:</b> KB TOPRAK'tan bilgilendirme ve kampanya mesajları almak istiyorum.</span></label>
+      </fieldset>
+      <p class="field-err" id="acChkErr" role="alert" hidden></p>
+      <p class="hint">İlk iki kutu işaretlenmeden bulut hesabı kullanılamaz; uygulama bu cihazda çalışmaya devam eder. Metin sürümü: ${esc(KVKK_VER)}.</p>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary">Kaydet ve devam et</button>
+        <button type="button" class="btn btn-ghost" data-act="ac-consent-cancel">Vazgeç ve çıkış yap</button>
+      </div>
+    </form>`;
+}
+function orgListHtml() {
+  if (orgs === null) return `<p class="hint">${esc(orgsErr || "Kurum bilgisi yükleniyor…")}</p>`;
+  const m = getMeta();
+  if (!orgs.length) return `<p class="hint">Henüz bir kuruma üye değilsiniz.${orgsErr ? " " + esc(orgsErr) : ""}</p>`;
+  const items = orgs.map(o => `<li class="org-item"><div><b class="u-text">${esc(o.name)}</b>
+      <span class="hint" style="display:block">${esc(ORG_TYPES[o.type] || o.type)} · ${esc(ROLE_LABELS[o.role] || o.role)}</span>
+      ${o.invite ? `<span style="display:block;margin-top:4px;font-size:14px">Davet kodu: <span class="code">${esc(o.invite)}</span></span>` : ""}</div>
+      <div class="btn-row">${o.invite ? `<button type="button" class="btn btn-secondary btn-sm" data-act="ac-copy" data-code="${esc(o.invite)}" aria-label="Davet kodunu kopyala: ${esc(o.name)}">Kopyala</button>` : ""}
+      <button type="button" class="btn btn-ghost btn-sm" data-act="ac-leave" data-org="${esc(o.id)}" aria-label="Kurumdan ayrıl: ${esc(o.name)}">Kurumdan ayrıl</button></div></li>`).join("");
+  const sel = orgs.length > 1
+    ? `<div class="field" style="max-width:420px"><label for="acOrgSel">Paylaşım ve kurum görünümü için kurum</label><select id="acOrgSel" class="inp">${orgs.map(o => `<option value="${esc(o.id)}"${o.id === m.orgId ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</select></div>`
+    : "";
+  return `<ul class="org-list">${items}</ul><div class="form-stack">${sel}
+    <label class="check"><input type="checkbox" id="acShare"${m.shareWithOrg ? " checked" : ""}><span><b>Ölçümlerimi kurumumla paylaş</b>
+      <span class="hint">Açıkken hesabınızdaki ölçümleri seçili kurumun üyeleri görebilir; uygulamada adınız gösterilmez. Kapatırsanız ölçümler yeniden yalnızca size görünür. ÖRNEK kayıtlar paylaşılmaz.</span></span></label></div>`;
+}
+function renderOrgList() { const el = $("acOrgList"); if (el) el.innerHTML = orgListHtml(); }
+function tplReady(s) {
+  const m = getMeta(), uid = s.user.id;
+  const name = m.account && m.account.name ? m.account.name : "";
+  const localN = ownLocalOnly().length, ans = importAnswer(uid);
+  const imp = localN && !ans ? `<div class="band band-info" style="margin-bottom:16px"><span class="band-ico">${icon("upload", 20)}</span><div>
+      <p class="band-title" id="acImpH" tabindex="-1" style="font-size:16px;color:var(--ink)">Bu cihazdaki ${localN} ölçümü hesabına aktaralım mı?</p>
+      <p class="band-text">Aktarırsanız bu ölçümler hesabınıza yüklenir ve diğer cihazlarınızda da görünür. ÖRNEK kayıtlar aktarılmaz. Aktarmazsanız yalnızca bu cihazda kalırlar.</p>
+      <div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn-primary btn-sm" data-act="ac-import-yes">Aktar</button><button type="button" class="btn btn-ghost btn-sm" data-act="ac-import-no">Şimdi değil</button></div></div></div>` : "";
+  const transfer = localN && ans ? `<div class="btn-row" style="margin-top:10px"><span class="hint">${localN} ölçüm yalnızca bu cihazda duruyor.</span><button type="button" class="btn btn-secondary btn-sm" data-act="ac-transfer">Bu ölçümleri hesaba aktar</button></div>` : "";
+  const pend = pendingCount();
+  const so = acct.signoutAsk ? `<div class="band band-warning" style="margin-top:14px"><span class="band-ico">${icon("alert", 20)}</span><div>
+      <p class="band-title" id="acSoH" tabindex="-1" style="font-size:16px">Bu cihazdaki ölçümler kalsın mı?</p>
+      <p class="band-text">Hesabınızdaki ölçümler bulutta kalır. Ortak kullanılan bir cihazdaysanız buradaki kopyaları kaldırmanız önerilir.${pend ? ` <b>${pend} değişiklik henüz eşitlenmedi;</b> çıkmadan önce eşitleme denenir, başarısız olursa bu değişiklikler buluta ulaşmaz.` : ""}</p>
+      <div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn-secondary btn-sm" data-act="ac-signout-keep">Kalsın, çıkış yap</button><button type="button" class="btn btn-danger btn-sm" data-act="ac-signout-remove">Kaldır, çıkış yap</button><button type="button" class="btn btn-ghost btn-sm" data-act="ac-signout-cancel">Vazgeç</button></div></div></div>` : "";
+  const provs = MapModule.provinces.slice().sort((a, b) => a[1].localeCompare(b[1], "tr"));
+  const mail = String(ISLETME.eposta || "").trim();
+  const del = mail
+    ? `<a class="btn btn-secondary btn-sm" href="${esc(`mailto:${mail}?subject=${encodeURIComponent("KB TOPRAK hesap silme talebi")}&body=${encodeURIComponent("Hesap e-postası: " + s.user.email)}`)}">E-posta ile silme talebi gönder</a>`
+    : `<p class="hint">İşletme e-posta adresi henüz girilmedi (dosyadaki ISLETME bölümü). Silme talebinizi işletmeye${ISLETME.telefon ? " telefonla (" + esc(ISLETME.telefon) + ")" : ""} iletebilirsiniz.</p>`;
+  return `${imp}
+    <dl class="kv">
+      <div><dt>E-posta</dt><dd class="u-text">${esc(s.user.email)}</dd></div>
+      <div><dt>Ad soyad</dt><dd class="u-text">${name ? esc(name) : "—"}</dd></div>
+      <div><dt>Eşitleme</dt><dd id="acSyncTxt" class="u-text"></dd></div>
+      <div><dt>Son eşitleme</dt><dd id="acLastSync"></dd></div>
+    </dl>
+    ${transfer}
+    <div class="btn-row" style="margin-top:14px">
+      <button type="button" class="btn btn-primary btn-sm" data-act="ac-sync">Şimdi eşitle</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-act="ac-export">Verilerimi indir (JSON)</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-act="ac-signout" aria-expanded="${acct.signoutAsk}">Çıkış yap</button>
+    </div>
+    ${so}
+    <div id="acMsg" class="acct-msg" hidden></div>
+    <div class="acct-sec">
+      <h3 class="h3">Kurumum</h3>
+      <p class="hint" style="margin-top:4px">Kooperatif, bayi veya işletmenizle ölçüm paylaşmak için bir kurum oluşturun ya da davet koduyla katılın.</p>
+      <div id="acOrgList">${orgListHtml()}</div>
+      <details class="disclosure"><summary>${icon("down", 18)}Yeni kurum oluştur</summary>
+        <form id="acOrgCreate" class="form-stack" novalidate style="padding:4px 0 12px">
+          <div class="field"><label for="acOrgName">Kurum adı</label><input id="acOrgName" class="inp" maxlength="120" autocomplete="organization" aria-describedby="acOrgNameErr"><p class="field-err" id="acOrgNameErr" role="alert" hidden></p></div>
+          <div class="grid-2">
+            <div class="field"><label for="acOrgType">Kurum türü</label><select id="acOrgType" class="inp">${Object.keys(ORG_TYPES).map(k => `<option value="${k}">${esc(ORG_TYPES[k])}</option>`).join("")}</select></div>
+            <div class="field"><label for="acOrgPlate">İl (isteğe bağlı)</label><select id="acOrgPlate" class="inp"><option value="">Seçmeyin</option>${provs.map(p => `<option value="${esc(p[0])}">${esc(p[1])} (${esc(p[0])})</option>`).join("")}</select></div>
+          </div>
+          <div class="btn-row"><button type="submit" class="btn btn-primary btn-sm">Kurumu oluştur</button></div>
+        </form></details>
+      <details class="disclosure"><summary>${icon("down", 18)}Davet koduyla katıl</summary>
+        <form id="acOrgJoin" class="form-stack" novalidate style="padding:4px 0 12px">
+          <div class="field" style="max-width:280px"><label for="acJoinCode">Davet kodu (8 karakter)</label><input id="acJoinCode" class="inp code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB12CD34" aria-describedby="acJoinErr"><p class="field-err" id="acJoinErr" role="alert" hidden></p></div>
+          <div class="btn-row"><button type="submit" class="btn btn-primary btn-sm">Kuruma katıl</button></div>
+        </form></details>
+      <div id="acOrgMsg" class="acct-msg" hidden></div>
+    </div>
+    <div class="acct-sec">
+      <details class="disclosure" style="margin-top:0;border-top:0;padding-top:0"><summary>${icon("down", 18)}Hesabımı sil</summary>
+        <p>Hesap silme şimdilik talep üzerine yapılır; bu düğme hesabı hemen silmez. Talebiniz işletmeye ulaştıktan sonra hesabınız ve buluttaki ölçümleriniz aydınlatma metninde belirtilen süre içinde silinir veya anonim hale getirilir. Önce “Verilerimi indir (JSON)” ile bir kopya almanız önerilir.</p>
+        ${del}
+      </details>
+    </div>`;
+}
+function renderAccount(focusSel) {
+  const box = $("acctBody");
+  if (!box) return;
+  clearInterval(resendTimer);
+  if (!cloudCfg()) {
+    const bad = String(BULUT.url || "").trim() || String(BULUT.anonKey || "").trim();
+    box.innerHTML = `<div class="band band-neutral slim"><span class="band-ico">${icon("shield", 20)}</span><div>
+      <p class="band-text">Bulut bağlantısı henüz kurulmadı; veriler bu cihazda saklanıyor.</p>
+      ${bad ? `<p class="hint" style="margin-top:6px">BULUT ayarı geçersiz görünüyor: adres https://….supabase.co biçiminde olmalı ve yalnızca anon (public) anahtar kullanılmalıdır.</p>` : ""}</div></div>`;
+    return;
+  }
+  const s = getSession();
+  box.innerHTML = !s ? (acct.step === "code" && acct.email ? tplCode() : tplEmail()) : !cloudReady() ? tplConsent(s) : tplReady(s);
+  updateSyncUi();
+  if (s && cloudReady() && orgs === null) { loadOrgs().then(() => { renderOrgList(); if (currentRoute === "denemeler") renderTrials(); }); }
+  if (focusSel) { const f = box.querySelector(focusSel) || $(focusSel.replace("#", "")); if (f) f.focus(); }
+  tickResend();
+}
+function tickResend() {
+  clearInterval(resendTimer);
+  const upd = () => {
+    const b = $("acResend");
+    if (!b) { clearInterval(resendTimer); return; }
+    const left = Math.ceil((acct.resendAt - Date.now()) / 1000);
+    if (left > 0) { b.disabled = true; b.textContent = `Kodu yeniden gönder (${left} sn)`; }
+    else { b.disabled = false; b.textContent = "Kodu yeniden gönder"; clearInterval(resendTimer); }
+  };
+  if (!$("acResend")) return;
+  upd();
+  resendTimer = setInterval(upd, 1000);
+}
+function fieldErr(inp, el, msg) {
+  if (msg) { inp.setAttribute("aria-invalid", "true"); el.textContent = msg; el.hidden = false; }
+  else { inp.removeAttribute("aria-invalid"); el.textContent = ""; el.hidden = true; }
+}
+function btnBusy(btn, busy, label) {
+  if (!btn || !document.contains(btn)) return;
+  if (busy) { btn.dataset.label = btn.textContent; btn.textContent = label; btn.disabled = true; }
+  else { if (btn.dataset.label) btn.textContent = btn.dataset.label; btn.disabled = false; }
+}
+function boxMsg(id, kind, text) {
+  const b = $(id);
+  if (!b) return;
+  if (!text) { b.hidden = true; b.innerHTML = ""; return; }
+  b.innerHTML = bandHtml(kind === "ok" ? "success" : kind === "err" ? "danger" : "info", text, kind === "err" ? "alert" : "status");
+  b.hidden = false;
+}
+
+// ----- Giriş / onay / çıkış -----
+async function onEmailSubmit(form) {
+  const inp = $("acEmail"), err = $("acEmailErr");
+  const email = inp.value.trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { fieldErr(inp, err, "Geçerli bir e-posta adresi girin (ör. ad@ornek.com)."); inp.focus(); return; }
+  fieldErr(inp, err, "");
+  const btn = form.querySelector('[type="submit"]');
+  btnBusy(btn, true, "Gönderiliyor…");
+  try {
+    await sbFetch("/auth/v1/otp", { method: "POST", body: { email, create_user: true } });
+    acct.email = email; acct.step = "code"; acct.resendAt = Date.now() + 60000; acct.notice = ""; acct.info = "";
+    renderAccount("#acCode");
+  } catch (e) {
+    btnBusy(btn, false);
+    fieldErr(inp, err, e.code === "http" && (e.status === 400 || e.status === 422) ? "Bu e-posta adresi kabul edilmedi. Adresi kontrol edin." : e.message);
+    inp.focus();
+  }
+}
+async function onCodeSubmit(form) {
+  const inp = $("acCode"), err = $("acCodeErr");
+  const code = inp.value.replace(/\D/g, "");
+  if (code.length !== 6) { fieldErr(inp, err, "E-postadaki 6 haneli kodu girin."); inp.focus(); return; }
+  fieldErr(inp, err, "");
+  const btn = form.querySelector('[type="submit"]');
+  btnBusy(btn, true, "Giriş yapılıyor…");
+  try {
+    const d = await sbFetch("/auth/v1/verify", { method: "POST", body: { type: "email", email: acct.email, token: code } });
+    const sess = sessionFrom(d, null);
+    if (!sess) throw cloudErr("http", "Giriş tamamlanamadı. Yeniden deneyin.");
+    await afterSignIn(sess);
+  } catch (e) {
+    btnBusy(btn, false);
+    const msg = e.code === "http" && [400, 401, 403, 422].includes(e.status)
+      ? "Kod hatalı veya süresi dolmuş. E-postadaki son kodu girin ya da yeni kod isteyin." : e.message;
+    if ($("acCode")) { fieldErr($("acCode"), $("acCodeErr"), msg); $("acCode").select(); $("acCode").focus(); }
+  }
+}
+async function resendCode(btn) {
+  if (Date.now() < acct.resendAt) return;
+  btnBusy(btn, true, "Gönderiliyor…");
+  try {
+    await sbFetch("/auth/v1/otp", { method: "POST", body: { email: acct.email, create_user: true } });
+    acct.resendAt = Date.now() + 60000;
+    const h = $("acCodeHint"); if (h) h.textContent = "Yeni kod gönderildi. E-postadaki son kodu girin.";
+  } catch (e) {
+    acct.resendAt = Date.now() + 10000;
+    if ($("acCode")) fieldErr($("acCode"), $("acCodeErr"), e.message);
+  }
+  btnBusy(btn, false);
+  tickResend();
+}
+async function afterSignIn(sess) {
+  const prev = getMeta().account;
+  if (prev && prev.uid && prev.uid !== sess.user.id) resetCloudLocalState(); // başka hesap: önceki hesabın eşitleme durumu temizlenir
+  setSession(sess);
+  acct.notice = ""; acct.info = ""; acct.signoutAsk = false;
+  let prof = null, profErr = "";
+  try {
+    const rows = await sbFetch(`/rest/v1/profiles?select=full_name,phone,kvkk_consent_version,share_with_org&id=eq.${encodeURIComponent(sess.user.id)}`, { auth: true });
+    prof = Array.isArray(rows) && rows[0] && typeof rows[0] === "object" ? rows[0] : null;
+  } catch (e) { profErr = e.message; }
+  const name = prof ? cstr(prof.full_name, 120) : "";
+  const ok = !!prof && prof.kvkk_consent_version === KVKK_VER && !!name;
+  setMeta({ account: { uid: sess.user.id, name, consent: ok ? KVKK_VER : "" }, shareWithOrg: prof ? prof.share_with_org === true : !!getMeta().shareWithOrg });
+  if (ok) { onReady(true); return; }
+  acct.prefill = { name, phone: prof ? cstr(prof.phone, 20) : "" };
+  renderAccount("#acName");
+  if (profErr) { const el = $("acChkErr"); if (el) { el.textContent = "Profil bilgisi alınamadı: " + profErr; el.hidden = false; } }
+  if (currentRoute !== "ayarlar") refreshCurrent();
+}
+function onReady(focus) {
+  acct.step = "ready"; acct.prefill = null;
+  const uid = getSession().user.id;
+  const local = ownLocalOnly();
+  if (local.length && importAnswer(uid) === "yes") markPending(local.map(t => t.id)); // daha önce "Aktar" denmişti
+  renderAccount(focus ? (ownLocalOnly().length && !importAnswer(uid) ? "#acImpH" : "#stAcctH") : null);
+  if (currentRoute !== "ayarlar") refreshCurrent();
+  syncNow();
+}
+async function onConsentSubmit(form) {
+  const nameEl = $("acName"), phoneEl = $("acPhone");
+  const name = nameEl.value.trim(), phone = phoneEl.value.trim();
+  const c1 = $("acC1").checked, c2 = $("acC2").checked, c3 = $("acC3").checked;
+  fieldErr(nameEl, $("acNameErr"), name.length < 2 ? "Ad soyad girin (en az 2 karakter)." : "");
+  fieldErr(phoneEl, $("acPhoneErr"), phone && (phone.length < 7 || phone.length > 20 || !/^[\d\s()+-]+$/.test(phone)) ? "Telefonu 05XX XXX XX XX biçiminde girin veya boş bırakın." : "");
+  const chk = $("acChkErr");
+  chk.hidden = c1 && c2;
+  chk.textContent = c1 && c2 ? "" : "Devam etmek için ilk iki kutuyu (aydınlatma metni ve açık rıza) işaretleyin.";
+  const firstBad = !$("acNameErr").hidden ? nameEl : !$("acPhoneErr").hidden ? phoneEl : !(c1 && c2) ? (c1 ? $("acC2") : $("acC1")) : null;
+  if (firstBad) { firstBad.focus(); return; }
+  const btn = form.querySelector('[type="submit"]');
+  btnBusy(btn, true, "Kaydediliyor…");
+  const s = getSession();
+  if (!s) { renderAccount(); return; }
+  const now = new Date().toISOString();
+  try {
+    const rows = await sbFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(s.user.id)}`, {
+      method: "PATCH", auth: true, prefer: "return=representation",
+      body: { full_name: name, phone: phone || null, kvkk_notice_version: KVKK_VER, kvkk_notice_at: now, kvkk_consent_version: KVKK_VER, kvkk_consent_at: now, marketing_ok: c3 }
+    });
+    if (!Array.isArray(rows) || !rows.length) throw cloudErr("http", "Profil kaydı bulunamadı. Veritabanı kurulumunu kontrol edin.");
+    await sbFetch("/rest/v1/consents", {
+      method: "POST", auth: true, prefer: "return=minimal",
+      body: [
+        { user_id: s.user.id, kind: "kvkk_notice", version: KVKK_VER, granted: true },
+        { user_id: s.user.id, kind: "kvkk_explicit", version: KVKK_VER, granted: true },
+        { user_id: s.user.id, kind: "marketing", version: KVKK_VER, granted: c3 }
+      ]
+    });
+    setMeta({ account: { uid: s.user.id, name, consent: KVKK_VER } });
+    onReady(true);
+  } catch (e) {
+    btnBusy(btn, false);
+    if ($("acChkErr")) { $("acChkErr").textContent = "Kaydedilemedi. " + e.message; $("acChkErr").hidden = false; }
+  }
+}
+async function signOut(keep) {
+  const s = getSession();
+  if (s && cloudReady() && navigator.onLine !== false) { try { await syncNow(); } catch (e) {} }
+  if (s) { try { await sbFetch("/auth/v1/logout", { method: "POST", auth: true }); } catch (e) {} }
+  setSession(null);
+  if (!keep) saveTrials(getStoredTrials().filter(t => t.sample)); // ÖRNEK kayıtlar hesaba ait değildir, kalır
+  resetCloudLocalState();
+  Object.assign(acct, { step: "email", email: "", notice: "", resendAt: 0, signoutAsk: false, prefill: null,
+    info: keep ? "Çıkış yapıldı. Ölçümleriniz bu cihazda duruyor." : "Çıkış yapıldı. Bu cihazdaki ölçüm kopyaları kaldırıldı; hesabınızdaki ölçümler bulutta duruyor." });
+  selectedGroup = null;
+  updateSyncUi();
+  if (currentRoute === "ayarlar") { renderSettings(); $("stAcctH").focus(); } else refreshCurrent();
+}
+async function exportMyData(btn) {
+  const s = getSession();
+  if (!s) return;
+  const uid = encodeURIComponent(s.user.id);
+  btnBusy(btn, true, "Hazırlanıyor…");
+  boxMsg("acMsg", "", "");
+  try {
+    const get = p => sbFetch(p, { auth: true });
+    const profile = await get(`/rest/v1/profiles?select=*&id=eq.${uid}`);
+    const trials = await get(`/rest/v1/trials?select=*&user_id=eq.${uid}&order=created_at.asc`);
+    const consents = await get(`/rest/v1/consents?select=*&user_id=eq.${uid}&order=created_at.asc`);
+    const quotes = await get(`/rest/v1/quote_requests?select=*&user_id=eq.${uid}&order=created_at.asc`);
+    const organizations = await sbFetch("/rest/v1/rpc/my_organizations", { method: "POST", auth: true, body: {} });
+    downloadText(`kb-toprak-hesap-verilerim-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({
+      app: "KB TOPRAK", exportedAt: new Date().toISOString(), account: { id: s.user.id, email: s.user.email },
+      profile: Array.isArray(profile) ? profile[0] || null : null, organizations, trials, consents, quote_requests: quotes
+    }, null, 2), "application/json");
+    boxMsg("acMsg", "ok", "Hesap verileriniz JSON dosyası olarak indirildi.");
+  } catch (e) {
+    boxMsg("acMsg", "err", "Veriler indirilemedi. " + e.message);
+  } finally { btnBusy(btn, false); }
+}
+
+// ----- Kurum işlemleri -----
+async function patchShare(on) {
+  const s = getSession();
+  if (!s) return false;
+  try {
+    await sbFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(s.user.id)}`, { method: "PATCH", auth: true, body: { share_with_org: on }, prefer: "return=minimal" });
+    return true;
+  } catch (e) { return false; }
+}
+async function onOrgCreate(form) {
+  const nameEl = $("acOrgName"), name = nameEl.value.trim(), type = $("acOrgType").value, plate = $("acOrgPlate").value;
+  if (name.length < 2 || name.length > 120) { fieldErr(nameEl, $("acOrgNameErr"), "Kurum adı 2–120 karakter olmalı."); nameEl.focus(); return; }
+  fieldErr(nameEl, $("acOrgNameErr"), "");
+  if (!ORG_TYPES[type]) return;
+  const btn = form.querySelector('[type="submit"]');
+  btnBusy(btn, true, "Oluşturuluyor…");
+  try {
+    const r = await sbFetch("/rest/v1/rpc/create_organization", { method: "POST", auth: true, body: { p_name: name, p_type: type, p_plate: /^\d{2}$/.test(plate) ? plate : null } });
+    const row = Array.isArray(r) ? r[0] : r;
+    form.reset();
+    await loadOrgs();
+    if (row && row.id != null && !getMeta().orgId) setMeta({ orgId: cstr(row.id, 64) });
+    renderOrgList();
+    boxMsg("acOrgMsg", "ok", "Kurum oluşturuldu. Davet kodunu üyelerinizle paylaşın.");
+  } catch (e) {
+    boxMsg("acOrgMsg", "err", "Kurum oluşturulamadı. " + e.message + detailTxt(e));
+  } finally { btnBusy(btn, false); }
+}
+async function onOrgJoin(form) {
+  const inp = $("acJoinCode"), code = inp.value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{8}$/.test(code)) { fieldErr(inp, $("acJoinErr"), "Davet kodu 8 karakterdir (büyük harf ve rakam)."); inp.focus(); return; }
+  fieldErr(inp, $("acJoinErr"), "");
+  const btn = form.querySelector('[type="submit"]');
+  btnBusy(btn, true, "Katılınıyor…");
+  try {
+    const id = await sbFetch("/rest/v1/rpc/join_organization", { method: "POST", auth: true, body: { p_code: code } });
+    form.reset();
+    await loadOrgs();
+    const o = (orgs || []).find(x => x.id === cstr(id, 64));
+    renderOrgList();
+    boxMsg("acOrgMsg", "ok", o ? `Kuruma katıldınız: ${o.name}.` : "Kuruma katıldınız.");
+    syncNow();
+  } catch (e) {
+    const msg = e.code === "http" ? "Davet kodu geçersiz veya artık kullanılamıyor." : e.message;
+    fieldErr(inp, $("acJoinErr"), msg + detailTxt(e));
+    inp.focus();
+  } finally { btnBusy(btn, false); }
+}
+async function leaveOrg(id) {
+  const o = (orgs || []).find(x => x.id === id);
+  if (!o) return;
+  if (!confirm(`“${o.name}” kurumundan ayrılmak istiyor musunuz? Bu kurumla paylaştığınız ölçümler yeniden yalnızca size görünür olur.`)) return;
+  try {
+    await sbFetch("/rest/v1/rpc/leave_organization", { method: "POST", auth: true, body: { p_org: id } });
+    const m = getMeta();
+    if (m.orgId === id) {
+      setMeta({ orgId: null, shareWithOrg: false });
+      if (m.shareWithOrg) { markAllPending(); patchShare(false); }
+    }
+    orgRows = orgRows.filter(r => r.orgId !== id);
+    await loadOrgs();
+    renderOrgList();
+    boxMsg("acOrgMsg", "ok", `“${o.name}” kurumundan ayrıldınız.`);
+    syncNow();
+  } catch (e) {
+    const last = /owner|sahip|son/i.test(e.detail || "");
+    boxMsg("acOrgMsg", "err", (last ? "Kurumun tek kurucusu olduğunuz için ayrılamazsınız; önce başka bir üyeyi kurucu yapın. " : "Kurumdan ayrılınamadı. " + e.message) + detailTxt(e));
+  }
+}
+async function onShareChange(on) {
+  const m = getMeta();
+  if (on && !m.orgId) { $("acShare").checked = false; return; }
+  setMeta({ shareWithOrg: on });
+  markAllPending();
+  updateSyncUi();
+  boxMsg("acOrgMsg", "ok", on ? "Paylaşım açıldı; ölçümleriniz kurumla paylaşılmak üzere yeniden gönderiliyor." : "Paylaşım kapatıldı; ölçümleriniz yeniden yalnızca size görünür olacak.");
+  if (!(await patchShare(on))) boxMsg("acOrgMsg", "err", "Tercih bu cihazda kaydedildi ama hesabınıza yazılamadı; bağlantı gelince yeniden deneyin.");
+  syncNow();
+}
+function copyCode(code) {
+  const done = () => toast("Davet kodu kopyalandı.");
+  const fail = () => toast("Kopyalanamadı. Davet kodu: " + code);
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fail); else fail(); } catch (e) { fail(); }
+}
+function acctAct(act, el) {
+  switch (act) {
+    case "ac-resend": resendCode(el); break;
+    case "ac-change-email": acct.step = "email"; acct.info = ""; renderAccount("#acEmail"); break;
+    case "ac-consent-cancel": signOut(true); break;
+    case "ac-sync": if (navigator.onLine === false) boxMsg("acMsg", "err", "Çevrimdışısınız; bağlantı gelince otomatik eşitlenecek."); else { boxMsg("acMsg", "", ""); syncNow(); } break;
+    case "ac-export": exportMyData(el); break;
+    case "ac-signout": acct.signoutAsk = !acct.signoutAsk; renderAccount(acct.signoutAsk ? "#acSoH" : null); break;
+    case "ac-signout-cancel": acct.signoutAsk = false; renderAccount('[data-act="ac-signout"]'); break;
+    case "ac-signout-keep": signOut(true); break;
+    case "ac-signout-remove": signOut(false); break;
+    case "ac-import-yes": case "ac-transfer": {
+      const s = getSession(); if (!s) break;
+      setImportAnswer(s.user.id, "yes");
+      const ids = ownLocalOnly().map(t => t.id);
+      markPending(ids);
+      renderAccount("#stAcctH");
+      toast(`${ids.length} ölçüm hesabınıza aktarılıyor.`);
+      syncNow();
+      break;
+    }
+    case "ac-import-no": { const s = getSession(); if (s) setImportAnswer(s.user.id, "no"); renderAccount("#stAcctH"); break; }
+    case "ac-copy": copyCode(el.dataset.code || ""); break;
+    case "ac-leave": leaveOrg(el.dataset.org || ""); break;
+  }
+}
+$("acctBody").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === "acEmailForm") onEmailSubmit(f);
+  else if (f.id === "acCodeForm") onCodeSubmit(f);
+  else if (f.id === "acConsentForm") onConsentSubmit(f);
+  else if (f.id === "acOrgCreate") onOrgCreate(f);
+  else if (f.id === "acOrgJoin") onOrgJoin(f);
+});
+$("acctBody").addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "acCode") { const v = t.value.replace(/\D/g, "").slice(0, 6); if (v !== t.value) t.value = v; }
+  if (t.id === "acJoinCode") { const v = t.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); if (v !== t.value) t.value = v; }
+});
+$("acctBody").addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "acShare") onShareChange(t.checked);
+  if (t.id === "acOrgSel") {
+    const m = getMeta();
+    setMeta({ orgId: t.value });
+    if (m.shareWithOrg) markAllPending();
+    orgRows = [];
+    updateSyncUi();
+    syncNow();
+  }
+});
+window.addEventListener("online", () => { updateSyncUi(); if (cloudReady()) syncNow(); });
+window.addEventListener("offline", () => updateSyncUi());
+
 // ===== KARŞILAMA (ilk açılış) =====
 const ONB = [
   { ic: "leaf", t: "Ne işe yarar?", d: "KB TOPRAK; bölgenize göre kural tabanlı saha önerisi, Türkiye toprak haritası ve kendi tarlanızdaki deneme sonuçlarının değerlendirmesini bir arada sunar." },
@@ -2665,6 +3623,17 @@ function handleAct(act, el) {
     case "onb-next": if (onbStep < ONB.length - 1) { onbStep++; renderOnb(); $("onbBody").querySelector('[data-act="onb-next"]').focus(); } else closeLayer(); break;
     case "onb-skip": closeLayer(); break;
     case "onb-show": showOnb(el); break;
+    case "scope": trialScope = el.dataset.scope === "org" ? "org" : "mine"; selectedGroup = null; renderTrials(); break;
+    case "cloud-signin": {
+      closeAllLayers();
+      go("ayarlar", { noFocus: true });
+      const card = $("acctCard");
+      if (card) card.scrollIntoView({ block: "start" });
+      const t = $("acEmail") || $("acCode") || $("acName") || $("stAcctH");
+      if (t) t.focus({ preventScroll: true });
+      break;
+    }
+    default: if (act.indexOf("ac-") === 0) acctAct(act, el);
   }
 }
 document.addEventListener("click", e => {
@@ -2701,8 +3670,12 @@ applyTheme(getThemePref());
 MapModule.init();
 renderProducts();
 renderFaqs();
+applyCloudTexts();
+updateSyncUi();
 onRoute({ initial: true, force: true });
 if (!store.get(ONB_KEY)) showOnb(null);
+// Bulut yalnızca BULUT doluysa çalışır; boşken hiçbir ağ isteği yapılmaz
+if (cloudCfg()) { loadCloudProducts(); if (cloudReady()) syncNow(); }
 </script>
 </body>
 </html>
