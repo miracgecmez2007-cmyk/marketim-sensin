@@ -594,6 +594,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
           <h1 class="display" id="ozGreet" data-focus tabindex="-1">İyi günler</h1>
           <p class="lead">Bölgenize göre kural tabanlı genel bilgi alın, yöntemi kendi tarlanızda yan yana parsel çiftleriyle test edin. Sonuçlar yalnızca girdiğiniz ölçümlerden hesaplanır.</p>
         </header>
+        <div id="corruptBoxOz" hidden style="margin-bottom:16px"></div>
         <div class="oz-grid" id="ozGrid">
           <div class="card next-card" id="ozNext"></div>
           <div class="stats" id="ozStats"></div>
@@ -865,7 +866,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
       <li><a class="menu-item" href="#/bilgi"><span class="ico-box" data-ic="book"></span><span>Bilgi Bankası<small>Rehberler ve sıkça sorulan sorular</small></span></a></li>
       <li><a class="menu-item" href="#/urunler"><span class="ico-box" data-ic="box"></span><span>Ürünler<small>Katalog ve etiket bilgisi</small></span></a></li>
       <li><a class="menu-item" href="#/sihirbaz"><span class="ico-box" data-ic="compass"></span><span>Saha Sihirbazı<small>Kural tabanlı öneri</small></span></a></li>
-      <li><a class="menu-item" href="#/ayarlar"><span class="ico-box" data-ic="sliders"></span><span>Ayarlar<small>Tema, yedek, işletme bilgisi</small></span></a></li>
+      <li><a class="menu-item" href="#/ayarlar"><span class="ico-box" data-ic="sliders"></span><span>Ayarlar<small>Tema, yedek, hakkında</small></span></a></li>
       <li><button type="button" class="menu-item" data-act="help"><span class="ico-box" data-ic="chat"></span><span>Yardımcı<small>Hazır yanıtlı yardımcı</small></span></button></li>
       <li data-offer hidden><button type="button" class="menu-item" data-open="offer-modal"><span class="ico-box" data-ic="send"></span><span>Teklif iste<small id="moreOfferSub">İşletmeye WhatsApp ile ulaşın</small></span></button></li>
     </ul>
@@ -1134,7 +1135,9 @@ function wizardDiagnosis(c) {
       (c.ph === "bilinmiyor" ? "" : " Son analiz 3–4 yıldan eskiyse yenileyin.")
   }];
   const byCh = {
-    su: { t: "Kuruma nedenini not edin", d: "Toprak yapısı ve organik madde suyu tutmayı etkiler. Bir iki hafta boyunca sulama aralığını, süresini ve toprağın kaç günde kuruduğunu yazın; analiz sonucuyla birlikte değerlendirin." },
+    su: { t: "Kuruma nedenini not edin", d: c.irr === "kuru"
+      ? "Toprak yapısı ve organik madde suyu tutmayı etkiler. Bir iki hafta boyunca yağış günlerini ve yağıştan sonra toprağın kaç günde kuruduğunu yazın; analiz sonucuyla birlikte değerlendirin."
+      : "Toprak yapısı ve organik madde suyu tutmayı etkiler. Bir iki hafta boyunca sulama aralığını, süresini ve toprağın kaç günde kuruduğunu yazın; analiz sonucuyla birlikte değerlendirin." },
     gubre: { t: "Gübre kayıtlarını çıkarın", d: "Son iki sezonda hangi gübreden ne kadar verdiğinizi yazın. Gübre miktarını değiştirmeden önce analizle toprakta mevcut azot, fosfor ve potasyumu öğrenin." },
     stres: { t: "Yaprak belirtisinin fotoğrafını çekin", d: "Sararan ve sağlıklı yaprakları aynı ışıkta, üstten ve alttan çekin; bitkinin tamamını ve kökünü de fotoğraflayın. Sararmanın genç mi yaşlı yapraklarda mı başladığını not edin. Neden besin eksikliği, su fazlası / azlığı, hastalık veya zararlı olabilir." },
     don: { t: "Zararı ve tarihleri kaydedin", d: "Don olan geceleri ve sonrasındaki belirtileri tarihleriyle yazın; birkaç tomurcuk ve çiçeği kesip içini kontrol edin ve fotoğraflayın. Meteoroloji uyarılarını takip edin." },
@@ -1153,14 +1156,16 @@ const WIZ_TRY = [
   { p: "KB Bio-Gel", use: "toprak düzenleyici; toprağa uygulanır",
     why: c => c.ch === "su" ? "Seçtiğiniz konu toprağın su tutmasıyla ilgili."
       : ["kumlu", "agir", "kirecDusukOM"].includes(c.soil) ? "Seçtiğiniz toprak yapısı toprak düzenleme konusuyla ilgili." : "" },
-  { p: "KB Liquid Organic", use: "sıvı organik gübre; yapraktan veya damla ile",
+  { p: "KB Liquid Organic", use: c => c.irr === "kuru" ? "sıvı organik gübre; yapraktan" : "sıvı organik gübre; yapraktan veya damla ile",
     why: c => c.soil === "kirecDusukOM" ? "Organik maddesi düşük bir toprak seçtiniz."
       : c.ch === "yorgunluk" ? "Verim durgunluğu ve organik madde yönetimi konusunu seçtiniz." : "" },
-  { p: "KB Nitro-Boost", use: "biyolojik aşılayıcı; toprağa veya sulama suyuyla",
+  { p: "KB Nitro-Boost", use: c => c.irr === "kuru" ? "biyolojik aşılayıcı; toprağa" : "biyolojik aşılayıcı; toprağa veya sulama suyuyla",
     why: c => c.ch === "gubre" ? "Gübre ve azot yönetimi konusunu seçtiniz." : "" }
 ];
 function wizardTry(c) {
-  return WIZ_TRY.map(r => ({ name: r.p, use: r.use, why: r.why(c) })).filter(r => r.why);
+  // Bitki stresi ve don: neden belirsiz / ürünle giderilemez; teşhis önce gelir, hiçbir ürün gösterilmez
+  if (c.ch === "stres" || c.ch === "don") return [];
+  return WIZ_TRY.map(r => ({ name: r.p, use: typeof r.use === "function" ? r.use(c) : r.use, why: r.why(c) })).filter(r => r.why);
 }
 
 // (2) Genel iyi uygulama notları (pH, ürün, sulama, iklim, toprak, sorun)
@@ -1514,6 +1519,8 @@ function groupTrials(trials) {
   return [...map.values()].sort((a, b) => b.rows.length - a.rows.length || a.label.localeCompare(b.label, "tr"));
 }
 function computeStats(rows) {
+  // Elle bozulmuş depolama: sınır dışı (0–100000 dışı) değerler hesaba katılmaz, veri silinmez
+  rows = rows.filter(t => t.ctrl >= 0 && t.ctrl <= 100000 && t.kb >= 0 && t.kb <= 100000);
   const n = rows.length;
   if (n < 3) return { state: "few", n };
   const diffs = rows.map(t => t.kb - t.ctrl);
@@ -1857,6 +1864,7 @@ function renderOzContact() {
 }
 function renderOzet() {
   const trials = getStoredTrials(), groups = groupTrials(trials);
+  renderCorruptBoxes(); // bozuk veri uyarısı Özet'te de görünür (veri kaybolmuş sanılmasın)
   const h = new Date().getHours();
   $("ozGreet").textContent = h < 5 ? "İyi geceler" : h < 12 ? "Günaydın" : h < 18 ? "İyi günler" : "İyi akşamlar";
   $("ozDate").textContent = new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -2086,7 +2094,7 @@ function corruptBannerHtml() {
 }
 function renderCorruptBoxes() {
   const h = corruptBannerHtml();
-  ["corruptBoxTr", "corruptBoxSt"].forEach(id => { const el = $(id); if (el) { el.innerHTML = h; el.hidden = !h; } });
+  ["corruptBoxTr", "corruptBoxSt", "corruptBoxOz"].forEach(id => { const el = $(id); if (el) { el.innerHTML = h; el.hidden = !h; } });
 }
 function corruptDownload() {
   const keys = corruptKeys();

@@ -87,10 +87,15 @@ if ($problems.Count -gt 0) {
 }
 
 # Preview marking (ASCII source; Turkish letters as HTML entities)
-$ribbon = '<div role="note" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;pointer-events:none;' +
-          'background:#B91C1C;color:#fff;font:700 13px/1.3 system-ui,sans-serif;text-align:center;padding:5px 8px;' +
-          'letter-spacing:.03em;box-shadow:0 2px 6px rgba(0,0,0,.3)">' +
-          '&Ouml;nizleme s&uuml;r&uuml;m&uuml; &mdash; ger&ccedil;ek yay&#305;n de&#287;ildir</div>'
+# Static block at the very top (does not cover the app header); a tiny script keeps the
+# "[Onizleme]" title prefix when the app changes document.title on route changes.
+$ribbon = '<div role="note" style="position:relative;z-index:2147483647;' +
+          'background:#B91C1C;color:#fff;font:700 14px/1.35 system-ui,sans-serif;text-align:center;padding:6px 8px;' +
+          'letter-spacing:.03em">' +
+          '&Ouml;nizleme s&uuml;r&uuml;m&uuml; &mdash; ger&ccedil;ek yay&#305;n de&#287;ildir</div>' +
+          '<script>(function(){var P="["+String.fromCharCode(214)+"nizleme] ";function f(){if(document.title.indexOf(P)!==0)document.title=P+document.title;}' +
+          'var t=document.querySelector("title");if(t&&window.MutationObserver)new MutationObserver(f).observe(t,{childList:true,characterData:true,subtree:true});' +
+          'document.addEventListener("DOMContentLoaded",f);})();</script>'
 function Add-PreviewMark([string]$page, [string]$name) {
   $re = New-Object Text.RegularExpressions.Regex('<body\b[^>]*>', 'IgnoreCase')
   if (-not $re.IsMatch($page)) { Fail ("no <body> tag in " + $name + " - cannot add the preview ribbon") }
