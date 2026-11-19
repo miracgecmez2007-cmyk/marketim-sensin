@@ -1,12 +1,21 @@
 # KB TOPRAK - prepare the publish folder for Cloudflare Pages (direct upload)
 # Usage (from this folder):
-#   powershell -NoProfile -ExecutionPolicy Bypass -File yayin-hazirla.ps1
+#   Real launch:  powershell -NoProfile -ExecutionPolicy Bypass -File yayin-hazirla.ps1
+#   Preview only: powershell -NoProfile -ExecutionPolicy Bypass -File yayin-hazirla.ps1 -Taslak
 # Result: a fresh "yayin" folder that contains ONLY the files of the public site:
 #   index.html (= kb-toprak.html without Google Fonts links), gizlilik.html,
 #   manifest.webmanifest, sw.js, icons\*, _headers
 # Then drag-and-drop the "yayin" folder into Cloudflare Pages (see docs\YAYIN.md).
+# Launch guard: without -Taslak the script STOPS (exit 1, yayin\ is not created or changed) while
+#   - gizlilik.html still has the TASLAK banner or [bracket] placeholders (span class="ph"), or
+#   - ISLETME.whatsapp in kb-toprak.html is filled but not digits only (10-15 digits, country code).
+# An EMPTY ISLETME.whatsapp is only a warning (owner decision: filled later; the app hides the offer buttons).
+# With -Taslak it builds anyway, prints a warning and adds a red "Onizleme surumu" ribbon
+# (plus noindex) to yayin\index.html and yayin\gizlilik.html, so a draft is never mistaken for the real site.
 # Safety: this script deletes and recreates ONLY the "yayin" folder next to it.
 # NOTE: keep this file ASCII-only (Windows PowerShell 5.1 reads non-BOM files as ANSI).
+
+param([switch]$Taslak)
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $PSScriptRoot).Path.TrimEnd('\')
@@ -29,6 +38,68 @@ if ($missing.Count -gt 0) {
   Fail ("required file(s) missing: " + ($missing -join ', ') + "`n       (icons can be regenerated with tools\ikon-uret.ps1)")
 }
 
+# 1b) Launch guard (checked on the source files, before anything is written)
+$srcHtml = [IO.File]::ReadAllText((Join-Path $root 'kb-toprak.html'), [Text.Encoding]::UTF8)
+$srcPriv = [IO.File]::ReadAllText((Join-Path $root 'gizlilik.html'), [Text.Encoding]::UTF8)
+$problems = @()
+$warnings = @()
+if ($srcPriv -cmatch 'TASLAK') {
+  $problems += 'gizlilik.html still shows the "TASLAK" banner (remove it after the legal review).'
+}
+if ($srcPriv -match '\[Unvan\]|\[Adres\]|\[E-posta\]') {
+  $problems += 'gizlilik.html still has [Unvan] / [Adres] / [E-posta] placeholders.'
+}
+$ph = @([Text.RegularExpressions.Regex]::Matches($srcPriv, '<span class="ph">([^<]*)</span>') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
+if ($ph.Count -gt 0) {
+  $problems += ('gizlilik.html still has ' + $ph.Count + ' bracket placeholder(s): ' + ($ph -join ', '))
+}
+$isl = [Text.RegularExpressions.Regex]::Match($srcHtml, 'const ISLETME\s*=\s*\{[^}]*\}')
+if (-not $isl.Success) {
+  $problems += 'const ISLETME = { ... } not found in kb-toprak.html.'
+} else {
+  $wa = [Text.RegularExpressions.Regex]::Match($isl.Value, 'whatsapp\s*:\s*"([^"]*)"')
+  if (-not $wa.Success -or $wa.Groups[1].Value.Trim() -eq '') {
+    # Owner decision: WhatsApp may be filled later (the app hides the offer buttons while it is empty) -> warning only
+    $warnings += 'ISLETME.whatsapp in kb-toprak.html is empty -> the app hides the offer buttons until it is filled.'
+  } elseif ($wa.Groups[1].Value -notmatch '^\d{10,15}$') {
+    $problems += ('ISLETME.whatsapp must be digits only with country code (e.g. 905xxxxxxxxx), found: "' + $wa.Groups[1].Value + '"')
+  }
+}
+foreach ($w in $warnings) { Write-Host ("WARNING: " + $w) -ForegroundColor Yellow }
+if ($problems.Count -gt 0) {
+  if (-not $Taslak) {
+    Write-Host ""
+    Write-Host "ERROR: not ready for the real launch - nothing was built (yayin\ not created or changed):" -ForegroundColor Red
+    foreach ($p in $problems) { Write-Host ("  - " + $p) -ForegroundColor Red }
+    Write-Host "Fix the items above (see docs\YAYIN.md), or build a clearly marked preview with -Taslak." -ForegroundColor Red
+    exit 1
+  }
+  Write-Host ""
+  Write-Host "################################################################" -ForegroundColor Yellow
+  Write-Host "#  PREVIEW BUILD (-Taslak) - NOT THE REAL SITE                 #" -ForegroundColor Yellow
+  Write-Host "#  A red 'Onizleme surumu' ribbon is added to every page.       #" -ForegroundColor Yellow
+  Write-Host "#  Do NOT announce this address to farmers.                    #" -ForegroundColor Yellow
+  Write-Host "################################################################" -ForegroundColor Yellow
+  foreach ($p in $problems) { Write-Host ("  open: " + $p) -ForegroundColor Yellow }
+  Write-Host ""
+} elseif ($Taslak) {
+  Write-Host "note: all launch checks pass; -Taslak still marks this build as a preview." -ForegroundColor Yellow
+}
+
+# Preview marking (ASCII source; Turkish letters as HTML entities)
+$ribbon = '<div role="note" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;pointer-events:none;' +
+          'background:#B91C1C;color:#fff;font:700 13px/1.3 system-ui,sans-serif;text-align:center;padding:5px 8px;' +
+          'letter-spacing:.03em;box-shadow:0 2px 6px rgba(0,0,0,.3)">' +
+          '&Ouml;nizleme s&uuml;r&uuml;m&uuml; &mdash; ger&ccedil;ek yay&#305;n de&#287;ildir</div>'
+function Add-PreviewMark([string]$page, [string]$name) {
+  $re = New-Object Text.RegularExpressions.Regex('<body\b[^>]*>', 'IgnoreCase')
+  if (-not $re.IsMatch($page)) { Fail ("no <body> tag in " + $name + " - cannot add the preview ribbon") }
+  $page = $re.Replace($page, ('$0' + "`n" + $script:ribbon), 1)
+  $page = ([Text.RegularExpressions.Regex]'<title>').Replace($page, '<title>[&Ouml;nizleme] ', 1)
+  $page = ([Text.RegularExpressions.Regex]'(?i)</head>').Replace($page, '<meta name="robots" content="noindex, nofollow">' + "`n</head>", 1)
+  return $page
+}
+
 # 2) Recreate yayin\ (only that folder, never anything else)
 $resolvedOut = [IO.Path]::GetFullPath($out)
 if ($resolvedOut -ne ($root + '\yayin')) { Fail ("unexpected output path: " + $resolvedOut) }
@@ -37,16 +108,20 @@ New-Item -ItemType Directory -Path $resolvedOut | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $resolvedOut 'icons') | Out-Null
 
 # 3) index.html = kb-toprak.html without third-party font requests
-$html = [IO.File]::ReadAllText((Join-Path $root 'kb-toprak.html'), [Text.Encoding]::UTF8)
+$html = $srcHtml
 $before = $html.Length
 $html = [Text.RegularExpressions.Regex]::Replace($html, '(?im)^[ \t]*<link\b[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>[ \t]*\r?\n?', '')
 if ($html -match 'fonts\.googleapis\.com|fonts\.gstatic\.com') { Fail "Google Fonts reference still present in index.html" }
 if ($html -match '(?i)<(script|link|img|iframe)\b[^>]*\b(src|href)\s*=\s*"https?://') { Fail "index.html still loads an external resource (http/https src or href)" }
 if ($html.Length -eq $before) { Write-Host "note: no Google Fonts link found in kb-toprak.html (nothing removed)" -ForegroundColor Yellow }
+if ($Taslak) { $html = Add-PreviewMark $html 'index.html' }
 [IO.File]::WriteAllText((Join-Path $resolvedOut 'index.html'), $html, $utf8)
 
-# 4) Other files, copied as-is
-foreach ($f in @('gizlilik.html', 'manifest.webmanifest', 'sw.js')) {
+# 4) gizlilik.html (preview ribbon only with -Taslak), other files copied as-is
+$priv = $srcPriv
+if ($Taslak) { $priv = Add-PreviewMark $priv 'gizlilik.html' }
+[IO.File]::WriteAllText((Join-Path $resolvedOut 'gizlilik.html'), $priv, $utf8)
+foreach ($f in @('manifest.webmanifest', 'sw.js')) {
   Copy-Item -LiteralPath (Join-Path $root $f) -Destination (Join-Path $resolvedOut $f)
 }
 foreach ($f in @('icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.svg')) {
@@ -77,17 +152,7 @@ $headers = @(
 ) -join "`n"
 [IO.File]::WriteAllText((Join-Path $resolvedOut '_headers'), $headers, $utf8)
 
-# 6) Reminders (warnings only)
-$m = [Text.RegularExpressions.Regex]::Match($html, 'const ISLETME\s*=\s*\{[^}]*\}')
-if ($m.Success -and $m.Value -match 'whatsapp:\s*""') {
-  Write-Host "WARNING: ISLETME.whatsapp is empty -> the offer form cannot be sent. Fill ISLETME in kb-toprak.html before going live." -ForegroundColor Yellow
-}
-$priv = [IO.File]::ReadAllText((Join-Path $resolvedOut 'gizlilik.html'), [Text.Encoding]::UTF8)
-if ($priv -match '\[Unvan\]|\[Adres\]|\[E-posta\]') {
-  Write-Host "WARNING: gizlilik.html still has [Unvan]/[Adres]/[E-posta] placeholders (legal review pending)." -ForegroundColor Yellow
-}
-
-# 7) Summary
+# 6) Summary
 Write-Host ""
 Write-Host ("Publish folder: " + $resolvedOut) -ForegroundColor Green
 $files = Get-ChildItem -LiteralPath $resolvedOut -Recurse -File | Sort-Object FullName
@@ -101,4 +166,8 @@ Write-Host ("  {0} files, total {1:N0} bytes ({2:N1} KB)" -f $files.Count, $tota
 $expected = @('index.html', 'gizlilik.html', 'manifest.webmanifest', 'sw.js', '_headers') + @($required | Where-Object { $_ -like 'icons\*' })
 $absent = @($expected | Where-Object { -not (Test-Path -LiteralPath (Join-Path $resolvedOut $_) -PathType Leaf) })
 if ($absent.Count -gt 0) { Fail ("output incomplete: " + ($absent -join ', ')) }
-Write-Host "OK - upload the 'yayin' folder to Cloudflare Pages." -ForegroundColor Green
+if ($Taslak) {
+  Write-Host "PREVIEW build ready (-Taslak): pages carry the 'Onizleme surumu' ribbon. Use only for internal testing." -ForegroundColor Yellow
+} else {
+  Write-Host "OK - upload the 'yayin' folder to Cloudflare Pages." -ForegroundColor Green
+}

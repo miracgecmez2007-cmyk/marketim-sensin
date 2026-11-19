@@ -92,10 +92,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .num{font-variant-numeric:tabular-nums}
 .u-text{overflow-wrap:anywhere}
 .muted{color:var(--muted)}
-.caption{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+.caption{font-size:14px;color:var(--muted);line-height:1.5;margin:8px 0 0}
 
 /* Yazı ölçeği */
-.eyebrow{font:600 13px/1.3 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.eyebrow{font:600 14px/1.3 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
 .display{font-family:var(--font-display);font-weight:500;letter-spacing:-.01em;font-size:36px;line-height:1.1;margin:6px 0 10px}
 .h1{font-family:var(--font-display);font-weight:500;letter-spacing:-.01em;font-size:28px;line-height:1.15;margin:6px 0 8px}
 .h2{font-family:var(--font-display);font-weight:500;letter-spacing:-.01em;font-size:22px;line-height:1.25;margin:0}
@@ -138,9 +138,11 @@ h1:focus-visible,h2:focus-visible{outline:2px solid var(--focus);outline-offset:
 select.inp{appearance:none;-webkit-appearance:none;background-image:var(--chev);background-repeat:no-repeat;background-position:right 12px center;background-size:18px;padding-right:40px}
 textarea.inp{min-height:96px;resize:vertical}
 .field-err{margin:0;color:var(--danger);font-size:14px;font-weight:500}
-.hint{margin:0;color:var(--muted);font-size:13px}
+.hint{margin:0;color:var(--muted);font-size:14px}
 .inp-unit{position:relative}
-.inp-unit .inp{padding-right:64px}
+.inp-unit .inp{padding-right:96px}
+.yprev{margin:0;font-size:14px;color:var(--ink-2);min-height:21px;font-variant-numeric:tabular-nums}
+.yprev.bad{color:var(--danger);font-weight:500}
 .inp-unit .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none}
 .inp-lg{min-height:56px;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
 .grid-2{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -156,10 +158,16 @@ textarea.inp{min-height:96px;resize:vertical}
 .brand-mark{width:30px;height:30px;border-radius:8px;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;flex:none}
 .brand-name{font-weight:600;font-size:16px;letter-spacing:.06em}
 .top-search{display:none}
-.top-offer{display:none}
+.top-offer{padding:0 12px}
+.app-foot{margin-top:48px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:14px;line-height:1.5}
+.app-foot p{margin:0 0 6px;max-width:72ch}
+.app-foot a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:3px}
+.contact-box{display:flex;flex-direction:column;gap:10px}
+.contact-box .kv{margin-top:4px}
+@media (max-width:420px){#syncChipTxt{display:none}.sync-chip{min-width:44px;justify-content:center}}
 main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--tabbar-h) + 40px + env(safe-area-inset-bottom,0px))}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--border)}
-.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;background:none;border:0;color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;cursor:pointer;padding:4px 2px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;background:none;border:0;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;cursor:pointer;padding:4px 2px}
 .tab[aria-current="page"],.tab.is-active{color:var(--primary)}
 .tab[aria-current="page"] span,.tab.is-active span{font-weight:600}
 .tab-plus .plus-circle{width:48px;height:48px;border-radius:9999px;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center}
@@ -183,8 +191,8 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .nav-item[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:inset 2px 0 0 var(--accent),var(--shadow-sm);border:1px solid var(--border)}
 .nav-item[aria-current="page"] .ic{color:var(--primary)}
 .side-bottom{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:12px;border-top:1px solid var(--border)}
-.side-note{font-size:13px;color:var(--muted);padding:8px 12px 0;line-height:1.45}
-.side-link{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:13px;font-weight:500;color:var(--ink-2);text-underline-offset:3px}
+.side-note{font-size:14px;color:var(--muted);padding:8px 12px 0;line-height:1.45}
+.side-link{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:500;color:var(--ink-2);text-underline-offset:3px}
 .side-link:hover{color:var(--ink)}
 .offer-priv{margin-top:2px;line-height:1.5}
 .offer-priv a{display:inline-block;padding:4px 0;font-weight:600;text-underline-offset:3px}
@@ -204,7 +212,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .ico-box{width:40px;height:40px;border-radius:var(--r-md);background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;flex:none}
 
 /* Rozetler */
-.badge{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:2px 10px;border-radius:9999px;font-size:13px;font-weight:600;line-height:1.2;border:1px solid var(--border);background:var(--bg-2);color:var(--ink-2);white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:2px 10px;border-radius:9999px;font-size:14px;font-weight:600;line-height:1.2;border:1px solid var(--border);background:var(--bg-2);color:var(--ink-2);white-space:nowrap}
 .b-success{background:var(--success-soft);color:var(--success-text);border-color:transparent}
 .b-warning{background:var(--warning-soft);color:var(--warning-text);border-color:transparent}
 .b-danger{background:var(--danger-soft);color:var(--danger-text);border-color:transparent}
@@ -241,7 +249,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .stat-label{grid-area:label}.stat-meta{grid-area:meta}.stat-value{grid-area:value}
 .stat-value{font-size:30px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .stat-label{font-size:14px;font-weight:600;color:var(--ink-2)}
-.stat-meta{font-size:13px;color:var(--muted)}
+.stat-meta{font-size:14px;color:var(--muted)}
 .glist{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm)}
 .glist li+li{border-top:1px solid var(--border)}
 .grow-btn{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 16px;background:none;border:0;text-align:left;cursor:pointer;color:var(--ink)}
@@ -291,9 +299,10 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .opt-radio{flex:none;width:22px;height:22px;border-radius:9999px;border:2px solid var(--border-strong);display:grid;place-items:center}
 .opt:has(input:checked) .opt-radio{border-color:var(--primary)}
 .opt:has(input:checked) .opt-radio::after{content:"";width:10px;height:10px;border-radius:9999px;background:var(--primary)}
+@media (min-width:1024px){.opts.four.five{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .opts.four .opt{min-height:64px;padding:12px}
 .opts.four .ico-box{display:none}
-.wz-nav{position:sticky;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px));z-index:5;display:flex;justify-content:space-between;gap:12px;margin-top:8px;padding:12px 0;background:var(--bg);border-top:1px solid var(--border)}
+.wz-nav{position:sticky;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px));z-index:5;display:flex;justify-content:space-between;gap:12px;margin-top:8px;padding:10px 0;background:var(--bg);border-top:1px solid var(--border)}
 .wz-nav .btn{flex:1}
 @media (min-width:640px){.wz-nav .btn{flex:0 0 auto;min-width:140px}}
 @media (min-width:1024px){.wz-nav{bottom:0}}
@@ -304,7 +313,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .profile{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0 0}
 @media (min-width:640px){.profile{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .profile div{min-width:0}
-.profile dt{font-size:13px;color:var(--muted);font-weight:600}
+.profile dt{font-size:14px;color:var(--muted);font-weight:600}
 .profile dd{margin:0;font-size:15px}
 .steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .steps li{display:flex;gap:14px;padding:16px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface)}
@@ -319,32 +328,38 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 /* ===== Denemeler ===== */
 .tr-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media (min-width:768px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.metric.wide{grid-column:1/-1}
+.metric .m-unit{font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap}
+@media (min-width:768px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.metric.wide{grid-column:auto}}
+.tr-details{margin-top:0;padding:6px 20px 20px}
+.tr-details>summary{font-size:16px}
+.ci-wm{fill:var(--warning);fill-opacity:.2;font-size:60px;font-weight:700;letter-spacing:.2em;pointer-events:none}
+.next-line{margin-top:6px!important}
 .metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;min-width:0}
-.metric span{display:block;font-size:13px;color:var(--muted);font-weight:500}
+.metric span{display:block;font-size:14px;color:var(--muted);font-weight:500}
 .metric b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
 .ci-chart svg{width:100%;height:auto;display:block;font-family:var(--font-ui)}
 .ci-axis{stroke:var(--border-strong);stroke-width:1}
 .ci-zero{stroke:var(--ink);stroke-width:1.5}
-.ci-zero-txt{fill:var(--ink);font-size:13px;font-weight:600}
+.ci-zero-txt{fill:var(--ink);font-size:14px;font-weight:600}
 .ci-pos{--ci:var(--chart-kb)}.ci-neg{--ci:var(--danger)}.ci-unc{--ci:var(--warning)}
 .ci-band{fill:var(--ci);fill-opacity:.16;stroke:var(--ci);stroke-width:1.5}
 .ci-line{stroke:var(--ci);stroke-width:2}
 .ci-dot{fill:var(--ci);stroke:var(--surface);stroke-width:2}
-.ci-mean-txt{fill:var(--ci);font-size:13px;font-weight:600}
-.ci-lab{fill:var(--ink-2);font-size:13px}
-.ci-tick{fill:var(--muted);font-size:13px}
+.ci-mean-txt{fill:var(--ci);font-size:14px;font-weight:600}
+.ci-lab{fill:var(--ink-2);font-size:14px}
+.ci-tick{fill:var(--muted);font-size:14px}
 .ci-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:28px 16px;border:1px dashed var(--border-strong);border-radius:var(--r-md);color:var(--muted);font-size:14px}
 .ci-empty p{margin:0}
 .disclosure{margin-top:14px;border-top:1px solid var(--border);padding-top:6px}
 .disclosure summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;color:var(--primary);list-style:none}
 .disclosure summary::-webkit-details-marker{display:none}
 .disclosure summary .ic{transition:transform .15s var(--ease)}
-.disclosure[open] summary .ic{transform:rotate(180deg)}
+.disclosure[open]>summary .ic{transform:rotate(180deg)}
 .disclosure p{margin:0 0 8px;color:var(--ink-2);font-size:15px}
 .tbl-wrap{display:none}
 .tbl{width:100%;border-collapse:collapse;font-size:15px}
-.tbl th{text-align:left;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:12px 14px;border-bottom:1px solid var(--border-strong);background:var(--bg-2)}
+.tbl th{text-align:left;font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:12px 14px;border-bottom:1px solid var(--border-strong);background:var(--bg-2)}
 .tbl td{padding:8px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
 .tbl tr:last-child td{border-bottom:0}
 .tbl tr.row-sel td{background:var(--primary-soft)}
@@ -358,9 +373,9 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .mcard-title{font-weight:600;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .mcard-sub{font-size:14px;color:var(--muted)}
 .mcard-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.mcard-nums span{display:block;font-size:13px;color:var(--muted)}
+.mcard-nums span{display:block;font-size:14px;color:var(--muted)}
 .mcard-nums b{font-variant-numeric:tabular-nums;font-weight:600}
-@media (min-width:1024px){.tbl-wrap{display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm)}.mcards{display:none}}
+@media (min-width:1024px){.mcards-unit{display:none}.tbl-wrap{display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm)}.mcards{display:none}}
 
 /* ===== Harita ===== */
 .tm-ctl{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}
@@ -380,17 +395,17 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .tm-out{fill:none;stroke:var(--border-strong);stroke-width:1.4;pointer-events:none}
 .tm-l{font:600 8.5px var(--font-ui);fill:#15201A;opacity:.72;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .tm-nolabel .tm-l{display:none}
-.tm-tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border-strong);color:var(--ink);padding:8px 10px;border-radius:var(--r-md);font-size:13px;z-index:5;display:none;max-width:16rem;line-height:1.4}
+.tm-tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border-strong);color:var(--ink);padding:8px 10px;border-radius:var(--r-md);font-size:14px;z-index:5;display:none;max-width:16rem;line-height:1.4}
 .tm-tip .tc{color:var(--primary)}
 .tm-legend{margin-top:12px}
-.tm-lg{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);margin:4px 14px 4px 0}
+.tm-lg{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink-2);margin:4px 14px 4px 0}
 .tm-lg i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--border-strong)}
 .chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin:0 6px 6px 0;border-radius:9999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:14px;cursor:pointer}
 .chip:hover{border-color:var(--primary);background:var(--primary-soft)}
 .tm-info h3{font-family:var(--font-display);font-weight:500;font-size:24px;margin:10px 0 4px}
-.tm-info h4{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 6px}
+.tm-info h4{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 6px}
 .tm-info p{font-size:15px;color:var(--ink-2);margin:4px 0}
-.tm-badge{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:9999px;color:#15201A}
+.tm-badge{display:inline-block;font-size:14px;font-weight:600;padding:3px 10px;border-radius:9999px;color:#15201A}
 .tm-dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid var(--border-strong)}
 .tm-empty{text-align:center;padding:28px 8px;color:var(--ink-2)}
 .tm-empty .ico-box{margin:0 auto 10px;width:48px;height:48px}
@@ -407,13 +422,13 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 @media (min-width:640px){.art-grid,.prod-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1200px){.art-grid,.prod-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .art{display:flex;flex-direction:column;gap:12px}
-.art-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.art-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .art p.desc{margin:0;color:var(--ink-2);font-size:15px}
 .art-body p{margin:0 0 10px;color:var(--ink-2);font-size:15px}
 .art-note{padding:10px 14px;border-radius:var(--r-md);background:var(--warning-soft);color:var(--ink)!important;border:1px solid color-mix(in srgb,var(--warning) 30%,transparent)}
 .art-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:13px;color:var(--muted);background:var(--bg-2);padding:2px 8px;border-radius:var(--r-sm)}
+.tag{font-size:14px;color:var(--muted);background:var(--bg-2);padding:2px 8px;border-radius:var(--r-sm)}
 .faq{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
 .faq-item+.faq-item{border-top:1px solid var(--border)}
 .faq-q{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:56px;padding:12px 18px;background:none;border:0;text-align:left;font-weight:600;font-size:16px;cursor:pointer;color:var(--ink)}
@@ -436,7 +451,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .kv div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--border);flex-wrap:wrap}
 .kv dt{color:var(--muted);font-weight:500}
 .kv dd{margin:0;font-weight:500}
-.kv dd.empty-v{color:var(--muted);font-style:italic;font-weight:400}
+.kv dd a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}
 .about{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--ink-2)}
 .import-box{margin-top:14px}
 
@@ -454,7 +469,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .menu-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .menu-item{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 12px;border-radius:var(--r-md);border:0;background:none;color:var(--ink);text-decoration:none;font-size:16px;font-weight:500;cursor:pointer;text-align:left}
 .menu-item:hover{background:var(--bg-2)}
-.menu-item small{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.menu-item small{display:block;font-size:14px;color:var(--muted);font-weight:400}
 .form-stack{display:flex;flex-direction:column;gap:14px}
 .sheet-actions{display:flex;gap:10px;flex-wrap:wrap}
 .sheet-actions .btn{flex:1 1 140px}
@@ -494,10 +509,12 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .toast .t-act{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);background:transparent;color:var(--bg);font-weight:600;cursor:pointer;white-space:nowrap}
 .toast .t-act:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
 .toast .t-act:focus-visible{outline-color:var(--accent)}
+.toast.t-err{background:var(--surface);color:var(--danger-text);border:2px solid var(--danger);font-weight:600}
+.toast.t-err .t-act{color:var(--danger-text);border-color:var(--danger)}
 @media (min-width:1024px){.toast{bottom:24px;left:calc(50% + 124px)}}
 
 /* ===== Bulut: hesap, eşitleme, kurum ===== */
-.sync-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:0;padding:0 10px;border-radius:9999px;text-decoration:none;color:var(--ink-2);font-size:13px;font-weight:600;white-space:nowrap}
+.sync-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:0;padding:0 10px;border-radius:9999px;text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:600;white-space:nowrap}
 .sync-chip:hover{background:var(--bg-2);color:var(--ink)}
 .sync-chip span:last-child{overflow:hidden;text-overflow:ellipsis}
 .sync-dot{width:8px;height:8px;border-radius:9999px;background:var(--muted);flex:none}
@@ -565,7 +582,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
       <span class="spacer"></span>
       <a href="#/ayarlar" class="sync-chip" id="syncChip" hidden><span class="sync-dot" aria-hidden="true"></span><span id="syncChipTxt">Bu cihazda</span></a>
       <button type="button" class="icon-btn" data-act="theme-toggle" aria-label="Koyu temaya geç"></button>
-      <button type="button" class="btn btn-primary btn-sm top-offer" data-open="offer-modal">Teklif iste</button>
+      <button type="button" class="btn btn-primary btn-sm top-offer" data-open="offer-modal" data-offer hidden>Teklif iste</button>
     </header>
 
     <main id="main" tabindex="-1">
@@ -575,9 +592,9 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
         <header class="screen-head">
           <p class="eyebrow" id="ozDate"></p>
           <h1 class="display" id="ozGreet" data-focus tabindex="-1">İyi günler</h1>
-          <p class="lead">Bölgenize göre kural tabanlı öneri alın, yöntemi kendi tarlanızda eşleştirilmiş parsellerle test edin. Sonuçlar yalnızca girdiğiniz ölçümlerden hesaplanır.</p>
+          <p class="lead">Bölgenize göre kural tabanlı genel bilgi alın, yöntemi kendi tarlanızda yan yana parsel çiftleriyle test edin. Sonuçlar yalnızca girdiğiniz ölçümlerden hesaplanır.</p>
         </header>
-        <div class="oz-grid">
+        <div class="oz-grid" id="ozGrid">
           <div class="card next-card" id="ozNext"></div>
           <div class="stats" id="ozStats"></div>
         </div>
@@ -593,8 +610,12 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
           <div class="shortcuts">
             <a class="card click shortcut" href="#/harita"><span class="ico-box" data-ic="map"></span><span><b>Toprak haritası</b><span class="t">81 ilin genel toprak yapısı ve yaygın ürünleri.</span></span></a>
             <a class="card click shortcut" href="#/bilgi"><span class="ico-box" data-ic="book"></span><span><b>Bilgi Bankası</b><span class="t">Deneme yöntemi, hasat ölçümü ve mevzuat rehberleri.</span></span></a>
-            <a class="card click shortcut" href="#/urunler"><span class="ico-box" data-ic="box"></span><span><b>Ürünler</b><span class="t">Etiket dozu ve teklif bilgisi.</span></span></a>
+            <a class="card click shortcut" href="#/urunler"><span class="ico-box" data-ic="box"></span><span><b>Ürünler</b><span class="t">Katalog ve etiket bilgisi.</span></span></a>
           </div>
+        </section>
+        <section class="block" aria-labelledby="ozContactH" id="ozContact" hidden>
+          <div class="block-head"><h2 class="h2" id="ozContactH">İletişim / Biz kimiz</h2></div>
+          <div class="card contact-box" id="ozContactBody"></div>
         </section>
       </section>
 
@@ -603,7 +624,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
         <header class="screen-head">
           <p class="eyebrow">Kural tabanlı saha sihirbazı</p>
           <h1 class="h1" id="wzH" data-focus tabindex="-1">Saha Sihirbazı</h1>
-          <p class="lead">Beş kısa soruya yanıt verin; önceden yazılmış kurallar genel uygulama adımlarını, dikkat notlarını ve kontrollü deneme planını hazırlar. Toprak analizi ve uzman görüşünün yerini tutmaz.</p>
+          <p class="lead" id="wzLead">Beş kısa soruya yanıt verin; önceden yazılmış kurallar teşhis adımlarını, genel uygulama notlarını ve kontrollü deneme planını hazırlar. Toprak analizi ve uzman görüşünün yerini tutmaz.</p>
         </header>
         <div id="wzBody"></div>
       </section>
@@ -612,13 +633,14 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
       <section class="screen" data-screen="denemeler" aria-labelledby="trH" hidden>
         <header class="screen-head split">
           <div>
-            <p class="eyebrow">Eşleştirilmiş deneme analizi</p>
+            <p class="eyebrow">Parsel çifti karşılaştırması</p>
             <h1 class="h1" id="trH" data-focus tabindex="-1">Denemeler</h1>
-            <p class="lead">Kontrol ve KB parselinin verimini çift olarak girin. Her ürün ayrı değerlendirilir ve %95 güven aralığı (d̄ ± t·SE) hesaplanır.</p>
+            <p class="lead">Yan yana iki parselin (kontrol ve KB) verimini çift olarak girin. Her ürün ayrı değerlendirilir; sonuç yalnızca girdiğiniz ölçümlere dayanır.</p>
           </div>
           <button type="button" class="btn btn-primary" data-act="entry"><span data-ic="plus" data-size="18"></span>Yeni ölçüm</button>
         </header>
         <div class="tr-grid">
+          <div id="corruptBoxTr" hidden></div>
           <div id="scopeBox" class="field" hidden>
             <span class="lbl" id="scopeLbl">Gösterilen ölçümler</span>
             <div class="seg" role="group" aria-labelledby="scopeLbl">
@@ -640,21 +662,21 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
             <div><p class="band-text"><b>Örnek veri:</b> Bu sonuç ÖRNEK veri içeriyor; gerçek karar için kullanmayın.</p></div>
           </div>
           <div id="statBand" class="band" aria-live="polite"></div>
-          <div class="metrics">
-            <div class="metric"><span>Ortalama fark (d̄)</span><b id="mMeanDiff">-</b></div>
-            <div class="metric"><span>Standart sapma (s)</span><b id="mStdDev">-</b></div>
-            <div class="metric"><span>%95 alt sınır</span><b id="mCiLower">-</b></div>
-            <div class="metric"><span>%95 üst sınır</span><b id="mCiUpper">-</b></div>
-          </div>
-          <div class="card">
-            <div class="card-head"><h2 class="h3">Güven aralığı</h2><span class="badge num" id="nBadge">n = 0 ölçüm</span></div>
+          <details class="card disclosure tr-details" id="trDetails">
+            <summary><span data-ic="down" data-size="18"></span>Ayrıntılar</summary>
+            <div class="metrics" style="margin-top:8px">
+              <div class="metric"><span>Ortalama fark</span><b id="mMeanDiff">-</b></div>
+              <div class="metric"><span>Tarlalar arası değişkenlik</span><b id="mStdDev">-</b></div>
+              <div class="metric wide"><span>Fark büyük olasılıkla şu aralıkta</span><b id="mCiRange">-</b></div>
+            </div>
+            <div class="card-head" style="margin-top:18px"><h2 class="h3">Fark aralığı</h2><span class="badge num" id="nBadge">n = 0 parsel çifti</span></div>
             <div id="ciChart" class="ci-chart"></div>
-            <p class="caption">Yatay eksen: kg/dönüm fark (KB − Kontrol). Çubuk %95 aralığı, nokta ortalama farkı, kesikli çizgi sıfırı gösterir.</p>
+            <p class="caption">Yatay eksen: kg/dönüm fark (KB − kontrol). Çubuk farkın büyük olasılıkla bulunduğu aralığı (%95), nokta ortalama farkı, kesikli çizgi sıfırı gösterir.</p>
             <details class="disclosure">
               <summary><span data-ic="down" data-size="18"></span>Bu ne demek?</summary>
               <div id="ciExplain"></div>
             </details>
-          </div>
+          </details>
         </div>
         <section class="block" aria-labelledby="listH">
           <div class="block-head">
@@ -704,6 +726,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
           </div>
           <button type="button" class="btn btn-secondary" data-act="help"><span data-ic="chat" data-size="18"></span>Yardımcıya sor</button>
         </header>
+        <div class="band band-info slim" style="margin-bottom:20px"><span class="band-ico" data-ic="info"></span><div><p class="band-text" data-disclaimer></p></div></div>
         <div class="kb-tools">
           <div class="kb-search" role="search">
             <span data-ic="search" data-size="18"></span>
@@ -735,8 +758,10 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
         <header class="screen-head">
           <p class="eyebrow">Ürün kataloğu</p>
           <h1 class="h1" id="prH" data-focus tabindex="-1">Ürünler</h1>
-          <p class="lead">Etiket, kullanım ve fiyat bilgileri işletmeden gelir. Uygulamadan önce ürün etiketini okuyun; güncel fiyat için teklif isteyin.</p>
+          <p class="lead" id="prLead">Etiket, kullanım ve fiyat bilgileri işletmeden gelir. Uygulamadan önce ürün etiketini okuyun; güncel fiyat için teklif isteyin.</p>
         </header>
+        <div class="band band-info slim" style="margin-bottom:20px"><span class="band-ico" data-ic="info"></span><div><p class="band-text" data-disclaimer></p></div></div>
+        <div class="card contact-box" id="prContact" style="margin-bottom:20px" hidden></div>
         <div class="prod-grid" id="productsGrid"></div>
       </section>
 
@@ -768,6 +793,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
           <section class="card set-card" aria-labelledby="stDataH">
             <h2 class="h3" id="stDataH">Verilerim</h2>
             <p id="stDataInfo">Ölçümler yalnızca bu cihazda saklanır.</p>
+            <div id="corruptBoxSt" style="margin-bottom:14px" hidden></div>
             <div class="btn-row">
               <button type="button" class="btn btn-secondary btn-sm" data-act="csv"><span data-ic="download" data-size="18"></span>CSV indir</button>
               <button type="button" class="btn btn-secondary btn-sm" data-act="backup"><span data-ic="download" data-size="18"></span>JSON yedek indir</button>
@@ -777,13 +803,12 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
             <input type="file" id="importFile" accept="application/json,.json" hidden>
             <div id="importBox" class="import-box" aria-live="polite"></div>
           </section>
-          <section class="card set-card" aria-labelledby="stAcctH" id="acctCard">
+          <section class="card set-card" aria-labelledby="stAcctH" id="acctCard" hidden>
             <h2 class="h3" id="stAcctH" tabindex="-1">Hesap</h2>
             <div id="acctBody"></div>
           </section>
-          <section class="card set-card" aria-labelledby="stBizH">
+          <section class="card set-card" aria-labelledby="stBizH" id="bizCard" hidden>
             <h2 class="h3" id="stBizH">İşletme bilgisi</h2>
-            <p>Bu bilgiler dosyanın başındaki <b>ISLETME</b> bölümünden düzenlenir.</p>
             <dl class="kv" id="bizInfo"></dl>
           </section>
           <section class="card set-card" aria-labelledby="stAboutH">
@@ -792,7 +817,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
               <li>Saha Sihirbazı <b>kural tabanlıdır</b>: önceden yazılmış kurallarla genel öneri üretir; toprak analizi, ürün etiketi ve uzman görüşünün yerini tutmaz.</li>
               <li>Yardımcı <b>hazır yanıtlı</b> bir yardımcıdır; yalnızca önceden yazılmış konularda yanıt verir.</li>
               <li>Deneme sonuçları yalnızca girdiğiniz ölçümlere dayanır; hazır verim veya tasarruf oranı verilmez.</li>
-              <li id="aboutData"><b>Veriler bu cihazda kalır</b>: ölçümler tarayıcınızda saklanır, hiçbir sunucuya gönderilmez.</li>
+              <li id="aboutData">Verileriniz yalnızca bu cihazda saklanır.</li>
               <li>Harita il merkezlerinden türetilmiş <b>yaklaşık</b> bir şemadır; gerçek il sınırı değildir.</li>
             </ul>
             <div class="btn-row" style="margin-top:14px"><button type="button" class="btn btn-ghost btn-sm" data-act="onb-show">Tanıtımı yeniden göster</button><a class="btn btn-ghost btn-sm" href="gizlilik.html"><span data-ic="shield" data-size="18"></span>Gizlilik ve KVKK</a></div>
@@ -800,6 +825,10 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
         </div>
       </section>
 
+      <footer class="app-foot">
+        <p data-disclaimer></p>
+        <p><a href="gizlilik.html">Gizlilik ve KVKK</a></p>
+      </footer>
     </main>
   </div>
 
@@ -834,11 +863,11 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
     <div class="sheet-head"><h2 class="h3" id="moreH">Daha fazla</h2><button type="button" class="icon-btn" data-close-layer aria-label="Kapat" data-ic="x"></button></div>
     <ul class="menu-list">
       <li><a class="menu-item" href="#/bilgi"><span class="ico-box" data-ic="book"></span><span>Bilgi Bankası<small>Rehberler ve sıkça sorulan sorular</small></span></a></li>
-      <li><a class="menu-item" href="#/urunler"><span class="ico-box" data-ic="box"></span><span>Ürünler<small>Etiket dozu ve teklif</small></span></a></li>
+      <li><a class="menu-item" href="#/urunler"><span class="ico-box" data-ic="box"></span><span>Ürünler<small>Katalog ve etiket bilgisi</small></span></a></li>
       <li><a class="menu-item" href="#/sihirbaz"><span class="ico-box" data-ic="compass"></span><span>Saha Sihirbazı<small>Kural tabanlı öneri</small></span></a></li>
       <li><a class="menu-item" href="#/ayarlar"><span class="ico-box" data-ic="sliders"></span><span>Ayarlar<small>Tema, yedek, işletme bilgisi</small></span></a></li>
       <li><button type="button" class="menu-item" data-act="help"><span class="ico-box" data-ic="chat"></span><span>Yardımcı<small>Hazır yanıtlı yardımcı</small></span></button></li>
-      <li><button type="button" class="menu-item" data-open="offer-modal"><span class="ico-box" data-ic="send"></span><span>Teklif iste<small id="moreOfferSub">İşletmeye WhatsApp ile ulaşın</small></span></button></li>
+      <li data-offer hidden><button type="button" class="menu-item" data-open="offer-modal"><span class="ico-box" data-ic="send"></span><span>Teklif iste<small id="moreOfferSub">İşletmeye WhatsApp ile ulaşın</small></span></button></li>
     </ul>
   </div>
 </div>
@@ -849,20 +878,20 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="entryH">
     <div class="grip" aria-hidden="true"></div>
     <div class="sheet-head"><h2 class="h3" id="entryH">Yeni ölçüm</h2><button type="button" class="icon-btn" data-close-layer aria-label="Kapat" data-ic="x"></button></div>
-    <p class="sheet-sub">Bir eşleştirilmiş çift: aynı koşullardaki kontrol ve KB parseli.</p>
+    <p class="sheet-sub">Bir yan yana parsel çifti: aynı koşullardaki kontrol ve KB parseli.</p>
     <form id="entryForm" class="form-stack" novalidate>
       <div class="grid-2">
-        <div class="field"><label for="fCrop">Ürün</label><input id="fCrop" class="inp" maxlength="60" list="cropList" autocomplete="off" placeholder="Buğday" aria-describedby="fCropErr"><p class="field-err" id="fCropErr" hidden></p></div>
-        <div class="field"><label for="fVariety">Çeşit</label><input id="fVariety" class="inp" maxlength="60" autocomplete="off" placeholder="Flamura-85" aria-describedby="fVarietyErr"><p class="field-err" id="fVarietyErr" hidden></p></div>
-        <div class="field"><label for="fRegion">Bölge / İlçe</label><input id="fRegion" class="inp" maxlength="80" autocomplete="off" placeholder="Elazığ / Merkez" aria-describedby="fRegionErr"><p class="field-err" id="fRegionErr" hidden></p></div>
-        <div class="field"><label for="fSeason">Sezon / Yıl</label><input id="fSeason" class="inp" maxlength="40" autocomplete="off" placeholder="2026 Bahar" aria-describedby="fSeasonErr"><p class="field-err" id="fSeasonErr" hidden></p></div>
+        <div class="field"><label for="fCrop">Ürün</label><input id="fCrop" class="inp" maxlength="60" list="cropList" autocomplete="off" placeholder="örn. Buğday" aria-describedby="fCropErr"><p class="field-err" id="fCropErr" hidden></p></div>
+        <div class="field"><label for="fVariety">Çeşit (isteğe bağlı)</label><input id="fVariety" class="inp" maxlength="60" autocomplete="off" placeholder="örn. yerel çeşit" aria-describedby="fVarietyErr"><p class="field-err" id="fVarietyErr" hidden></p></div>
+        <div class="field"><label for="fRegion">Bölge / İlçe</label><input id="fRegion" class="inp" maxlength="80" autocomplete="off" placeholder="örn. Elazığ / Merkez" aria-describedby="fRegionErr"><p class="field-err" id="fRegionErr" hidden></p></div>
+        <div class="field"><label for="fSeason">Sezon / Yıl</label><input id="fSeason" class="inp" maxlength="40" autocomplete="off" placeholder="örn. 2026 Bahar" aria-describedby="fSeasonErr"><p class="field-err" id="fSeasonErr" hidden></p></div>
       </div>
       <datalist id="cropList"></datalist>
       <div class="num-pair">
-        <div class="field"><label for="fCtrl">Kontrol parseli</label><div class="inp-unit"><input id="fCtrl" class="inp inp-lg" type="text" inputmode="decimal" autocomplete="off" placeholder="420" aria-describedby="fCtrlErr fNumHint"><span class="unit">kg/da</span></div><p class="field-err" id="fCtrlErr" hidden></p></div>
-        <div class="field"><label for="fKb">KB parseli</label><div class="inp-unit"><input id="fKb" class="inp inp-lg" type="text" inputmode="decimal" autocomplete="off" placeholder="465" aria-describedby="fKbErr fNumHint"><span class="unit">kg/da</span></div><p class="field-err" id="fKbErr" hidden></p></div>
+        <div class="field"><label for="fCtrl">Kontrol parseli</label><div class="inp-unit"><input id="fCtrl" class="inp inp-lg" type="text" inputmode="decimal" autocomplete="off" placeholder="örn. 420" aria-describedby="fCtrlPrev fCtrlErr fNumHint"><span class="unit">kg/dönüm</span></div><p class="yprev" id="fCtrlPrev"></p><p class="field-err" id="fCtrlErr" hidden></p></div>
+        <div class="field"><label for="fKb">KB parseli</label><div class="inp-unit"><input id="fKb" class="inp inp-lg" type="text" inputmode="decimal" autocomplete="off" placeholder="örn. 465" aria-describedby="fKbPrev fKbErr fNumHint"><span class="unit">kg/dönüm</span></div><p class="yprev" id="fKbPrev"></p><p class="field-err" id="fKbErr" hidden></p></div>
       </div>
-      <p class="hint" id="fNumHint">Ondalık için virgül kullanabilirsiniz (ör. 420,5). Ürün, çeşit, bölge ve sezon bir sonraki ölçüm için hatırlanır.</p>
+      <p class="hint" id="fNumHint">Ondalık için virgül kullanın (örn. 420,5); binlik ayırıcı gerekmez (örn. 1250). Ürün, çeşit, bölge ve sezon bir sonraki ölçüm için hatırlanır.</p>
       <div id="entryMsg" class="band band-success slim" role="status" hidden></div>
       <div class="sheet-actions">
         <button type="submit" class="btn btn-primary" value="close">Kaydet</button>
@@ -900,7 +929,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
     <p class="sheet-sub" id="offerSub">Ürün etiket bilgisi, fiyat teklifi ve deneme talepleri için işletmeye ulaşın. Mesajınız WhatsApp'ta açılır; göndermeden önce kontrol edebilirsiniz.</p>
     <div id="offerWarn" class="band band-warning slim" role="alert" hidden style="margin-bottom:14px">
       <span class="band-ico" data-ic="alert"></span>
-      <div><p class="band-text">WhatsApp numarası henüz girilmedi; form gönderilemez.</p></div>
+      <div><p class="band-text">Bu form şu anda gönderilemiyor.</p></div>
     </div>
     <form id="offerForm" class="form-stack">
       <div class="field"><label for="oName">Ad Soyad / İşletme Unvanı</label><input id="oName" class="inp" placeholder="Ahmet Yılmaz (Yılmaz Tarım)" maxlength="100" required autocomplete="name"></div>
@@ -909,12 +938,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
         <div class="field"><label for="oCity">İl / İlçe</label><input id="oCity" class="inp" placeholder="Elazığ / Merkez" required maxlength="80"></div>
       </div>
       <div class="field"><label for="oProd">İlgilenilen ürün / konu</label>
-        <select id="oProd" class="inp">
-          <option value="KB Bio-Gel">KB Bio-Gel (Toprak Düzenleyici)</option>
-          <option value="KB Liquid Organic">KB Liquid Organic (Sıvı Organik Gübre)</option>
-          <option value="KB Nitro-Boost">KB Nitro-Boost (Biyolojik Aşılayıcı)</option>
-          <option value="Saha Analizi / Özel Önerilen Yöntem">Saha Analizi ve Özel Yöntem Desteği</option>
-        </select></div>
+        <select id="oProd" class="inp"></select></div>
       <div class="field"><label for="oDesc">Mesaj / Detaylar</label><textarea id="oDesc" rows="3" class="inp" placeholder="Arazim için fiyat teklifi ve deneme protokolü talep ediyorum..." required maxlength="1000"></textarea></div>
       <button type="submit" id="offerSubmit" class="btn btn-primary btn-block">WhatsApp ile gönder</button>
       <p class="hint offer-priv"><span id="offerPrivTxt">Gönder'e bastığınızda bilgileriniz WhatsApp üzerinden işletmeye iletilir.</span> Ayrıntı: <a href="gizlilik.html">Gizlilik ve KVKK</a></p>
@@ -935,9 +959,11 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 
 <script>
 // ===== İŞLETME BİLGİLERİ — LÜTFEN DOLDURUN =====
-// whatsapp: ülke koduyla, yalnızca rakam (ör. "905xxxxxxxxx"). Boş bırakılırsa teklif formu gönderilemez.
-// telefon, eposta, adres: doldurulursa Ayarlar > İşletme bilgisi bölümünde görünür; boş olanlar "henüz girilmedi" olarak gösterilir.
-const ISLETME = { ad: "KB TOPRAK", whatsapp: "", telefon: "", eposta: "", adres: "" };
+// whatsapp: ülke koduyla, yalnızca rakam (ör. "905xxxxxxxxx"). Boş bırakılırsa "Teklif iste" düğmeleri hiç gösterilmez
+//           (bulut bağlantısı kuruluysa teklif bulut üzerinden gönderilir).
+// unvan, il, adres, telefon, eposta: doldurulanlar Özet > İletişim kartında ve Ayarlar > İşletme bilgisi bölümünde görünür;
+//           boş olanlar hiç gösterilmez. Hiçbiri dolu değilse bu kartlar gizlenir.
+const ISLETME = { ad: "KB TOPRAK", unvan: "", il: "", whatsapp: "", telefon: "", eposta: "", adres: "" };
 
 // ===== BULUT BAĞLANTISI (Supabase) — İSTEĞE BAĞLI =====
 // url: Supabase proje adresi, ör. "https://abcdefghijkl.supabase.co" (Supabase paneli → Project Settings → API).
@@ -973,6 +999,41 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
+// Genel uyarı (alt bilgi, Bilgi Bankası, Ürünler)
+const DISCLAIMER = "Bu sayfadaki bilgiler geneldir; karar vermeden önce toprak analizi yaptırın ve ziraat mühendisinin görüşünü alın. Doz için ürün etiketi esastır.";
+// Deneme planı (sihirbaz sonucu, Bilgi Bankası, tanıtım)
+const TRIAL_PLAN = "Aynı tarlada yan yana 3 çift şerit: her çiftte bir kontrol, bir KB şeridi; hasatta her şeridin ortasından tartın.";
+
+// ===== İŞLETME İLETİŞİMİ VE TEKLİF ERİŞİMİ =====
+function bizVal(k) { const v = ISLETME[k]; return typeof v === "string" || typeof v === "number" ? String(v).trim() : ""; }
+function waNumber() { return bizVal("whatsapp").replace(/\D/g, ""); }
+// Teklif formu ancak gönderilebiliyorsa gösterilir (WhatsApp numarası veya bulut bağlantısı)
+function offerOn() { return !!waNumber() || !!cloudCfg(); }
+function telHref(v) { return "tel:" + v.replace(/[^\d+]/g, ""); }
+function hasContact() { return !!(bizVal("telefon") || bizVal("eposta")); }
+// Telefon / e-posta bağlantıları; hiçbiri yoksa boş metin
+function contactLinksHtml() {
+  const tel = bizVal("telefon"), mail = bizVal("eposta"), out = [];
+  if (tel) out.push(`<a class="btn btn-secondary btn-sm" href="${esc(telHref(tel))}">${icon("phone", 18)}<span class="u-text">${esc(tel)}</span></a>`);
+  if (mail) out.push(`<a class="btn btn-secondary btn-sm" href="${esc("mailto:" + mail)}">${icon("mail", 18)}<span class="u-text">${esc(mail)}</span></a>`);
+  return out.join("");
+}
+// "Teklif iste" yerine kullanılan iletişim kutusu; iletişim bilgisi yoksa hiçbir şey gösterilmez
+function contactBoxHtml(lead) {
+  const links = contactLinksHtml();
+  if (!links) return "";
+  return `<p style="margin:0"><b>İletişim</b>${lead ? ` · <span class="muted">${esc(lead)}</span>` : ""}</p><div class="btn-row">${links}</div>`;
+}
+function applyOfferUi() {
+  const on = offerOn();
+  document.querySelectorAll("[data-offer]").forEach(el => { el.hidden = !on; });
+  document.querySelectorAll("[data-disclaimer]").forEach(el => { el.textContent = DISCLAIMER; });
+  $("prLead").textContent = on
+    ? "Etiket, kullanım ve fiyat bilgileri işletmeden gelir. Uygulamadan önce ürün etiketini okuyun; güncel fiyat için teklif isteyin."
+    : "Etiket ve kullanım bilgileri işletmeden gelir. Uygulamadan önce ürün etiketini okuyun.";
+  const pc = $("prContact"), box = on ? "" : contactBoxHtml("Fiyat ve etiket bilgisi için işletmeye ulaşın");
+  pc.innerHTML = box; pc.hidden = !box;
+}
 
 // ===== İKONLAR (tek set, satır içi SVG) =====
 const IC = {
@@ -1017,6 +1078,8 @@ const IC = {
   coins: '<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/>',
   send: '<path d="M4 12 20 4l-6 16-3-7z"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
   clipboard: '<path d="M9 3.5h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M9 12h6M9 16h4"/>',
   shield: '<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
   scale: '<path d="M12 4v16M7 20h10M5 8h14"/><path d="m5 8-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>'
@@ -1050,9 +1113,9 @@ function wizardClassify(inp) {
     : c.includes("ayçiçeği") || c.includes("kanola") ? "yagli" : "diger";
   const irr = w.includes("damla") ? "damla" : w.includes("salma") || w.includes("karık") ? "salma"
     : w.includes("yağmurlama") ? "yagmur" : w.includes("kuru") ? "kuru" : "diger";
-  const ph = p.startsWith("alkalin") ? "alkalin" : p.startsWith("asidik") ? "asidik"
-    : p.startsWith("nötr") ? "notr" : "bilinmiyor";
-  const soil = s.includes("kumlu") ? "kumlu" : s.includes("ağır killi") ? "agir"
+  const ph = p.startsWith("hafif alkali") ? "hafifAlkali" : p.startsWith("alkali") ? "alkalin"
+    : p.startsWith("asidik") ? "asidik" : p.startsWith("nötr") ? "notr" : "bilinmiyor";
+  const soil = s.includes("bilmiyorum") ? "bilinmiyor" : s.includes("kumlu") ? "kumlu" : s.includes("ağır killi") ? "agir"
     : s.includes("organik maddesi düşük") ? "kirecDusukOM" : s.includes("killi-tınlı") ? "killiTinli"
     : s.includes("organik maddesi iyi") ? "tinliIyi" : "diger";
   const ch = h.includes("su tutma") ? "su" : h.includes("gübre") || h.includes("azot") ? "gubre"
@@ -1061,40 +1124,60 @@ function wizardClassify(inp) {
   return { climate, crop, irr, ph, soil, ch };
 }
 
-// Ürün eşleştirme kuralları: puan + "Neden" açıklaması
-const WIZ_PRODUCT_RULES = [
-  { p: "KB Bio-Gel", pts: 2, when: c => c.ch === "su", why: i => "Saha sorunu: " + i.challenge },
-  { p: "KB Bio-Gel", pts: 1, when: c => c.soil === "kumlu", why: i => "Toprak: " + i.soil },
-  { p: "KB Bio-Gel", pts: 1, when: c => c.soil === "agir", why: i => "Toprak: " + i.soil },
-  { p: "KB Bio-Gel", pts: 1, when: c => c.irr === "kuru", why: i => "Sulama: " + i.irr },
-  { p: "KB Nitro-Boost", pts: 2, when: c => c.ch === "gubre", why: i => "Saha sorunu: " + i.challenge },
-  { p: "KB Nitro-Boost", pts: 1, when: c => c.ch === "gubre" && (c.crop === "tahil" || c.crop === "misir"), why: i => "Ürün: " + i.crop },
-  { p: "KB Liquid Organic", pts: 2, when: c => c.ch === "stres" || c.ch === "don" || c.ch === "yorgunluk", why: i => "Saha sorunu: " + i.challenge },
-  { p: "KB Liquid Organic", pts: 1, when: c => c.soil === "kirecDusukOM", why: i => "Toprak: " + i.soil },
-  { p: "KB Liquid Organic", pts: 1, when: c => c.crop === "sebze" || c.crop === "bagmeyve", why: i => "Ürün: " + i.crop }
-];
-function wizardProduct(inp, c) {
-  const score = {}, why = {};
-  ["KB Bio-Gel", "KB Liquid Organic", "KB Nitro-Boost"].forEach(n => { score[n] = 0; why[n] = []; });
-  WIZ_PRODUCT_RULES.forEach(r => { if (r.when(c)) { score[r.p] += r.pts; why[r.p].push(r.why(inp)); } });
-  const best = Object.keys(score).reduce((a, b) => score[b] > score[a] ? b : a);
-  return { name: best, why: why[best].length ? why[best] : ["Seçilen saha sorunu için genel öneri"] };
+// (1) Önce teşhis: girdilere göre somut teşhis adımları (ürün önerisi değil)
+function wizardDiagnosis(c) {
+  const soilTxt = c.soil === "bilinmiyor" ? " Toprak yapısını bilmediğiniz için bünyeyi (kum-kil oranı) de ekletin." : "";
+  const out = [{
+    t: "Toprak analizi yaptırın",
+    d: (c.ph === "bilinmiyor" ? "pH'ı bilmediğiniz için ilk adım budur. " : "") +
+      "Analizde pH, kireç, organik madde ve tuzluluk (EC) değerlerini isteyin." + soilTxt +
+      (c.ph === "bilinmiyor" ? "" : " Son analiz 3–4 yıldan eskiyse yenileyin.")
+  }];
+  const byCh = {
+    su: { t: "Kuruma nedenini not edin", d: "Toprak yapısı ve organik madde suyu tutmayı etkiler. Bir iki hafta boyunca sulama aralığını, süresini ve toprağın kaç günde kuruduğunu yazın; analiz sonucuyla birlikte değerlendirin." },
+    gubre: { t: "Gübre kayıtlarını çıkarın", d: "Son iki sezonda hangi gübreden ne kadar verdiğinizi yazın. Gübre miktarını değiştirmeden önce analizle toprakta mevcut azot, fosfor ve potasyumu öğrenin." },
+    stres: { t: "Yaprak belirtisinin fotoğrafını çekin", d: "Sararan ve sağlıklı yaprakları aynı ışıkta, üstten ve alttan çekin; bitkinin tamamını ve kökünü de fotoğraflayın. Sararmanın genç mi yaşlı yapraklarda mı başladığını not edin. Neden besin eksikliği, su fazlası / azlığı, hastalık veya zararlı olabilir." },
+    don: { t: "Zararı ve tarihleri kaydedin", d: "Don olan geceleri ve sonrasındaki belirtileri tarihleriyle yazın; birkaç tomurcuk ve çiçeği kesip içini kontrol edin ve fotoğraflayın. Meteoroloji uyarılarını takip edin." },
+    yorgunluk: { t: "Ekim nöbeti ve verim kayıtlarını çıkarın", d: "Son 3–5 yılda tarlada ne ekildiğini ve aldığınız verimi yazın. Aynı ürünün üst üste ekilmesi ve organik madde düşüklüğü verim durgunluğunun yaygın nedenlerindendir." }
+  };
+  if (byCh[c.ch]) out.push(byCh[c.ch]);
+  if ((c.ph === "alkalin" || c.ph === "hafifAlkali" || c.soil === "kirecDusukOM") && c.ch !== "stres")
+    out.push({ t: "Yapraklara bakın", d: "Genç yapraklarda damarlar yeşil kalırken arası sararıyorsa demir veya çinko alımı zorlaşıyor olabilir; fotoğrafını çekin ve analizde mikro besinleri de isteyin." });
+  out.push({ t: "Uzman görüşü alın", d: "Analiz sonucunu ve fotoğrafları ziraat mühendisinize veya il / ilçe tarım müdürlüğüne gösterin; uygulama kararını birlikte verin." });
+  return out;
 }
 
-// Ek notlar (pH, ürün, sulama, iklim, toprak, sorun)
+// (3) "Denemek isterseniz": katalogdaki kullanım alanı kullanıcının durumuyla ilgili olan ürünler.
+// Çare / çözüm olarak sunulmaz; yalnızca kontrollü deneme seçeneği olarak gösterilir.
+const WIZ_TRY = [
+  { p: "KB Bio-Gel", use: "toprak düzenleyici; toprağa uygulanır",
+    why: c => c.ch === "su" ? "Seçtiğiniz konu toprağın su tutmasıyla ilgili."
+      : ["kumlu", "agir", "kirecDusukOM"].includes(c.soil) ? "Seçtiğiniz toprak yapısı toprak düzenleme konusuyla ilgili." : "" },
+  { p: "KB Liquid Organic", use: "sıvı organik gübre; yapraktan veya damla ile",
+    why: c => c.soil === "kirecDusukOM" ? "Organik maddesi düşük bir toprak seçtiniz."
+      : c.ch === "yorgunluk" ? "Verim durgunluğu ve organik madde yönetimi konusunu seçtiniz." : "" },
+  { p: "KB Nitro-Boost", use: "biyolojik aşılayıcı; toprağa veya sulama suyuyla",
+    why: c => c.ch === "gubre" ? "Gübre ve azot yönetimi konusunu seçtiniz." : "" }
+];
+function wizardTry(c) {
+  return WIZ_TRY.map(r => ({ name: r.p, use: r.use, why: r.why(c) })).filter(r => r.why);
+}
+
+// (2) Genel iyi uygulama notları (pH, ürün, sulama, iklim, toprak, sorun)
 const WIZ_NOTES = [
-  { k: "pH", when: c => c.ph === "alkalin", t: "Alkalin pH: kireçli / yüksek pH'lı topraklarda demir ve çinko alımı zorlaşabilir; yapraklarda sararma (Fe/Zn kloroz) riski vardır. Karar için toprak analizi yaptırın." },
-  { k: "pH", when: c => c.ph === "asidik", t: "Asidik pH: kireçleme gerekip gerekmediğini ve miktarını toprak analizi sonucuna göre belirleyin." },
+  { k: "pH", when: c => c.ph === "alkalin", t: "Alkali pH (8,0 üstü): kireçli / yüksek pH'lı topraklarda demir ve çinko alımı zorlaşabilir; yapraklarda sararma (kloroz) görülebilir. Karar için toprak analizi yaptırın." },
+  { k: "pH", when: c => c.ph === "hafifAlkali", t: "Hafif alkali pH (7,5–8,0): kireç oranına bağlı olarak demir ve çinko alımı zorlaşabilir; analizle kireç ve mikro besinleri kontrol edin." },
+  { k: "pH", when: c => c.ph === "asidik", t: "Asidik pH (6,5 altı): kireçleme gerekip gerekmediğini ve miktarını toprak analizi sonucuna göre belirleyin." },
   { k: "pH", when: c => c.ph === "bilinmiyor", t: "pH bilinmiyor: herhangi bir uygulamadan önce toprak analizi yaptırın (pH, kireç, organik madde, tuzluluk)." },
-  { k: "pH", when: c => c.ph === "notr", t: "Nötr pH: çoğu bitki besini için uygun aralıktır; birkaç yılda bir toprak analiziyle takip edin." },
+  { k: "pH", when: c => c.ph === "notr", t: "Nötr pH (6,5–7,5): çoğu bitki besini için uygun aralıktır; birkaç yılda bir toprak analiziyle takip edin." },
   { k: "Ürün", when: c => c.crop === "tahil", t: "Tahıl: kardeşlenme dönemi gözlem ve besleme için kritik dönemdir." },
   { k: "Ürün", when: c => c.crop === "bagmeyve", t: "Bağ / meyve: çiçeklenme dönemini ve geç don riskini takip edin; çiçeklenmede uygulama yapmadan önce etiketi kontrol edin." },
   { k: "Ürün", when: c => c.crop === "sebze", t: "Sebze: dikim sonrası ilk haftalar kök gelişimi ve fide tutması için kritiktir." },
-  { k: "Ürün", when: c => c.crop === "misir", t: "Mısır: 4-6 yaprak dönemi gelişim takibi ve besleme için önemli bir dönemdir." },
-  { k: "Ürün", when: c => c.crop === "yagli", t: "Ayçiçeği / kanola: ekim zamanı ve toprak nemi çıkışı belirler; çıkışı iki parselde karşılaştırın." },
+  { k: "Ürün", when: c => c.crop === "misir", t: "Mısır: 4–6 yaprak dönemi gelişim takibi ve besleme için önemli bir dönemdir." },
+  { k: "Ürün", when: c => c.crop === "yagli", t: "Ayçiçeği / kanola: ekim zamanı ve toprak nemi çıkışı belirler; çıkışı şeritler arasında karşılaştırın." },
   { k: "Sulama", when: c => c.irr === "kuru", t: "Kuru tarım: uygulamaları yağış sonrası, toprak tavda iken planlayın; anız / malç bırakma ve gereksiz toprak işlemeden kaçınma ile toprak nemini koruyun." },
-  { k: "Sulama", when: c => c.irr === "damla", t: "Damla sulama: filtre ve damlatıcıları düzenli kontrol edin; uygulamadan sonra hattı temiz suyla yıkayın." },
-  { k: "Sulama", when: c => c.irr === "salma", t: "Salma / karık: su dağılımı parsel başı ile sonu arasında farklı olabilir; deneme parsellerini aynı sulama düzeninde seçin." },
+  { k: "Sulama", when: c => c.irr === "damla", t: "Damla sulama: filtre ve damlatıcıları düzenli kontrol edin; hatta bir şey verdiyseniz ardından hattı temiz suyla yıkayın." },
+  { k: "Sulama", when: c => c.irr === "salma", t: "Salma / karık: su dağılımı parsel başı ile sonu arasında farklı olabilir; deneme şeritlerini aynı sulama düzeninde seçin." },
   { k: "Sulama", when: c => c.irr === "yagmur", t: "Yağmurlama: rüzgârlı saatlerde dağılım bozulur; yapraktan uygulamaları sulamadan sonra, yapraklar kuruyunca planlayın." },
   { k: "İklim", when: c => c.climate === "karasal", t: "Karasal / Doğu iklimi: ilkbaharda geç don riski vardır; meteoroloji uyarılarını takip edin, don beklenen günlerde uygulama yapmayın." },
   { k: "İklim", when: c => c.climate === "sicak", t: "Sıcak iklim (Akdeniz / Güneydoğu): sıcak dönemde uygulamaları sabah erken veya akşam serin saatlerde yapın." },
@@ -1104,61 +1187,26 @@ const WIZ_NOTES = [
   { k: "Toprak", when: c => c.soil === "agir", t: "Ağır killi toprak: toprak işleme ve uygulama zamanını toprak nemine göre seçin; çok ıslak toprağa girmek sıkışmaya yol açar." },
   { k: "Toprak", when: c => c.soil === "kirecDusukOM", t: "Kireçli ve organik maddesi düşük toprak: organik madde yönetimi (ahır gübresi, yeşil gübre, anız) toprak yapısı için önemlidir; mikro besin eksikliğini analizle kontrol edin." },
   { k: "Sorun", when: c => c.ch === "don", t: "Don riskini hiçbir ürün tek başına ortadan kaldırmaz; çeşit seçimi ve don uyarılarının takibi esastır." },
-  { k: "Sorun", when: c => c.ch === "gubre", t: "Kimyasal gübre miktarını değiştirmeden önce toprak analizi yaptırın; değişikliği önce deneme parselinde, kontrol parseliyle karşılaştırarak test edin." },
-  { k: "Sorun", when: c => c.ch === "stres", t: "Sararma ve zayıf kökün nedeni besin eksikliği, su fazlası / azlığı, hastalık veya zararlı olabilir; nedeni teşhis etmeden yapılan uygulamanın sonucu belirsiz kalır." },
+  { k: "Sorun", when: c => c.ch === "gubre", t: "Kimyasal gübre miktarını değiştirmeden önce toprak analizi yaptırın; değişikliği önce deneme şeridinde, kontrol şeridiyle karşılaştırarak test edin." },
+  { k: "Sorun", when: c => c.ch === "stres", t: "Nedeni teşhis etmeden yapılan uygulamanın sonucu belirsiz kalır; önce teşhis adımlarını tamamlayın." },
   { k: "Sorun", when: c => c.ch === "yorgunluk", t: "Verim durgunluğunda ekim nöbeti (münavebe) ve toprak analizi ilk değerlendirilecek konulardır." }
 ];
 function wizardNotes(c) {
   return WIZ_NOTES.filter(n => n.when(c)).map(n => ({ k: n.k, t: n.t }));
 }
 
-// 3 adım: hazırlık (ürüne göre), uygulama (sulama x ürün), takip (ürün/bitki dönemine göre)
-const WIZ_PREP = {
-  "KB Bio-Gel": "Ekim / dikim öncesi toprak hazırlığında ürünü etikette belirtilen şekilde kök bölgesine uygulayın; uygulamadan önce toprak tavını kontrol edin.",
-  "KB Liquid Organic": "Bitkinin gelişim dönemini belirleyin; ürünü etiketteki karışım ve seyreltme talimatına göre uygulama günü hazırlayın.",
-  "KB Nitro-Boost": "Biyolojik ürünü etiketteki saklama koşullarında tutun; karışımı uygulama günü hazırlayın ve etikette uyumsuz belirtilen ürünlerle karıştırmayın."
-};
-const WIZ_APPLY = {
-  damla: {
-    "KB Bio-Gel": "Damla hattından verilecekse etiketteki talimata uyun; filtreyi kontrol edin ve sulama programını toprak nemini izleyerek ayarlayın.",
-    "KB Liquid Organic": "Damla hattı ile veya yapraktan uygulayın; damla ile verirken sulamanın son bölümünde verip hattı temiz suyla yıkayın.",
-    "KB Nitro-Boost": "Damla hattı ile kök bölgesine verin; uygulamadan sonra hattı temiz suyla yıkayın."
-  },
-  salma: {
-    "KB Bio-Gel": "Ürünü sulama öncesi toprağa karıştırarak uygulayın; salma / karık suyunun parsel boyunca eşit dağıldığını kontrol edin.",
-    "KB Liquid Organic": "Yapraktan uygulayın veya etikette izin veriliyorsa sulama suyuyla verin; salma sulamada eşit dağılım zor olduğundan yapraktan uygulama daha kontrollüdür.",
-    "KB Nitro-Boost": "Ekimle birlikte toprağa veya ilk sulama suyuyla verin; suyun parsel boyunca eşit dağıldığını kontrol edin."
-  },
-  yagmur: {
-    "KB Bio-Gel": "Ürünü toprağa uygulayıp ardından hafif bir yağmurlama ile toprağa karışmasını sağlayın.",
-    "KB Liquid Organic": "Yapraktan uygulamayı yağmurlamadan sonra, yapraklar kuruduğunda yapın; uygulamadan hemen sonra sulama yapmayın.",
-    "KB Nitro-Boost": "Toprağa uygulayıp ardından hafif sulama ile kök bölgesine inmesini sağlayın."
-  },
-  kuru: {
-    "KB Bio-Gel": "Uygulamayı ekimle birlikte, yağış sonrası toprak tavda iken toprağa yapın.",
-    "KB Liquid Organic": "Yapraktan, serin saatlerde ve yağış beklenmeyen bir günde uygulayın; zamanı yağış sonrası bitkinin aktif geliştiği döneme denk getirin.",
-    "KB Nitro-Boost": "Ekimle birlikte, toprak tavda iken veya etkili bir yağıştan sonra toprağa uygulayın."
-  }
-};
+// Deneme şeritlerinde ürüne göre takip
 const WIZ_FOLLOW = {
-  tahil: "Kardeşlenme döneminde bitki sıklığını ve rengini iki parselde karşılaştırın; hasatta parsellerin iç alanından örnek tartım alın.",
-  misir: "4-6 yaprak döneminde gelişimi iki parselde karşılaştırın; hasatta iç sıralardan örnek tartım alın.",
-  sebze: "Dikim sonrası ilk haftalarda fide tutmasını ve gelişimi izleyin; hasat boyunca iki parselin ürününü ayrı tartın.",
-  bagmeyve: "Çiçeklenme ve meyve tutumu döneminde iki parseli karşılaştırın; hasatta aynı sayıda ağaç / omca üzerinden tartım alın.",
-  yagli: "Çiçeklenme döneminde gelişimi iki parselde karşılaştırın; hasatta parsellerin iç alanından örnek tartım alın.",
-  diger: "Gelişimi iki parselde aynı günlerde gözleyin; hasatta parsellerin iç alanından örnek tartım alın."
+  tahil: "Kardeşlenme döneminde bitki sıklığını ve rengini şerit çiftlerinde karşılaştırın.",
+  misir: "4–6 yaprak döneminde gelişimi şerit çiftlerinde karşılaştırın; tartımı iç sıralardan alın.",
+  sebze: "Dikim sonrası ilk haftalarda fide tutmasını izleyin; hasat boyunca her şeridin ürününü ayrı tartın.",
+  bagmeyve: "Çiçeklenme ve meyve tutumu döneminde şeritleri karşılaştırın; tartımı her şeritte aynı sayıda ağaç / omca üzerinden alın.",
+  yagli: "Çiçeklenme döneminde gelişimi şerit çiftlerinde karşılaştırın.",
+  diger: "Gelişimi şeritlerde aynı günlerde gözleyin."
 };
-function wizardSteps(c, product) {
-  const apply = (WIZ_APPLY[c.irr] || WIZ_APPLY.damla)[product];
-  return [
-    { t: "Hazırlık", d: WIZ_PREP[product] },
-    { t: "Uygulama", d: apply },
-    { t: "Takip", d: WIZ_FOLLOW[c.crop] || WIZ_FOLLOW.diger }
-  ];
-}
 
-// Seçenek listeleri: v = kurallarda kullanılan değer (Faz 0 ile aynı), t = kart başlığı, h = açıklama, i = ikon.
-// Sıra önemlidir: haritadan aktarımda toprak (SOIL.w) ve ürün (PR[4]) dizin olarak kullanılır.
+// Seçenek listeleri: v = kurallarda kullanılan değer, t = kart başlığı, h = açıklama, i = ikon.
+// Sıra önemlidir: haritadan aktarımda toprak (SOIL.w) ve ürün (PR[4]) dizin olarak kullanılır; yeni seçenekler sona eklenir.
 const REGION_OPTS = [
   { v: "Elazığ / Karasal İklim (Soğuk Kış, Sıcak-Kurak Yaz)", t: "Elazığ ve çevresi", h: "Karasal iklim: soğuk kış, sıcak-kurak yaz" },
   { v: "İç Anadolu (Konya/Eskişehir) - Karasal İklim", t: "İç Anadolu", h: "Konya, Eskişehir · karasal iklim" },
@@ -1179,20 +1227,23 @@ const SOIL_OPTS = [
   { v: "Killi-Tınlı (Orta Ağır, Kireçli)", t: "Killi-tınlı", h: "Orta ağır, kireçli" },
   { v: "Kumlu-Tınlı (Hafif, Su Tutması Düşük)", t: "Kumlu-tınlı", h: "Hafif, su tutması düşük" },
   { v: "Ağır Killi (Su Geçirgenliği Az)", t: "Ağır killi", h: "Su geçirgenliği az" },
-  { v: "Kireçli ve Organik Maddesi Düşük (<%1.5)", t: "Kireçli, organik maddesi düşük", h: "Organik madde %1,5 altı" },
-  { v: "Tınlı-Organik Maddesi İyi (>%2.5)", t: "Tınlı, organik maddesi iyi", h: "Organik madde %2,5 üstü" }
+  { v: "Kireçli ve Organik Maddesi Düşük (<%1,5)", t: "Kireçli, organik maddesi düşük", h: "Organik madde %1,5 altı" },
+  { v: "Tınlı-Organik Maddesi İyi (>%2,5)", t: "Tınlı, organik maddesi iyi", h: "Organik madde %2,5 üstü" },
+  { v: "Bilmiyorum (toprak yapısı)", t: "Bilmiyorum", h: "Toprak analiziyle öğrenilir", i: "info" }
 ];
+// pH aralıkları boşluksuz: <6,5 · 6,5–7,5 · 7,5–8,0 · >8,0. Haritadan aktarımda SOIL.ph2 bu değerlerin başıyla eşleşir.
 const PH_OPTS = [
-  { v: "Alkalin / Yüksek pH (7.8 - 8.4)", t: "Alkalin", h: "pH 7,8 üstü" },
-  { v: "Nötr pH (6.8 - 7.4)", t: "Nötr", h: "pH 6,8 – 7,4" },
-  { v: "Asidik pH (< 6.2)", t: "Asidik", h: "pH 6,2 altı" },
-  { v: "Bilinmiyor / Analiz Yapılmadı", t: "Analiz yapılmadı", h: "Bilmiyorum" }
+  { v: "Asidik (6,5 altı)", t: "Asidik", h: "pH 6,5 altı" },
+  { v: "Nötr (6,5–7,5)", t: "Nötr", h: "pH 6,5–7,5" },
+  { v: "Hafif alkali (7,5–8,0)", t: "Hafif alkali", h: "pH 7,5–8,0" },
+  { v: "Alkali (8,0 üstü)", t: "Alkali", h: "pH 8,0 üstü" },
+  { v: "Analiz yaptırmadım", t: "Analiz yaptırmadım", h: "pH bilinmiyor" }
 ];
 const IRR_OPTS = [
   { v: "Damla Sulama Sistemi", t: "Damla sulama", i: "droplet" },
   { v: "Salma / Karık Sulama", t: "Salma / karık", i: "waves" },
   { v: "Yağmurlama Sulama", t: "Yağmurlama", i: "rain" },
-  { v: "Kuru Tarım (Sadece Yağış)", t: "Kuru tarım", h: "Yalnızca yağış", i: "sun" }
+  { v: "Kuru tarım (yalnızca yağış)", t: "Kuru tarım", h: "Yalnızca yağış", i: "sun" }
 ];
 const CHALLENGE_OPTS = [
   { v: "Su tutma kapasitesi düşük / Çabuk kuruyor", t: "Su tutma düşük", h: "Toprak çabuk kuruyor", i: "droplet" },
@@ -1201,6 +1252,8 @@ const CHALLENGE_OPTS = [
   { v: "İlkbahar geç donları / Sıcaklık dalgalanması", t: "Don ve sıcaklık stresi", h: "İlkbahar geç donları", i: "thermo" },
   { v: "Verim durgunluğu / Toprak yorgunluğu", t: "Toprak yorgunluğu", h: "Verim durgunluğu", i: "refresh" }
 ];
+// Kullanıcıya iç değer yerine seçenek başlığı gösterilir
+function optLabel(list, v) { const o = list.find(x => x.v === v); return o ? o.t + (o.h ? " (" + o.h + ")" : "") : String(v || ""); }
 
 // ===== t-DAĞILIMI (iki yönlü, %95) =====
 const T_CRIT = {
@@ -1212,6 +1265,7 @@ const T_CRIT = {
 };
 function getTCrit(df) {
   if (df <= 0) return 0;
+  if (df > 120) return 1.98; // büyük örneklemde tutucu değer
   if (T_CRIT[df]) return T_CRIT[df];
   const keys = Object.keys(T_CRIT).map(Number).sort((a, b) => a - b);
   for (let i = 0; i < keys.length - 1; i++) {
@@ -1225,41 +1279,43 @@ const CAT_LABELS = { metodoloji: "Deneme Metodolojisi", "üye": "Üye Rehberi", 
 const KB_ARTICLES = [
   {
     id: 1, cat: "metodoloji",
-    title: "Eşleştirilmiş Kontrol Deneme Tasarımı Esasları",
-    desc: "Toprak tipi, eğim ve sulama koşulları aynı olan iki komşu parselde yapılan karşılaştırmanın temel kuralları.",
-    tags: ["Eşleştirilmiş Deneme", "Deneme Tasarımı", "Metodoloji"],
+    title: "Yan Yana Parsel Çiftiyle Deneme Kurmanın Esasları",
+    desc: "Toprak tipi, eğim ve sulama koşulları aynı olan komşu şeritlerde yapılan karşılaştırmanın temel kuralları.",
+    tags: ["Parsel Çifti", "Deneme Tasarımı", "Metodoloji"],
     date: "2026-03-01",
     body: [
-      "Eşleştirilmiş denemede her ölçüm çifti, birbirine komşu ve koşulları benzer iki parselden oluşur: biri mevcut yönteminizle (kontrol), diğeri KB uygulamasıyla. İki parsel arasındaki tek fark denenen uygulama olmalıdır.",
-      "Parselleri seçerken toprak tipi, eğim, ön bitki, sulama ve gübreleme geçmişinin aynı olmasına dikkat edin. Ekim tarihi, çeşit, tohum miktarı ve diğer bakım işlemleri iki parselde aynı yapılmalıdır.",
-      "Analizde her çiftin farkı (KB − kontrol) kullanılır; böylece tarladan tarlaya değişen verim düzeyi karşılaştırmayı bozmaz. Yorum için en az 3, mümkünse daha fazla eşleştirilmiş çift gerekir ve farklı ürünler ayrı değerlendirilir.",
-      "Mümkünse hangi parselin uygulama alacağını kura ile belirleyin; böylece bilinçsiz seçim (ör. hep daha iyi görünen parseli seçmek) sonucu etkilemez."
+      "Önerilen plan: " + TRIAL_PLAN,
+      "Her parsel çifti, birbirine komşu ve koşulları benzer iki şeritten oluşur: biri mevcut yönteminizle (kontrol), diğeri KB uygulamasıyla. İki şerit arasındaki tek fark denenen uygulama olmalıdır.",
+      "Şeritleri seçerken toprak tipi, eğim, ön bitki, sulama ve gübreleme geçmişinin aynı olmasına dikkat edin. Ekim tarihi, çeşit, tohum miktarı ve diğer bakım işlemleri iki şeritte aynı yapılmalıdır.",
+      "Analizde her çiftin farkı (KB − kontrol) kullanılır; böylece tarladan tarlaya değişen verim düzeyi karşılaştırmayı bozmaz. Sonuç için aynı üründe en az 3 parsel çifti gerekir ve farklı ürünler ayrı değerlendirilir.",
+      "Mümkünse hangi şeridin uygulama alacağını kura ile belirleyin; böylece bilinçsiz seçim (örn. hep daha iyi görünen şeridi seçmek) sonucu etkilemez."
     ]
   },
   {
     id: 2, cat: "metodoloji",
-    title: "%95 Güven Aralığı (d̄ ± t·SE) Nasıl Yorumlanır?",
-    desc: "Eşleştirilmiş farkların güven aralığı sıfırı (0) kapsadığında neden verim farkı iddia edilemez?",
-    tags: ["İstatistik", "Güven Aralığı", "t-Testi"],
+    title: "Denemeler Ekranındaki Sonuç Nasıl Okunur?",
+    desc: "“Fark büyük olasılıkla şu aralıkta” bilgisi sıfırı (0) kapsadığında neden net bir fark söylenemez?",
+    tags: ["İstatistik", "Güven Aralığı", "Sonuç Okuma"],
     date: "2026-02-25",
     body: [
-      "Her çiftin farkı d = KB − kontrol olarak hesaplanır. d̄ farkların ortalaması, s ise standart sapmasıdır. Standart hata SE = s / √n ve aralık d̄ ± t·SE ile bulunur; t değeri ölçüm sayısına (n − 1 serbestlik derecesi) bağlıdır.",
-      "Aralığın tamamı sıfırın üzerindeyse, bu ölçümlerde KB parseli ortalama olarak daha yüksek verim vermiştir. Tamamı sıfırın altındaysa KB parseli ortalama olarak daha düşük verim vermiştir.",
-      "Aralık sıfırı kapsarsa fark gösterilemez: gerçek fark olumlu da olumsuz da olabilir. Bu, ürünün etkisiz olduğu anlamına gelmez; mevcut verilerin karar için yetmediğini gösterir. Daha fazla eşleştirilmiş ölçüm genellikle aralığı daraltır.",
-      "Sonuç yalnızca girilen ölçümleri temsil eder; başka yıl, bölge veya üründe aynı sonucun çıkacağı garanti edilemez."
+      "Her parsel çiftinde fark KB − kontrol olarak hesaplanır. Bu farkların ortalaması “Ortalama fark”tır. Farklar tarladan tarlaya ne kadar değişiyorsa “Tarlalar arası değişkenlik” o kadar büyüktür.",
+      "Uygulama, ortalama farkın etrafında farkın büyük olasılıkla bulunduğu bir aralık hesaplar. Aralığın tamamı sıfırın üzerindeyse bu ölçümlerde KB parseli daha yüksek çıkmıştır; tamamı sıfırın altındaysa daha düşük çıkmıştır.",
+      "Aralık sıfırı kapsarsa henüz net bir fark görünmüyor demektir: gerçek fark olumlu da olumsuz da olabilir. Bu, ürünün etkisiz olduğu anlamına gelmez; mevcut ölçümlerin karar için yetmediğini gösterir. Parsel çifti arttıkça aralık genellikle daralır.",
+      "Sonuç yalnızca girilen ölçümleri temsil eder; başka yıl, bölge veya üründe aynı sonucun çıkacağı garanti edilemez.",
+      "Teknik not: aralık, eşleştirilmiş t-testine dayanan %95 güven aralığıdır (ortalama fark ± t × standart hata)."
     ]
   },
   {
     id: 3, cat: "üye",
     title: "Saha Hasat Ölçümü Alırken Dikkat Edilecek Noktalar",
-    desc: "Kenar etkisinden (edge effect) kaçınarak parsellerin iç kısımlarından m² bazlı tartım alma kılavuzu.",
+    desc: "Tarla kenarından değil, parselin ortasından tartım alın: m² bazlı tartım kılavuzu.",
     tags: ["Saha Ölçümü", "Hasat", "Tartım"],
     date: "2026-02-10",
     body: [
-      "Parsel kenarları komşu alanlardan, yoldan veya sulama farkından etkilenir (kenar etkisi). Bu yüzden ölçümü parselin iç kısmından alın; her kenardan birkaç sıra veya 1–2 m içeride kalın.",
-      "İç alanda ölçüm alanını şerit metreyle belirleyin (ör. 10 m²) ve aynı büyüklükte birden fazla örnek alan seçin. Her örnek alanın ürününü ayrı biçip tartın, sonra ortalamasını alın.",
-      "Tartımı aynı terazi ile ve iki parselde aynı gün yapın; tane nemi gibi farkları not edin. Örnek alandan kg/dönüme çevirmek için: kg/dönüm = örnek kg × 1000 / örnek alan (m²).",
-      "Kontrol ve KB parselini aynı yöntemle ölçün ve her çifti Denemeler ekranına ayrı bir kayıt olarak girin."
+      "Şerit kenarları komşu alanlardan, yoldan veya sulama farkından etkilenir. Bu yüzden ölçümü şeridin ortasından alın; her kenardan birkaç sıra veya 1–2 m içeride kalın.",
+      "İç alanda ölçüm alanını şerit metreyle belirleyin (örn. 10 m²) ve aynı büyüklükte birden fazla örnek alan seçin. Her örnek alanın ürününü ayrı biçip tartın, sonra ortalamasını alın.",
+      "Tartımı aynı terazi ile ve iki şeritte aynı gün yapın; tane nemi gibi farkları not edin. Örnek alandan kg/dönüme çevirmek için: kg/dönüm = örnek kg × 1000 / örnek alan (m²).",
+      "Kontrol ve KB şeridini aynı yöntemle ölçün ve her çifti Denemeler ekranına ayrı bir kayıt olarak girin."
     ]
   },
   {
@@ -1277,37 +1333,47 @@ const KB_ARTICLES = [
   }
 ];
 
+// Teklif / iletişim yanıtı: form gönderilemiyorsa formdan söz edilmez
+function faqOfferAnswer() {
+  if (offerOn()) return "Fiyatlar ve güncel etiket bilgileri işletmeden teklif ile alınır. Teklif formu, mesajınızı işletmeye iletir; göndermeden önce kontrol edebilirsiniz.";
+  return "Fiyatlar ve güncel etiket bilgileri işletmeden alınır." + (hasContact() ? " İşletmenin telefon ve e-posta bilgisi Özet ekranındaki İletişim kartında yer alır." : "");
+}
 const FAQS = [
-  ["Saha Sihirbazı nasıl çalışır?", "Sihirbaz kural tabanlıdır: seçtiğiniz bölge, toprak yapısı, pH, ürün, sulama yöntemi ve saha sorununa göre önceden yazılmış kurallardan uygun ürün önerisini, uygulama adımlarını ve dikkat notlarını bir araya getirir. Sonucu garanti etmez; toprak analizi, ürün etiketi ve uzman görüşünün yerini tutmaz."],
-  ["Neden hazır verim oranı vermiyorsunuz?", "Verim; toprak, iklim, çeşit, sulama, bakım ve yıl koşullarına göre değişir. Sizin tarlanızda ölçülmemiş bir oran yanıltıcı olur. Bu yüzden sayfada hazır verim veya tasarruf oranı yoktur; sonuçlar yalnızca sizin girdiğiniz eşleştirilmiş ölçümlerden hesaplanır."],
-  ["%95 güven aralığı sıfırı kapsadığında ne anlama gelir?", "Güven aralığı sıfırı kapsıyorsa (örneğin −15 ile +30 kg/dönüm arası), gerçek farkın olumlu mu olumsuz mu olduğu bu verilerle ayırt edilemez. Bu durumda ürünün etkisi gösterilemez; daha fazla eşleştirilmiş ölçüm gerekir."],
-  ["Kaç ölçüm gerekir?", "Aynı ürün için en az 3 eşleştirilmiş ölçüm (kontrol + KB parseli çifti) gerekir. Farklı ürünler birlikte hesaplanmaz; her ürün ayrı analiz edilir."],
-  ["Verilerim nerede saklanıyor?", "Ölçümler yalnızca bu tarayıcıda (localStorage) saklanır ve hiçbir sunucuya gönderilmez. Yedek almak için Ayarlar'daki “CSV indir” veya “JSON yedek indir” düğmelerini kullanabilirsiniz."],
-  ["Ürün fiyatları ve teklif süreci nasıl işler?", "Fiyatlar ve güncel etiket bilgileri işletmeden teklif ile alınır. Teklif formu, mesajınızı işletmenin WhatsApp numarasına hazır metin olarak aktarır; göndermeden önce kontrol edebilirsiniz."]
+  ["Saha Sihirbazı nasıl çalışır?", "Sihirbaz kural tabanlıdır: seçtiğiniz bölge, toprak yapısı, pH, ürün, sulama yöntemi ve saha sorununa göre önceden yazılmış kurallardan önce teşhis adımlarını, ardından genel uygulama notlarını ve isterseniz küçük bir kontrollü deneme planını bir araya getirir. Sonucu garanti etmez; toprak analizi, ürün etiketi ve ziraat mühendisi görüşünün yerini tutmaz."],
+  ["Neden hazır verim oranı vermiyorsunuz?", "Verim; toprak, iklim, çeşit, sulama, bakım ve yıl koşullarına göre değişir. Sizin tarlanızda ölçülmemiş bir oran yanıltıcı olur. Bu yüzden sayfada hazır verim veya tasarruf oranı yoktur; sonuçlar yalnızca sizin girdiğiniz parsel çiftlerinden hesaplanır."],
+  ["Sonuç aralığı sıfırı kapsadığında ne anlama gelir?", "Aralık sıfırı kapsıyorsa (örneğin −15 ile +30 kg/dönüm arası), gerçek farkın olumlu mu olumsuz mu olduğu bu ölçümlerle ayırt edilemez. Henüz net bir fark görünmüyor demektir; daha çok parsel çifti gerekir."],
+  ["Kaç ölçüm gerekir?", "Aynı ürün için en az 3 parsel çifti (kontrol + KB) gerekir. Önerilen plan: " + TRIAL_PLAN + " Farklı ürünler birlikte hesaplanmaz; her ürün ayrı değerlendirilir."],
+  ["Verilerim nerede saklanıyor?", "Ölçümler yalnızca bu tarayıcıda saklanır ve hiçbir sunucuya gönderilmez. Verilerinizi Ayarlar'dan yedekleyebilirsiniz (dosyayı WhatsApp ile kendinize gönderebilirsiniz)."],
+  ["Ürün fiyatları ve teklif süreci nasıl işler?", faqOfferAnswer]
 ];
 
 // ===== ÜRÜN KATALOĞU =====
 // tescilNo: resmi kayıt / tescil numarası. Boşsa kartta rozet gösterilmez.
+// tag (kategori adı) uygulamanın her yerinde aynı kullanılır; resmi kayıt belgesindeki adla aynı olmalıdır.
 const PRODUCTS = [
   {
     name: "KB Bio-Gel", tag: "Toprak Düzenleyici", tescilNo: "",
     desc: "Jel yapılı toprak düzenleyici. Kullanım zamanı, dozu ve uygulama şekli ürün etiketine göre belirlenir.",
-    dose: "1.0 - 1.5 L / Dönüm",
-    features: ["Toprak düzenleyici", "Toprağa uygulanır", "Etiket talimatına göre kullanım"]
+    dose: "1,0–1,5 L/dönüm",
+    features: ["Toprağa uygulanır", "Etiket talimatına göre kullanım"]
   },
   {
     name: "KB Liquid Organic", tag: "Sıvı Organik Gübre", tescilNo: "",
     desc: "Sıvı organik gübre. İçerik, doz ve uygulama dönemi için ürün etiketini okuyun.",
-    dose: "2.0 - 2.5 L / Dönüm",
-    features: ["Sıvı organik gübre", "Yapraktan veya damla ile", "Gelişim döneminde uygulama"]
+    dose: "2,0–2,5 L/dönüm",
+    features: ["Yapraktan veya damla ile", "Gelişim döneminde uygulama"]
   },
   {
     name: "KB Nitro-Boost", tag: "Biyolojik Aşılayıcı", tescilNo: "",
     desc: "Mikrobiyal içerikli biyolojik aşılayıcı. Saklama ve uygulama koşulları ürün etiketinde belirtilir.",
-    dose: "1.0 L / Dönüm",
-    features: ["Biyolojik aşılayıcı", "Toprağa veya sulama suyuyla", "Saklama koşullarına dikkat"]
+    dose: "1,0 L/dönüm",
+    features: ["Toprağa veya sulama suyuyla", "Saklama koşullarına dikkat"]
   }
 ];
+// Doz satırı: katalog dozu yalnızca bilgi amaçlıdır
+function doseLineHtml(dose) {
+  return `<p class="dose-line u-text"><b>Bilgi amaçlı:</b> etikette yazan doz esastır${dose ? ` (katalogda: ${esc(dose)})` : ""}.</p>`;
+}
 
 // ===== SAHA DENEME VERİLERİ VE İSTATİSTİK =====
 const STORAGE_KEY = "kb_toprak_trials_v4";
@@ -1315,36 +1381,51 @@ const OLD_STORAGE_KEY = "kb_toprak_trials_v3";
 const LAST_KEY = "kb_toprak_last_entry";
 const THEME_KEY = "kb_toprak_theme";
 const ONB_KEY = "kb_toprak_onboarded_v1";
-// Eski sürümün otomatik eklediği örnek kayıtlar (taşımada "sample" olarak işaretlenir)
+const CORRUPT_PREFIX = STORAGE_KEY + "_bozuk_"; // okunamayan verinin ham kopyası: kb_toprak_trials_v4_bozuk_<zaman>
+const MAX_YIELD = 100000; // kg/dönüm; bulut sözleşmesiyle aynı sınır
+const TXT_MAX = { crop: 80, variety: 80, region: 120, season: 40 };
+const SAVE_ERR = "Kaydedilemedi: cihazın depolama alanı dolu veya kapalı. Verilerinizi Ayarlar'dan yedekleyin.";
+// Eski sürümün otomatik eklediği örnek kayıtlar (yalnızca v3 → v4 taşımasında "sample" olarak işaretlemek için; değiştirmeyin)
 const OLD_AUTO_SAMPLES = [
   ["Buğday", "Flamura-85", "Elazığ / Merkez", "2026 Bahar", 410, 455],
   ["Buğday", "Flamura-85", "Elazığ / Kovancılar", "2026 Bahar", 395, 430],
   ["Buğday", "Esperanza", "Malatya / Yazıhan", "2026 Bahar", 450, 485],
   ["Mısır", "Pioneer 1188", "Adana / Ceyhan", "2025 Yaz", 1250, 1310]
 ];
-// "Örnek veri yükle" ile eklenenler (Buğday n=5 olsun diye 2 kayıt daha)
-const SAMPLE_SET = OLD_AUTO_SAMPLES.concat([
-  ["Buğday", "Flamura-85", "Elazığ / Baskil", "2026 Bahar", 420, 438],
-  ["Buğday", "Esperanza", "Malatya / Battalgazi", "2026 Bahar", 430, 426]
-]);
+// "Örnek veri yükle" ile eklenen kurgusal kayıtlar: Buğday (n=5) sonucu bilerek "belirsiz" (aralık 0'ı kapsar),
+// Nohut (n=2) "yetersiz veri" çıkar. Gerçek çeşit, marka veya yer adı yoktur.
+const SAMPLE_SET = [
+  ["Buğday", "Örnek çeşit A", "Örnek köy 1", "Örnek sezon", 410, 428],
+  ["Buğday", "Örnek çeşit A", "Örnek köy 1", "Örnek sezon", 395, 389],
+  ["Buğday", "Örnek çeşit B", "Örnek köy 2", "Örnek sezon", 452, 474],
+  ["Buğday", "Örnek çeşit B", "Örnek köy 2", "Örnek sezon", 430, 418],
+  ["Buğday", "Örnek çeşit A", "Örnek köy 1", "Örnek sezon", 418, 427],
+  ["Nohut", "Örnek çeşit A", "Örnek köy 2", "Örnek sezon", 180, 192],
+  ["Nohut", "Örnek çeşit B", "Örnek köy 2", "Örnek sezon", 175, 171]
+];
+// Ölçüm formundaki ürün önerileri (serbest metin de girilebilir)
+const COMMON_CROPS = ["Buğday", "Arpa", "Mısır", "Ayçiçeği", "Şeker pancarı", "Pamuk", "Domates", "Patates", "Nohut", "Mercimek", "Üzüm", "Ceviz", "Elma", "Kayısı", "Fındık"];
 
 function newId() {
   return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
+// Metin alanları yalnızca metin veya sayı olabilir; nesne vb. boş metne çevrilir (zararlı JSON hata fırlatamaz)
+function txtField(v) { return typeof v === "string" || typeof v === "number" ? String(v) : ""; }
+function idOf(t) { return typeof t.id === "string" || typeof t.id === "number" ? String(t.id) : ""; }
 function isValidTrial(t) {
   return !!t && typeof t === "object" &&
     Number.isFinite(t.ctrl) && Number.isFinite(t.kb) && t.ctrl >= 0 && t.kb >= 0;
 }
 function normalizeTrial(t, used) {
-  let id = (typeof t.id === "string" || typeof t.id === "number") ? String(t.id) : "";
+  let id = idOf(t);
   if (!id || id.length > 64 || used.has(id)) id = newId(); // bulutta client_id en fazla 64 karakter
   used.add(id);
   const o = {
     id,
-    crop: String(t.crop == null ? "" : t.crop),
-    variety: String(t.variety == null ? "" : t.variety),
-    region: String(t.region == null ? "" : t.region),
-    season: String(t.season == null ? "" : t.season),
+    crop: txtField(t.crop),
+    variety: txtField(t.variety),
+    region: txtField(t.region),
+    season: txtField(t.season),
     ctrl: t.ctrl,
     kb: t.kb,
     sample: t.sample === true,
@@ -1378,23 +1459,50 @@ function isOldAutoSample(t) {
   } catch (e) {}
 })();
 
-function getStoredTrials() {
+// ----- Bozuk kayıt koruması -----
+// Kayıtlı veri JSON olarak okunamazsa ham metin bir kez ayrı anahtara kopyalanır ve kullanıcı uyarılır.
+// Kopya alınamadıysa (corruptFail) yeni kayıt yazılmaz; bozuk veri sessizce ezilmez.
+let corruptFail = false;
+function corruptKeys() {
+  const out = [];
   try {
-    const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    if (!Array.isArray(arr)) return [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(CORRUPT_PREFIX) === 0) out.push(k); }
+  } catch (e) {}
+  return out.sort();
+}
+function handleCorrupt(raw) {
+  if (corruptKeys().some(k => store.get(k) === raw)) { corruptFail = false; return; }
+  try { localStorage.setItem(CORRUPT_PREFIX + Date.now(), raw); corruptFail = false; }
+  catch (e) { corruptFail = true; }
+}
+
+function getStoredTrials() {
+  let raw;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { return []; }
+  if (raw === null) { corruptFail = false; return []; }
+  let arr;
+  try { arr = JSON.parse(raw); } catch (e) { arr = undefined; }
+  if (!Array.isArray(arr)) { handleCorrupt(raw); return []; }
+  corruptFail = false;
+  try {
     const used = new Set();
     const out = arr.filter(isValidTrial).map(t => normalizeTrial(t, used));
     // Eksik / tekrar eden kimlik yeniden üretildiyse kalıcı yap (silme kimliğe göre çalışır)
-    if (out.length !== arr.length || out.some((t, i) => String(arr[i].id) !== t.id)) saveTrials(out);
+    if (out.length !== arr.length || out.some((t, i) => idOf(arr[i]) !== t.id)) saveTrials(out);
     return out;
   } catch (e) {
     return [];
   }
 }
+// true: kaydedildi · false: kaydedilemedi (depolama dolu / kapalı ya da bozuk veri yedeklenemedi)
 function saveTrials(trials) {
+  if (corruptFail) return false;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(trials));
-  } catch (e) {}
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 function groupTrials(trials) {
   const map = new Map();
@@ -1418,25 +1526,44 @@ function computeStats(rows) {
   const state = lo > 0 ? "pos" : hi < 0 ? "neg" : "zero";
   return { state, n, mean, sd, lo, hi };
 }
+// Verim girişi: "1250", "1250,5", "1250.5"; nokta + tam 3 rakam (virgülsüz) binlik ayırıcıdır: "1.250" = 1250, "12.500" = 12500;
+// "1.250,5" = 1250,5. Belirsiz yazımlar ("1250.500", "1,250.5", "1.2.3") reddedilir.
 function parseYield(s) {
-  const v = String(s).trim().replace(/\s/g, "").replace(",", ".");
+  const v = String(s).replace(/[\s  ]/g, "");
   if (v === "") return { err: "empty" };
-  if (/^-/.test(v)) return { err: "neg" };
-  if (!/^\d+(\.\d+)?$/.test(v)) return { err: "nan" };
-  return { val: Number(v) };
+  if (/^[-−]/.test(v)) return { err: "neg" };
+  let num;
+  if (/^\d+$/.test(v)) num = v;
+  else if (/^\d+,\d+$/.test(v)) num = v.replace(",", ".");
+  else if (/^[1-9]\d{0,2}(\.\d{3})+,\d+$/.test(v)) num = v.replace(/\./g, "").replace(",", ".");
+  else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(v)) num = v.replace(/\./g, "");
+  else if (/^\d+\.\d+$/.test(v)) {
+    if (/\.\d{3}$/.test(v)) return { err: "amb" };
+    num = v;
+  } else if (/^[\d.,]+$/.test(v)) return { err: "amb" };
+  else return { err: "nan" };
+  const val = Number(num);
+  if (!Number.isFinite(val)) return { err: "nan" };
+  if (val > MAX_YIELD) return { err: "max" };
+  return { val };
 }
+const YIELD_MSGS = {
+  empty: "Verimi girin.", neg: "Verim negatif olamaz.", nan: "Geçerli bir sayı girin (örn. 420 veya 420,5).",
+  amb: "Bu yazım belirsiz. Binlik ayırıcı kullanmayın: örn. 1250 veya 1250,5 yazın.", max: "En fazla 100.000 kg/dönüm girilebilir."
+};
+function fmtYield(x) { return x.toLocaleString("tr-TR", { maximumFractionDigits: 2 }); }
 
 // CSV: noktalı virgül ayraçlı, UTF-8 BOM, virgüllü ondalık
 function csvCell(v) {
   let s = String(v);
-  if (/^[=+\-@]/.test(s)) s = "'" + s; // formül enjeksiyonunu önle
+  if (/^[\s]*[=+\-@]/.test(s)) s = "'" + s; // formül enjeksiyonunu önle (baştaki boşluk / sekme / satır başı dahil)
   return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 function csvNum(x) {
   return ((Math.round(x * 100) / 100) || 0).toLocaleString("tr-TR", { maximumFractionDigits: 2, useGrouping: false });
 }
 function buildCsv(trials) {
-  const lines = ["Ürün;Çeşit;Bölge;Sezon;Kontrol (kg/da);KB (kg/da);Fark (kg/da);Örnek"];
+  const lines = ["Ürün;Çeşit;Bölge;Sezon;Kontrol (kg/dönüm);KB (kg/dönüm);Fark (kg/dönüm);Örnek"];
   trials.forEach(t => lines.push([
     csvCell(t.crop), csvCell(t.variety), csvCell(t.region), csvCell(t.season),
     csvNum(t.ctrl), csvNum(t.kb), csvNum(t.kb - t.ctrl), t.sample ? "Evet" : "Hayır"
@@ -1457,15 +1584,38 @@ function downloadText(name, text, type) {
 function buildBackup(trials) {
   return JSON.stringify({ app: "KB TOPRAK", format: STORAGE_KEY, exportedAt: new Date().toISOString(), trials }, null, 2);
 }
-// Yedek dosyasını çözümle: yalnızca isValidTrial'dan geçen kayıtlar alınır
+// Yedek dosyasını çözümle: verim 0–100.000 kg/dönüm, metinler kırpılır; atlanan kayıtlar nedenleriyle sayılır
 function parseBackup(text) {
   let d;
   try { d = JSON.parse(text); } catch (e) { return { error: "Dosya okunamadı: geçerli bir JSON dosyası değil." }; }
-  const arr = Array.isArray(d) ? d : (d && Array.isArray(d.trials) ? d.trials : null);
+  const arr = Array.isArray(d) ? d : (d && typeof d === "object" && Array.isArray(d.trials) ? d.trials : null);
   if (!arr) return { error: "Bu dosya bir KB TOPRAK yedeği değil (ölçüm listesi bulunamadı)." };
-  const valid = arr.filter(isValidTrial);
-  if (!valid.length) return { error: "Dosyada geçerli ölçüm kaydı bulunamadı." };
-  return { valid, invalid: arr.length - valid.length };
+  const valid = [], why = { range: 0, nan: 0, noCrop: 0, notObj: 0 };
+  arr.forEach(t => {
+    if (!t || typeof t !== "object" || Array.isArray(t)) { why.notObj++; return; }
+    if (!Number.isFinite(t.ctrl) || !Number.isFinite(t.kb)) { why.nan++; return; }
+    if (t.ctrl < 0 || t.kb < 0 || t.ctrl > MAX_YIELD || t.kb > MAX_YIELD) { why.range++; return; }
+    const crop = txtField(t.crop).trim().slice(0, TXT_MAX.crop);
+    if (!crop) { why.noCrop++; return; }
+    const rec = {
+      crop, variety: txtField(t.variety).trim().slice(0, TXT_MAX.variety),
+      region: txtField(t.region).trim().slice(0, TXT_MAX.region), season: txtField(t.season).trim().slice(0, TXT_MAX.season),
+      ctrl: t.ctrl, kb: t.kb, sample: t.sample === true
+    };
+    if (idOf(t)) rec.id = idOf(t);
+    valid.push(rec);
+  });
+  const skipped = arr.length - valid.length;
+  if (!valid.length) return { error: "Dosyada geçerli ölçüm kaydı bulunamadı." + (skipped ? ` Atlanan ${skipped} kayıt: ${skipText(why)}.` : "") };
+  return { valid, skipped, why };
+}
+function skipText(why) {
+  const p = [];
+  if (why.range) p.push(`${why.range} tanesinde verim 0–100.000 kg/dönüm aralığının dışında`);
+  if (why.nan) p.push(`${why.nan} tanesinde verim sayı değil veya eksik`);
+  if (why.noCrop) p.push(`${why.noCrop} tanesinde ürün adı yok`);
+  if (why.notObj) p.push(`${why.notObj} tanesi ölçüm kaydı değil`);
+  return p.join("; ");
 }
 function readLast() {
   try { const o = JSON.parse(store.get(LAST_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; }
@@ -1555,10 +1705,15 @@ function closeLayer(restore) {
 function closeAllLayers() { while (layerStack.length) closeLayer(false); }
 
 // ===== TOAST ("Geri al" eylemli) =====
-let toastTimer = null;
-function toast(msg, action) {
+let toastTimer = null, toastOnHide = null;
+// opts.err: kırmızı hata bildirimi (daha uzun kalır) · opts.onHide: bildirim kapanınca / yenisiyle değişince çağrılır
+function toast(msg, action, opts) {
+  opts = opts || {};
   const t = $("toast");
   clearTimeout(toastTimer);
+  runToastOnHide();
+  t.classList.toggle("t-err", !!opts.err);
+  t.setAttribute("aria-live", opts.err ? "assertive" : "polite");
   t.innerHTML = "";
   const m = document.createElement("span");
   m.className = "t-msg";
@@ -1573,9 +1728,12 @@ function toast(msg, action) {
     t.appendChild(b);
   }
   t.hidden = false;
-  toastTimer = setTimeout(hideToast, action ? 5000 : 4000);
+  toastOnHide = opts.onHide || null;
+  toastTimer = setTimeout(hideToast, opts.err ? 9000 : action ? 6000 : 4000);
 }
-function hideToast() { clearTimeout(toastTimer); $("toast").hidden = true; }
+function runToastOnHide() { if (toastOnHide) { const f = toastOnHide; toastOnHide = null; f(); } }
+function hideToast() { clearTimeout(toastTimer); $("toast").hidden = true; runToastOnHide(); }
+function saveFailed() { toast(SAVE_ERR, null, { err: true }); }
 
 // ===== YÖNLENDİRME (#/rota) =====
 const NAV = [
@@ -1592,7 +1750,7 @@ const ROUTES = {
   denemeler: { title: "Denemeler", render: () => renderTrials() },
   harita: { title: "Harita", render: () => {} },
   bilgi: { title: "Bilgi Bankası", render: () => renderBilgi() },
-  urunler: { title: "Ürünler", render: () => { if (cloudCfg()) { renderProducts(); loadCloudProducts(); } } },
+  urunler: { title: "Ürünler", render: () => { renderProducts(); if (cloudCfg()) loadCloudProducts(); } },
   ayarlar: { title: "Ayarlar", render: () => renderSettings() }
 };
 function routeFromHash() {
@@ -1640,20 +1798,20 @@ function groupStatus(g) {
   const st = computeStats(g.rows);
   const out = [];
   if (st.state === "few") out.push(["Veri toplanıyor (n=" + st.n + ")", "badge"]);
-  else if (st.state === "pos") out.push(["Pozitif fark (n=" + st.n + ")", "badge b-success"]);
-  else if (st.state === "neg") out.push(["Negatif fark (n=" + st.n + ")", "badge b-danger"]);
-  else out.push(["Belirsiz (n=" + st.n + ")", "badge b-warning"]);
+  else if (st.state === "pos") out.push(["KB parseli daha yüksek çıktı (n=" + st.n + ")", "badge b-success"]);
+  else if (st.state === "neg") out.push(["KB parseli daha düşük çıktı (n=" + st.n + ")", "badge b-danger"]);
+  else out.push(["Henüz net fark yok (n=" + st.n + ")", "badge b-warning"]);
   if (g.rows.some(r => r.sample)) out.push(["ÖRNEK içeriyor", "badge b-sample"]);
   return out;
 }
 function nextStepFor(trials, groups) {
   if (!trials.length) return {
-    ic: "clipboard", title: "İlk ölçümünü gir",
-    text: "Yan yana iki parselin (kontrol ve KB) verimini girerek başlayın. Henüz deneme kurmadıysanız sihirbaz arazinize göre bir deneme planı çıkarır.",
-    acts: [{ act: "entry", label: "İlk ölçümünü gir", cls: "btn-primary" }, { act: "wizard-start", label: "Sihirbazı başlat", cls: "btn-secondary" }]
+    ic: "compass", title: "Nereden başlamalı?",
+    text: "5 kısa soruyla toprağınıza, sulamanıza ve ürününüze göre teşhis adımlarını, genel notları ve küçük bir deneme planını görün. Ölçümünüz varsa doğrudan girebilirsiniz.",
+    acts: [{ act: "wizard-start", label: "Tarlama uygun yöntemi bul (5 soru)", cls: "btn-primary" }, { act: "entry", label: "Ölçüm gir", cls: "btn-secondary" }]
   };
   if (trials.every(t => t.sample)) return {
-    ic: "alert", title: "Kendi ölçümünü gir",
+    ic: "alert", title: "Kendi ölçümünüzü girin",
     text: "Şu an yalnızca ÖRNEK veriler var. Örnek sonuçlar aracı denemek içindir, karar için kullanılmaz.",
     acts: [{ act: "entry", label: "Ölçüm gir", cls: "btn-primary" }, { act: "remove-samples", label: "Örnekleri kaldır", cls: "btn-secondary" }]
   };
@@ -1661,26 +1819,41 @@ function nextStepFor(trials, groups) {
   if (few) {
     const need = 3 - few.rows.length;
     return {
-      ic: "clock", title: `${few.label}: ${need} ölçüm daha`,
-      text: `${few.label} grubunda şu an n=${few.rows.length}. Güven aralığı için aynı üründe en az 3 eşleştirilmiş ölçüm gerekir.`,
+      ic: "clock", title: `${few.label}: ${need} parsel çifti daha`,
+      text: `Sonuç için aynı üründe en az 3 parsel çifti gerekiyor (şu an: ${few.rows.length}).`,
       acts: [{ act: "entry", crop: few.label, label: "Ölçüm ekle", cls: "btn-primary" }, { act: "group", key: few.key, label: "Grubu incele", cls: "btn-secondary" }]
     };
   }
   const unclear = groups.find(g => { const s = computeStats(g.rows).state; return s === "zero" || s === "flat"; });
   if (unclear) return {
-    ic: "info", title: `${unclear.label}: fark henüz belirsiz`,
-    text: "Güven aralığı sıfırı kapsıyor ya da hesaplanamıyor. Daha fazla eşleştirilmiş ölçüm genellikle aralığı daraltır.",
+    ic: "info", title: `${unclear.label}: henüz net bir fark yok`,
+    text: "Henüz net bir fark görünmüyor; daha çok parsel çifti gerekiyor. Parsel çifti arttıkça sonuç netleşir.",
     acts: [{ act: "entry", crop: unclear.label, label: "Ölçüm ekle", cls: "btn-primary" }, { act: "group", key: unclear.key, label: "Sonucu incele", cls: "btn-secondary" }]
   };
   const g = groups[0];
   return {
-    ic: "chart", title: "Sonuçlarını incele",
-    text: `Tüm ürün gruplarında en az 3 ölçüm var. ${g.label} grubunun güven aralığını Denemeler ekranında inceleyin.`,
+    ic: "chart", title: "Sonuçlarınızı inceleyin",
+    text: `Tüm ürünlerde en az 3 parsel çifti var. ${g.label} sonucunu Denemeler ekranında inceleyin.`,
     acts: [{ act: "group", key: g.key, label: "Sonuçları incele", cls: "btn-primary" }, { act: "entry", label: "Yeni ölçüm", cls: "btn-secondary" }]
   };
 }
 function actBtn(a) {
   return `<button type="button" class="btn ${a.cls}" data-act="${esc(a.act)}"${a.crop != null ? ` data-crop="${esc(a.crop)}"` : ""}${a.key != null ? ` data-key="${esc(a.key)}"` : ""}>${esc(a.label)}</button>`;
+}
+// Özet > İletişim / Biz kimiz: işletme adı ve en az bir iletişim alanı doluysa görünür
+function renderOzContact() {
+  const ad = bizVal("ad"), unvan = bizVal("unvan"), il = bizVal("il"), adres = bizVal("adres"), tel = bizVal("telefon"), mail = bizVal("eposta");
+  const show = !!ad && !!(unvan || il || adres || tel || mail);
+  $("ozContact").hidden = !show;
+  if (!show) { $("ozContactBody").innerHTML = ""; return; }
+  const rows = [["Unvan", unvan], ["İl", il], ["Adres", adres]].filter(r => r[1]);
+  const wa = waNumber();
+  const btns = contactLinksHtml() +
+    (wa ? `<a class="btn btn-secondary btn-sm" href="${esc("https://wa.me/" + wa)}" target="_blank" rel="noopener noreferrer">${icon("chat", 18)}WhatsApp</a>` : "") +
+    (offerOn() ? `<button type="button" class="btn btn-primary btn-sm" data-open="offer-modal">Teklif iste</button>` : "");
+  $("ozContactBody").innerHTML = `<h3 class="h3 u-text">${esc(ad)}</h3>
+    ${rows.length ? `<dl class="kv">${rows.map(r => `<div><dt>${esc(r[0])}</dt><dd class="u-text">${esc(r[1])}</dd></div>`).join("")}</dl>` : ""}
+    ${btns ? `<div class="btn-row">${btns}</div>` : ""}`;
 }
 function renderOzet() {
   const trials = getStoredTrials(), groups = groupTrials(trials);
@@ -1695,13 +1868,18 @@ function renderOzet() {
     <p class="u-text">${esc(ns.text)}</p>
     <div class="btn-row">${ns.acts.map(actBtn).join("")}</div>${cloudNudge()}`;
 
+  // Hiç ölçüm yokken sayı kutuları gösterilmez
+  const empty = !trials.length;
+  $("ozStats").hidden = empty;
+  $("ozGrid").style.gridTemplateColumns = empty ? "minmax(0,1fr)" : "";
   const full = groups.filter(g => g.rows.length >= 3).length;
   const samples = trials.filter(t => t.sample).length;
-  $("ozStats").innerHTML = [
-    ["Toplam ölçüm", trials.length, samples ? `${samples} tanesi örnek` : "eşleştirilmiş çift"],
+  $("ozStats").innerHTML = empty ? "" : [
+    ["Toplam ölçüm", trials.length, samples ? `${samples} tanesi örnek` : "yan yana parsel çifti"],
     ["Ürün grubu", groups.length, "ayrı hesaplanır"],
-    ["n ≥ 3 grup", full, "aralık hesaplanabilir"]
+    ["Sonuç çıkacak kadar ölçümü olan ürünler", full, "en az 3 parsel çifti"]
   ].map(s => `<div class="stat"><span class="stat-value">${esc(String(s[1]))}</span><span class="stat-label">${esc(s[0])}</span><span class="stat-meta">${esc(s[2])}</span></div>`).join("");
+  renderOzContact();
 
   if (!groups.length) {
     $("ozRecent").innerHTML = `<div class="empty"><span class="ico-box">${icon("chart", 24)}</span><p>Henüz deneme grubu yok. İlk ölçümünüzü girdiğinizde ürün grupları burada görünür.</p><button type="button" class="btn btn-secondary btn-sm" data-act="load-samples">Örnek veri ile dene</button></div>`;
@@ -1714,7 +1892,7 @@ function renderOzet() {
   $("ozRecent").innerHTML = `<ul class="glist">${recent.map(g => `
     <li><button type="button" class="grow-btn" data-act="group" data-key="${esc(g.key)}">
       <span class="ico-box">${icon("sprout", 20)}</span>
-      <span class="grow-main"><span class="grow-title u-text">${esc(g.label)}</span><span class="grow-sub">${esc(String(g.rows.length))} eşleştirilmiş ölçüm</span></span>
+      <span class="grow-main"><span class="grow-title u-text">${esc(g.label)}</span><span class="grow-sub">${esc(String(g.rows.length))} parsel çifti</span></span>
       <span class="grow-badges">${groupStatus(g).map(b => `<span class="${b[1]}">${esc(b[0])}</span>`).join("")}</span>
     </button></li>`).join("")}</ul>`;
 }
@@ -1725,6 +1903,20 @@ function regionOpts() { return wiz.mapRegion ? [wiz.mapRegion].concat(REGION_OPT
 function wzCanNext() {
   const s = wiz.step;
   return s === 1 ? !!wiz.region : s === 2 ? !!wiz.crop : s === 3 ? !!(wiz.soil && wiz.ph) : s === 4 ? !!wiz.irr : s === 5 ? !!wiz.challenge : false;
+}
+// Devam düğmesi kapalıyken nedeni düğmenin kendisinde yazar (ek satır yok: alt çubuk alçak kalır)
+function wzNextLabel() {
+  if (wzCanNext()) return wiz.step === 5 ? "Sonucu göster" : "Devam";
+  if (wiz.step === 3 && wiz.soil && !wiz.ph) return "pH seçin";
+  if (wiz.step === 3 && wiz.ph && !wiz.soil) return "Toprak yapısını seçin";
+  return "Bir seçenek seçin";
+}
+function updateWzNext() {
+  const n = $("wzNext");
+  if (!n) return;
+  const ok = wzCanNext();
+  n.disabled = !ok;
+  n.innerHTML = esc(wzNextLabel()) + (ok ? icon("right", 18) : "");
 }
 function optGroup(name, legend, opts, cur, defIcon, cls, showLegend) {
   return `<fieldset class="wz-fs"><legend class="${showLegend ? "wz-legend" : "sr-only"}">${esc(legend)}</legend>
@@ -1737,19 +1929,22 @@ function optGroup(name, legend, opts, cur, defIcon, cls, showLegend) {
 }
 function renderWizard(focusStep) {
   const body = $("wzBody");
+  clearTimeout(wzAdvT);
+  // Giriş paragrafı yalnızca ilk adımda gösterilir
+  $("wzLead").hidden = wiz.step !== 1;
   if (wiz.step > 5) {
     body.innerHTML = renderWizResult();
   } else {
     const s = wiz.step;
     let q = "", help = "", inner = "";
     if (s === 1) { q = "Araziniz hangi bölgede?"; help = "Bölge, iklime bağlı dikkat notlarını belirler."; inner = optGroup("region", q, regionOpts(), wiz.region, "pin", "three"); }
-    if (s === 2) { q = "Hangi ürünü yetiştiriyorsunuz?"; help = "Takip adımları ve ürün eşleştirmesi buna göre seçilir."; inner = optGroup("crop", q, CROP_OPTS, wiz.crop, "sprout", "three"); }
+    if (s === 2) { q = "Hangi ürünü yetiştiriyorsunuz?"; help = "Ürüne özel notlar ve deneme takibi buna göre seçilir."; inner = optGroup("crop", q, CROP_OPTS, wiz.crop, "sprout", "three"); }
     if (s === 3) {
-      q = "Toprağınız nasıl?"; help = "Toprak yapısını ve tahmini pH'ı seçin. Analiz yaptırmadıysanız “Analiz yapılmadı” seçeneğini işaretleyin.";
-      inner = optGroup("soil", "Toprak yapısı", SOIL_OPTS, wiz.soil, "layers", "three", true) + optGroup("ph", "Tahmini pH", PH_OPTS, wiz.ph, "beaker", "four", true);
+      q = "Toprağınız nasıl?"; help = "Toprak yapısını ve pH aralığını seçin. Bilmiyorsanız “Bilmiyorum” ve “Analiz yaptırmadım” seçeneklerini işaretleyin.";
+      inner = optGroup("soil", "Toprak yapısı", SOIL_OPTS, wiz.soil, "layers", "three", true) + optGroup("ph", "pH aralığı", PH_OPTS, wiz.ph, "beaker", "four five", true);
     }
-    if (s === 4) { q = "Sulama yönteminiz nedir?"; help = "Uygulama adımı sulama yöntemine göre değişir."; inner = optGroup("irr", q, IRR_OPTS, wiz.irr, "droplet", ""); }
-    if (s === 5) { q = "En büyük saha sorununuz ne?"; help = "Ürün eşleştirmesinde en çok ağırlığı bu seçim taşır."; inner = optGroup("challenge", q, CHALLENGE_OPTS, wiz.challenge, "target", "three"); }
+    if (s === 4) { q = "Sulama yönteminiz nedir?"; help = "Sulamaya bağlı genel notlar buna göre seçilir."; inner = optGroup("irr", q, IRR_OPTS, wiz.irr, "droplet", ""); }
+    if (s === 5) { q = "En büyük saha sorununuz ne?"; help = "Teşhis adımları bu seçime göre hazırlanır."; inner = optGroup("challenge", q, CHALLENGE_OPTS, wiz.challenge, "target", "three"); }
     const fromMap = wiz.fromMap && s >= 4 ? `
       <div class="band band-info slim" style="margin-bottom:18px"><span class="band-ico">${icon("map", 20)}</span>
         <div><p class="band-text"><b>Haritadan aktarıldı:</b> <span class="u-text">${esc(wiz.fromMap)}</span>. Bölge, ürün, toprak ve pH seçildi.
@@ -1765,65 +1960,112 @@ function renderWizard(focusStep) {
       ${inner}
       <div class="wz-nav">
         <button type="button" class="btn btn-secondary" data-act="wz-back"${s === 1 ? " disabled" : ""}>${icon("left", 18)}Geri</button>
-        <button type="button" class="btn btn-primary" data-act="wz-next" id="wzNext"${wzCanNext() ? "" : " disabled"}>${s === 5 ? "Öneriyi göster" : "Devam"}${icon("right", 18)}</button>
+        <button type="button" class="btn btn-primary" data-act="wz-next" id="wzNext"></button>
       </div>`;
+    updateWzNext();
   }
   if (focusStep) { const q = $("wzQ"); if (q) q.focus({ preventScroll: true }); $("wzH").scrollIntoView({ block: "start" }); }
 }
 function renderWizResult() {
   const inp = { region: wiz.region, soil: wiz.soil, ph: wiz.ph, crop: wiz.crop, irr: wiz.irr, challenge: wiz.challenge };
   const c = wizardClassify(inp);
-  const prod = wizardProduct(inp, c);
-  const info = PRODUCTS.find(p => p.name === prod.name);
-  const steps = wizardSteps(c, prod.name);
+  const diag = wizardDiagnosis(c);
   const notes = wizardNotes(c);
-  const prof = [["Bölge", inp.region], ["Ürün", inp.crop], ["Toprak", inp.soil], ["pH", inp.ph], ["Sulama", inp.irr], ["Sorun / hedef", inp.challenge]];
+  const tries = wizardTry(c);
+  const prods = currentProducts();
+  const prof = [["Bölge", optLabel(regionOpts(), inp.region)], ["Ürün", optLabel(CROP_OPTS, inp.crop)], ["Toprak", optLabel(SOIL_OPTS, inp.soil)],
+    ["pH", optLabel(PH_OPTS, inp.ph)], ["Sulama", optLabel(IRR_OPTS, inp.irr)], ["Sorun / hedef", optLabel(CHALLENGE_OPTS, inp.challenge)]];
+  const offer = offerOn();
+  const tryHtml = tries.length ? tries.map(t => {
+    const info = prods.find(p => p.name === t.name) || PRODUCTS.find(p => p.name === t.name) || {};
+    return `<div class="card" style="box-shadow:none">
+      <h4 class="h3 u-text" style="margin:0">${esc(t.name)}${info.tag ? ` <span class="muted" style="font-weight:400;font-size:15px">· ${esc(info.tag)}</span>` : ""}</h4>
+      <p style="margin:8px 0 0;color:var(--ink-2);font-size:15px"><b>Katalogdaki kullanım alanı:</b> ${esc(t.use)}. ${esc(t.why)}</p>
+      <p style="margin:8px 0 0;color:var(--ink-2);font-size:15px">Etiketinde bu kullanım alanı yazıyorsa, küçük bir alanda kontrollü deneme yapabilirsiniz. Bu bir çözüm önerisi değildir.</p>
+      <p class="dose-line" style="margin-top:10px"><b>Doz: ürün etiketi esastır</b>${info.dose ? ` (katalogda: ${esc(info.dose)})` : ""}.</p>
+      ${offer ? `<div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn-secondary btn-sm" data-open="offer-modal" data-prod="${esc(t.name)}">Teklif iste</button></div>` : ""}
+    </div>`;
+  }).join("") : `<p style="margin:0;color:var(--ink-2)">Seçimleriniz katalogdaki kullanım alanlarından biriyle doğrudan ilgili görünmüyor. Önce teşhis adımlarını tamamlayın; nedeni öğrendikten sonra ziraat mühendisinizle uygun uygulamayı değerlendirin.</p>`;
+  const contact = !offer && tries.length ? contactBoxHtml("Ürün ve etiket bilgisi için") : "";
   return `<div class="wz-result">
     <div class="wz-progress"><div class="wz-progress-top"><span class="wz-count">Sonuç</span><span class="wz-name">5 adım tamamlandı</span></div>
       <div class="wz-bar" aria-hidden="true"><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span></div></div>
     <div class="card result-main">
-      <div><span class="badge b-info">${icon("compass", 16)}Kurallara göre öneri</span></div>
-      <h2 class="h2" id="wzQ" tabindex="-1">${esc(prod.name)}</h2>
-      <p class="muted">${esc(info ? info.tag : "")}</p>
-      <p><b>Neden:</b> <span class="u-text">${prod.why.map(esc).join("; ")}</span></p>
-      <p class="dose-line"><b>Etiket dozu:</b> Etiketteki dozu esas alın (katalog: ${esc(info ? info.dose : "-")}).</p>
+      <div><span class="badge b-info">${icon("compass", 16)}Kural tabanlı öneri</span></div>
+      <h2 class="h2" id="wzQ" tabindex="-1">Önce teşhis, sonra küçük bir deneme</h2>
+      <p class="muted">Kural tabanlı öneri; genel bilgidir. Toprak analizi ve ziraat mühendisi görüşü alın.</p>
       <div class="btn-row" style="margin-top:6px">
-        <button type="button" class="btn btn-primary" data-act="go" data-route="denemeler">Deneme planı (Denemeler'e git)</button>
-        <button type="button" class="btn btn-secondary" data-open="offer-modal" data-prod="${esc(prod.name)}">Teklif iste</button>
+        <button type="button" class="btn btn-primary" data-act="wz-plan">Deneme planına git</button>
       </div>
+    </div>
+    <div><h3 class="h3">1. Önce teşhis</h3>
+      <ol class="steps">${diag.map((s, i) => `<li><span class="step-n">${i + 1}</span><div><b>${esc(s.t)}</b><p>${esc(s.d)}</p></div></li>`).join("")}</ol></div>
+    <div class="card"><h3 class="h3">2. Genel iyi uygulama notları</h3>
+      <ul class="notes">${notes.map(n => `<li><b>${esc(n.k)}:</b> ${esc(n.t)}</li>`).join("")}</ul></div>
+    <div class="card"><h3 class="h3">3. Denemek isterseniz</h3>
+      <div style="display:grid;gap:12px;margin-top:12px">${tryHtml}</div>
+      ${contact ? `<div class="contact-box" style="margin-top:14px">${contact}</div>` : ""}
+      <div class="card trial-box" id="wzPlan" tabindex="-1" style="margin-top:14px"><h4 class="h3" style="margin:0">Kontrollü deneme planı</h4>
+        <p><b>${esc(TRIAL_PLAN)}</b></p>
+        <p>Şeritlerde çeşit, ekim tarihi, sulama ve bakım aynı olsun; yalnızca denenen uygulama farklı olsun. Hangi şeridin KB olacağını kura ile seçin. ${esc(WIZ_FOLLOW[c.crop] || WIZ_FOLLOW.diger)}</p>
+        <p>Hasattan sonra her çifti Denemeler ekranına ayrı ölçüm olarak girin; sonuç için en az 3 parsel çifti gerekir.</p>
+        <div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn-secondary btn-sm" data-act="entry">Ölçüm gir</button></div></div>
     </div>
     <div class="card"><h3 class="h3">Saha profili</h3>
       <dl class="profile">${prof.map(p => `<div><dt>${esc(p[0])}</dt><dd class="u-text">${esc(p[1])}</dd></div>`).join("")}</dl></div>
-    <div><h3 class="h3">Uygulama adımları</h3>
-      <ol class="steps">${steps.map((s, i) => `<li><span class="step-n">${i + 1}</span><div><b>${esc(s.t)}</b><p>${esc(s.d)}</p></div></li>`).join("")}</ol></div>
-    <div class="card"><h3 class="h3">Seçimlerinize göre dikkat notları</h3>
-      <ul class="notes">${notes.map(n => `<li><b>${esc(n.k)}:</b> ${esc(n.t)}</li>`).join("")}</ul></div>
-    <div class="card trial-box"><h3 class="h3">Kontrollü deneme tasarımı</h3>
-      <p>Arazinizin <b>2 dönümlük</b> kısmını “Kontrol parseli” (mevcut yönteminiz), yanındaki eşdeğer <b>2 dönümlük</b> kısmını “KB uygulama parseli” olarak ayırın. Hasattan sonra iki parselin verimini Denemeler ekranına girin; en az 3 eşleştirilmiş ölçümle %95 güven aralığı hesaplanır.</p></div>
-    <p class="caption">Bu rapor önceden yazılmış kurallardan oluşur; sonucu garanti etmez. Toprak analizi, ürün etiketi ve il/ilçe tarım müdürlüğü görüşü esas alınmalıdır.</p>
+    <p class="caption">Bu rapor önceden yazılmış kurallardan oluşur; sonucu garanti etmez. Toprak analizi, ürün etiketi ve ziraat mühendisi / il-ilçe tarım müdürlüğü görüşü esas alınmalıdır.</p>
     <div class="btn-row">
       <button type="button" class="btn btn-ghost" data-act="wz-goto" data-step="1">${icon("left", 18)}Seçimleri değiştir</button>
       <button type="button" class="btn btn-ghost" data-act="wz-restart">${icon("refresh", 18)}Yeniden başla</button>
     </div>
   </div>`;
 }
+// Kart seçilince ~250 ms sonra sonraki adıma geçilir (fare / dokunma, Enter veya Boşluk ile).
+// Ok tuşlarıyla seçenekler arasında gezinmek otomatik geçiş yapmaz.
+let wzAdvT = null, wzPtr = 0, wzKey = false;
+const WZ_MAP_FIELDS = ["region", "crop", "soil", "ph"];
+function wzSet(t) {
+  const f = t.name.slice(3);
+  if (wiz[f] !== t.value && wiz.fromMap && WZ_MAP_FIELDS.includes(f)) wiz.fromMap = null; // haritadan gelen seçim değişti
+  wiz[f] = t.value;
+  updateWzNext();
+}
+function wzAutoAdvance() {
+  clearTimeout(wzAdvT);
+  if (!wzCanNext()) return;
+  const step = wiz.step;
+  wzAdvT = setTimeout(() => { if (wiz.step === step && wzCanNext() && currentRoute === "sihirbaz") { wiz.step++; renderWizard(true); } }, 250);
+}
+const isWzRadio = t => t && t.name && t.name.indexOf("wz-") === 0;
+$("wzBody").addEventListener("pointerdown", () => { wzPtr = Date.now(); });
+$("wzBody").addEventListener("click", e => {
+  const t = e.target;
+  // Zaten seçili karta yeniden dokunma: değişiklik olayı gelmez, yine de ilerle
+  if (isWzRadio(t) && Date.now() - wzPtr < 1500 && wiz[t.name.slice(3)] === t.value) wzAutoAdvance();
+});
+$("wzBody").addEventListener("keydown", e => {
+  const t = e.target;
+  if (!isWzRadio(t)) return;
+  if (e.key === "Enter") { e.preventDefault(); if (!t.checked) t.checked = true; wzSet(t); wzAutoAdvance(); }
+  else if (e.key === " ") { if (t.checked) { e.preventDefault(); wzAutoAdvance(); } else wzKey = true; }
+});
 $("wzBody").addEventListener("change", e => {
   const t = e.target;
-  if (!t.name || t.name.indexOf("wz-") !== 0) return;
-  wiz[t.name.slice(3)] = t.value;
-  const n = $("wzNext");
-  if (n) n.disabled = !wzCanNext();
+  if (!isWzRadio(t)) return;
+  wzSet(t);
+  if (wzKey || Date.now() - wzPtr < 1500) wzAutoAdvance();
+  wzKey = false;
 });
 function wizardStart() { wiz = Object.assign({}, WIZ_EMPTY); }
 // Haritadan aktarım: 1-3. adımlar seçilir, 4. adıma geçilir
 function wizardFromMap(p, r, s) {
   const mapOpt = { v: `${p[1]} / ${r.n} Bölgesi`, t: `${p[1]} (haritadan)`, h: `${r.n} · ${r.i.split(":")[0].split(";")[0]}`, i: "map" };
-  const ph = PH_OPTS.find(o => o.v.startsWith(s.ph2)) || PH_OPTS[3];
+  const ph = PH_OPTS.find(o => o.v.startsWith(s.ph2)) || PH_OPTS[4];
   const soil = SOIL_OPTS[s.w] || SOIL_OPTS[0];
   const crop = CROP_OPTS[p[4]] || CROP_OPTS[0];
   wiz = Object.assign({}, WIZ_EMPTY, {
     step: 4, mapRegion: mapOpt, region: mapOpt.v, soil: soil.v, crop: crop.v, ph: ph.v,
-    fromMap: `${p[1]} · ${crop.t} · ${soil.t} · ${ph.t}`
+    fromMap: `${p[1]} · ${crop.t} · ${soil.t} · pH ${ph.t.toLocaleLowerCase("tr")}`
   });
   go("sihirbaz");
   toast(`${p[1]} bilgileri aktarıldı. Sulama yöntemini ve ana sorunu seçin.`);
@@ -1831,6 +2073,39 @@ function wizardFromMap(p, r, s) {
 
 // ===== DENEMELER EKRANI =====
 const BAND = { few: ["neutral", "clock"], flat: ["neutral", "info"], pos: ["success", "check"], neg: ["danger", "alert"], zero: ["warning", "info"] };
+// Bozuk kayıt uyarısı (Denemeler ve Ayarlar'da kalıcı)
+function corruptBannerHtml() {
+  const keys = corruptKeys();
+  if (!keys.length && !corruptFail) return "";
+  const txt = corruptFail
+    ? "Kayıtlı ölçüm verisi okunamadı (bozuk) ve cihazda yer olmadığı için ayrıca yedeklenemedi. Üzerine yazılmaması için yeni kayıt şimdilik kapalı. Bozuk veriyi indirip saklayın; ardından Ayarlar'daki “Tüm verileri sıfırla” ile yeniden başlayabilirsiniz."
+    : "Daha önce kayıtlı ölçüm verisi okunamadı (bozuk). Verinin ham kopyası bu cihazda ayrıca saklandı; yeni ölçümler normal şekilde kaydedilir. Kopyayı indirip saklayın.";
+  return `<div class="band band-warning slim"><span class="band-ico">${icon("alert", 20)}</span><div>
+    <p class="band-text">${esc(txt)}</p>
+    <div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-secondary btn-sm" data-act="corrupt-dl">${icon("download", 18)}Bozuk veriyi indir</button>${corruptFail ? "" : `<button type="button" class="btn btn-ghost btn-sm" data-act="corrupt-del">Kopyayı sil</button>`}</div></div></div>`;
+}
+function renderCorruptBoxes() {
+  const h = corruptBannerHtml();
+  ["corruptBoxTr", "corruptBoxSt"].forEach(id => { const el = $(id); if (el) { el.innerHTML = h; el.hidden = !h; } });
+}
+function corruptDownload() {
+  const keys = corruptKeys();
+  let raw = null, name = "kb-toprak-bozuk-veri.txt";
+  if (corruptFail) raw = store.get(STORAGE_KEY);
+  else if (keys.length) { const k = keys[keys.length - 1]; raw = store.get(k); name = `kb-toprak-bozuk-veri-${k.slice(CORRUPT_PREFIX.length)}.txt`; }
+  if (raw == null) { toast("İndirilecek bozuk veri bulunamadı."); return; }
+  downloadText(name, raw, "text/plain;charset=utf-8");
+  toast("Bozuk verinin kopyası indirildi.");
+}
+function corruptDelete() {
+  const keys = corruptKeys();
+  if (!keys.length) return;
+  if (!confirm("Bozuk verinin bu cihazdaki kopyası silinecek. Önce “Bozuk veriyi indir” ile sakladığınızdan emin olun. Bu işlem geri alınamaz. Devam edilsin mi?")) return;
+  keys.forEach(k => store.del(k));
+  renderCorruptBoxes();
+  toast("Bozuk veri kopyası silindi.");
+}
+
 function renderTrials() {
   // Kurum görünümü: yalnızca giriş yapılmış ve bir kuruma üye iken; yalnızca okunur
   const orgAvail = orgViewAvailable();
@@ -1843,6 +2118,7 @@ function renderTrials() {
   $("loadSamplesBtn").hidden = orgView;
   $("trCsvBtn").hidden = orgView;
   const trials = orgView ? orgTrials() : getStoredTrials();
+  renderCorruptBoxes();
   const groups = groupTrials(trials);
   if (!groups.some(g => g.key === selectedGroup)) selectedGroup = groups.length ? groups[0].key : null;
   const sel = $("tGroup");
@@ -1862,63 +2138,81 @@ function renderTrials() {
 }
 $("tGroup").addEventListener("change", e => { selectedGroup = e.target.value; renderTrials(); });
 
+// Sonucun düz cümlesi: "5 parsel çiftinin 4 tanesinde KB parseli daha yüksek çıktı. Ortalama fark: +25,8 kg/dönüm."
+function plainSummary(rows) {
+  const n = rows.length;
+  if (!n) return "";
+  const up = rows.filter(r => r.kb > r.ctrl).length;
+  const mean = rows.reduce((a, r) => a + (r.kb - r.ctrl), 0) / n;
+  let s;
+  if (n === 1) s = up ? "Girilen 1 parsel çiftinde KB parseli daha yüksek çıktı." : "Girilen 1 parsel çiftinde KB parseli daha yüksek çıkmadı.";
+  else if (up === 0) s = `${n} parsel çiftinin hiçbirinde KB parseli daha yüksek çıkmadı.`;
+  else if (up === n) s = `${n} parsel çiftinin tamamında KB parseli daha yüksek çıktı.`;
+  else s = `${n} parsel çiftinin ${up} tanesinde KB parseli daha yüksek çıktı.`;
+  return s + ` Ortalama fark: ${fmtSigned(mean)} kg/dönüm.`;
+}
 function renderStats(group) {
   const rows = group ? group.rows : [];
   const st = computeStats(rows);
-  $("nBadge").textContent = `n = ${st.n} ölçüm`;
-  $("sampleWarn").hidden = !rows.some(r => r.sample);
-  const range = st.lo !== undefined ? `${esc(fmtNum(st.lo))} – ${esc(fmtNum(st.hi))}` : "";
-  const nTxt = esc(String(st.n));
-  let title = "", text = "";
+  st.sample = rows.some(r => r.sample);
+  $("nBadge").textContent = `n = ${st.n} parsel çifti`;
+  $("sampleWarn").hidden = !st.sample;
+  const range = st.lo !== undefined ? `${fmtNum(st.lo)} – ${fmtNum(st.hi)}` : "";
+  const basis = st.lo !== undefined ? ` (n=${st.n}, %95 aralık ${range}) · Sonuç yalnızca girilen ölçümlere dayanır.` : "";
+  const plain = plainSummary(rows);
+  let title = "", text = "", next = "";
   if (st.state === "few") {
-    title = "Yetersiz veri (en az 3 eşleştirilmiş ölçüm gerekir)";
-    text = group
-      ? `Seçili üründe (<span class="u-text">${esc(group.label)}</span>) şu an n = ${nTxt} ölçüm var.`
-      : "Henüz ölçüm yok. Kendi ölçümünüzü girin veya aracı denemek için “Örnek veri yükle” düğmesini kullanın.";
+    title = `Sonuç için en az 3 parsel çifti gerekiyor (şu an: ${st.n})`;
+    text = group ? plain : "Henüz ölçüm yok. Kendi ölçümünüzü girin veya aracı denemek için “Örnek veri yükle” düğmesini kullanın.";
+    next = group ? `Aynı üründen ${3 - st.n} parsel çifti daha ölçüp girin.` : "";
   } else if (st.state === "flat") {
-    title = "Tüm farklar aynı";
-    text = "Tüm farklar aynı; aralık hesaplanamaz, daha fazla ölçüm gerekli.";
+    title = "Tüm parsel çiftlerinde fark aynı çıktı";
+    text = plain + " Farklar hiç değişmediği için aralık hesaplanamıyor. Sonuç yalnızca girilen ölçümlere dayanır.";
+    next = "Daha çok parsel çifti ekleyin ve tartım kayıtlarını kontrol edin.";
   } else if (st.state === "pos") {
-    title = "KB parselinde pozitif fark";
-    text = `Bu ölçümlerde KB parselinde ortalama ${esc(fmtSigned(st.mean))} kg/dönüm fark var (n=${nTxt}, %95 aralık ${range}). Sonuç yalnızca girilen ölçümlere dayanır.`;
+    title = "Bu ölçümlerde KB parseli daha yüksek çıktı";
+    text = plain + basis;
+    next = "Sonucu gelecek sezon başka tarlalarda da 3 çift şeritle tekrarlayın; karar vermeden önce maliyeti ve ziraat mühendisinizin görüşünü değerlendirin. Bu sonuç yalnızca bu ölçümlere dayanır.";
   } else if (st.state === "neg") {
-    title = "KB parselinde daha düşük verim";
-    text = `Bu ölçümlerde KB parselinde ortalama ${esc(fmtNum(Math.abs(st.mean)))} kg/dönüm daha düşük verim var (n=${nTxt}, %95 aralık ${range}). Sonuç yalnızca girilen ölçümlere dayanır.`;
+    title = "Bu ölçümlerde KB parseli daha düşük çıktı";
+    text = plain + basis;
+    next = "Uygulamayı ve ölçüm yöntemini ziraat mühendisinizle gözden geçirin. Bu sonuç yalnızca bu ölçümlere dayanır.";
   } else {
-    title = "Fark belirsiz";
-    text = `Fark belirsiz: %95 aralık (${range}) sıfırı kapsıyor; ürünün etkisi bu verilerle gösterilemez.`;
+    title = "Henüz net bir fark görünmüyor; daha çok parsel çifti gerekiyor.";
+    text = plain + basis;
+    next = "Gelecek sezon 3 çift şerit daha ekleyin veya kooperatifteki diğer ölçümlerle birlikte değerlendirin.";
   }
   const b = BAND[st.state];
   const band = $("statBand");
   band.className = "band band-" + b[0];
-  band.innerHTML = `<span class="band-ico">${icon(b[1], 22)}</span><div><p class="band-title">${title}</p><p class="band-text">${text}</p></div>`;
+  band.innerHTML = `<span class="band-ico">${icon(b[1], 22)}</span><div><p class="band-title u-text">${esc(title)}</p>${text ? `<p class="band-text u-text">${esc(text)}</p>` : ""}${next ? `<p class="band-text next-line"><b>Şimdi ne yapmalı?</b> ${esc(next)}</p>` : ""}</div>`;
 
   const hasMean = st.mean !== undefined;
-  $("mMeanDiff").textContent = hasMean ? fmtSigned(st.mean) + " kg" : "-";
-  $("mStdDev").textContent = hasMean ? fmtNum(st.sd) : "-";
-  $("mCiLower").textContent = st.lo !== undefined ? fmtNum(st.lo) : "-";
-  $("mCiUpper").textContent = st.hi !== undefined ? fmtNum(st.hi) : "-";
+  const withUnit = v => `${esc(v)} <small class="m-unit">kg/dönüm</small>`;
+  $("mMeanDiff").innerHTML = hasMean ? withUnit(fmtSigned(st.mean)) : "-";
+  $("mStdDev").innerHTML = hasMean ? withUnit(fmtNum(st.sd)) : "-";
+  $("mCiRange").innerHTML = st.lo !== undefined ? withUnit(range) : "-";
 
-  const base = "<p>Her çift için fark d = KB − Kontrol hesaplanır. d̄ farkların ortalaması, s standart sapmasıdır. %95 güven aralığı d̄ ± t·SE ile bulunur (SE = s / √n; t değeri n − 1 serbestlik derecesine bağlıdır).</p>";
+  const base = "<p>Her parsel çiftinde KB parselinin verimi kontrol parselinden çıkarılır (KB − kontrol). Bu farkların ortalaması “Ortalama fark”tır. Farklar tarladan tarlaya ne kadar değişiyorsa “Tarlalar arası değişkenlik” o kadar büyüktür.</p><p>Aralık, gerçek farkın büyük olasılıkla bulunduğu bölgeyi gösterir. Parsel çifti arttıkça ve farklar birbirine yakın çıktıkça aralık daralır.</p>";
   const spec = {
-    few: "En az 3 eşleştirilmiş ölçüm olmadan aralık hesaplanmaz. Aynı ürün için ölçüm eklemeye devam edin.",
-    flat: "Tüm çiftlerde fark aynı çıktığı için yayılım sıfırdır; aralık hesaplanamaz. Daha fazla ölçüm gerekir.",
-    pos: "Aralığın tamamı sıfırın üzerinde: bu ölçümlerde KB parseli ortalama olarak daha yüksek verim verdi. Başka yıl, bölge veya üründe aynı sonucun çıkacağı garanti edilemez.",
-    neg: "Aralığın tamamı sıfırın altında: bu ölçümlerde KB parseli ortalama olarak daha düşük verim verdi.",
-    zero: "Aralık sıfırı kapsıyor: gerçek fark olumlu da olumsuz da olabilir. Bu, ürünün etkisiz olduğu anlamına gelmez; mevcut veriler karar için yetmez. Daha fazla ölçüm genellikle aralığı daraltır."
+    few: "En az 3 parsel çifti olmadan aralık hesaplanmaz. Aynı ürün için ölçüm eklemeye devam edin.",
+    flat: "Tüm çiftlerde fark aynı çıktığı için değişkenlik sıfırdır; aralık hesaplanamaz. Daha çok ölçüm gerekir.",
+    pos: "Aralığın tamamı sıfırın üzerinde: bu ölçümlerde KB parseli daha yüksek çıktı. Başka yıl, bölge veya üründe aynı sonucun çıkacağı garanti edilemez.",
+    neg: "Aralığın tamamı sıfırın altında: bu ölçümlerde KB parseli daha düşük çıktı.",
+    zero: "Aralık sıfırı kapsıyor: gerçek fark olumlu da olumsuz da olabilir. Bu, ürünün etkisiz olduğu anlamına gelmez; mevcut ölçümler karar için yetmiyor."
   }[st.state];
-  $("ciExplain").innerHTML = base + `<p>${esc(spec)}</p>`;
+  $("ciExplain").innerHTML = base + `<p>${esc(spec)}</p><p class="hint">Teknik not: aralık, eşleştirilmiş t-testine dayanan %95 güven aralığıdır.</p>`;
   lastChart = st;
   renderCiChart(st);
 }
 
-// Satır içi SVG güven aralığı grafiği (harici kütüphane yok)
+// Satır içi SVG güven aralığı grafiği (harici kütüphane yok). ÖRNEK veri varsa filigran basılır.
 function renderCiChart(st) {
   const box = $("ciChart");
   if (!st || !(st.state === "pos" || st.state === "neg" || st.state === "zero")) {
     box.innerHTML = `<div class="ci-empty">${icon("chart", 24)}<p>${st && st.state === "flat"
       ? "Farklar aynı olduğu için aralık çizilemiyor."
-      : "Grafik için seçili üründe en az 3 eşleştirilmiş ölçüm gerekir."}</p></div>`;
+      : "Grafik için seçili üründe en az 3 parsel çifti gerekir."}</p></div>`;
     return;
   }
   const W = Math.max(280, Math.round(box.clientWidth || 600)), H = 168;
@@ -1930,9 +2224,10 @@ function renderCiChart(st) {
   const cls = st.state === "pos" ? "ci-pos" : st.state === "neg" ? "ci-neg" : "ci-unc";
   const xl = x(st.lo), xh = x(st.hi), xm = x(st.mean), x0 = x(0);
   const clampX = v => Math.min(W - 4, Math.max(4, v));
-  const label = `Güven aralığı grafiği: %95 aralık ${fmtNum(st.lo)} ile ${fmtNum(st.hi)} kg/dönüm arası, ortalama fark ${fmtSigned(st.mean)} kg/dönüm, n=${st.n}.`;
+  const label = `${st.sample ? "ÖRNEK veri. " : ""}Fark aralığı grafiği: %95 aralık ${fmtNum(st.lo)} ile ${fmtNum(st.hi)} kg/dönüm arası, ortalama fark ${fmtSigned(st.mean)} kg/dönüm, n=${st.n}.`;
   box.innerHTML = `
   <svg class="${cls}" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(label)}">
+    ${st.sample ? `<text class="ci-wm" x="${W / 2}" y="${H / 2 + 4}" text-anchor="middle" dominant-baseline="middle" aria-hidden="true">ÖRNEK</text>` : ""}
     <line class="ci-axis" x1="${padL}" y1="136" x2="${W - padR}" y2="136"/>
     <line class="ci-zero" x1="${x0}" y1="130" x2="${x0}" y2="142"/>
     <line class="ci-zero" x1="${x0}" y1="26" x2="${x0}" y2="110" stroke-dasharray="4 3"/>
@@ -1942,7 +2237,7 @@ function renderCiChart(st) {
     <line class="ci-line" x1="${xl}" y1="58" x2="${xl}" y2="106"/>
     <line class="ci-line" x1="${xh}" y1="58" x2="${xh}" y2="106"/>
     <circle class="ci-dot" cx="${xm}" cy="82" r="7"/>
-    <text class="ci-mean-txt" x="${clampX(xm)}" y="50" text-anchor="middle">d̄ ${esc(fmtSigned(st.mean))}</text>
+    <text class="ci-mean-txt" x="${clampX(xm)}" y="50" text-anchor="middle">ort. ${esc(fmtSigned(st.mean))}</text>
     <text class="ci-lab" x="${clampX(xl - 4)}" y="124" text-anchor="end">${esc(fmtNum(st.lo))}</text>
     <text class="ci-lab" x="${clampX(xh + 4)}" y="124" text-anchor="start">${esc(fmtNum(st.hi))}</text>
     <text class="ci-tick" x="${padL}" y="158" text-anchor="start">${esc(fmtNum(dmin))}</text>
@@ -1954,13 +2249,16 @@ window.addEventListener("resize", () => {
   clearTimeout(ciResizeT);
   ciResizeT = setTimeout(() => { if (currentRoute === "denemeler") renderCiChart(lastChart); }, 150);
 });
+// "Ayrıntılar" masaüstünde açık, mobilde kapalı başlar; açılınca grafik gerçek genişlikle yeniden çizilir
+try { if (window.matchMedia && matchMedia("(min-width:1024px)").matches) $("trDetails").open = true; } catch (e) {}
+$("trDetails").addEventListener("toggle", () => { if ($("trDetails").open) renderCiChart(lastChart); });
 
 function renderList(trials, readOnly) {
   const box = $("trialList");
   if (!trials.length) {
     box.innerHTML = readOnly
       ? `<div class="empty"><span class="ico-box">${icon("chart", 24)}</span><p>Bu kurumda henüz paylaşılmış ölçüm yok. Üyeler “Ölçümlerimi kurumumla paylaş” seçeneğini açtığında burada görünür.</p></div>`
-      : `<div class="empty"><span class="ico-box">${icon("clipboard", 24)}</span><p>Henüz kaydedilmiş ölçüm yok. İlk eşleştirilmiş ölçümünüzü girin ya da aracı örnek veriyle deneyin.</p><button type="button" class="btn btn-primary btn-sm" data-act="entry">${icon("plus", 18)}Yeni ölçüm</button></div>`;
+      : `<div class="empty"><span class="ico-box">${icon("clipboard", 24)}</span><p>Henüz kaydedilmiş ölçüm yok. İlk ölçümünüzü girin ya da aracı örnek veriyle deneyin.</p><button type="button" class="btn btn-primary btn-sm" data-act="entry">${icon("plus", 18)}Yeni ölçüm</button></div>`;
     return;
   }
   const isSel = t => lowerTr(t.crop.trim()) === selectedGroup;
@@ -1977,16 +2275,16 @@ function renderList(trials, readOnly) {
   const sampleB = t => (t.sample ? ` <span class="badge b-sample">ÖRNEK</span>` : "") + syncB(t);
   const delBtn = t => readOnly ? "" : `<button type="button" class="icon-btn" data-act="del" data-id="${esc(t.id)}" aria-label="Ölçümü sil: ${esc(t.crop)}, kontrol ${esc(fmtNum(t.ctrl))}, KB ${esc(fmtNum(t.kb))}" title="Ölçümü sil">${icon("trash", 20)}</button>`;
   const table = `<div class="tbl-wrap"><table class="tbl">
-    <caption class="sr-only">Girilen eşleştirilmiş ölçümler; seçili ürün en üstte</caption>
-    <thead><tr><th scope="col">Ürün / Çeşit</th><th scope="col">Bölge / Sezon</th><th scope="col" class="r">Kontrol</th><th scope="col" class="r">KB parseli</th><th scope="col" class="r">Fark (d)</th><th scope="col" class="r"><span class="sr-only">İşlem</span></th></tr></thead>
+    <caption class="sr-only">Girilen parsel çiftleri; seçili ürün en üstte</caption>
+    <thead><tr><th scope="col">Ürün / Çeşit</th><th scope="col">Bölge / Sezon</th><th scope="col" class="r">Kontrol (kg/dönüm)</th><th scope="col" class="r">KB parseli (kg/dönüm)</th><th scope="col" class="r">Fark</th><th scope="col" class="r"><span class="sr-only">İşlem</span></th></tr></thead>
     <tbody>${ordered.map(t => {
       const d = t.kb - t.ctrl;
       return `<tr class="${isSel(t) ? "row-sel" : ""}">
-        <td class="u-text"><b>${esc(t.crop)}</b>${sampleB(t)} <span class="muted">(${esc(t.variety)})</span></td>
-        <td class="u-text">${esc(t.region)} / ${esc(t.season)}</td>
-        <td class="r num">${esc(fmtNum(t.ctrl))} kg</td>
-        <td class="r num">${esc(fmtNum(t.kb))} kg</td>
-        <td class="r num ${dcls(d)}">${esc(fmtSigned(d))} kg</td>
+        <td class="u-text"><b>${esc(t.crop)}</b>${sampleB(t)}${t.variety.trim() ? ` <span class="muted">(${esc(t.variety)})</span>` : ""}</td>
+        <td class="u-text">${esc([t.region, t.season].filter(x => x.trim()).join(" / "))}</td>
+        <td class="r num">${esc(fmtNum(t.ctrl))}</td>
+        <td class="r num">${esc(fmtNum(t.kb))}</td>
+        <td class="r num ${dcls(d)}">${esc(fmtSigned(d))}</td>
         <td class="r">${delBtn(t)}</td></tr>`;
     }).join("")}</tbody></table></div>`;
   const cards = `<ul class="mcards">${ordered.map(t => {
@@ -1994,40 +2292,60 @@ function renderList(trials, readOnly) {
     return `<li class="mcard${isSel(t) ? " sel" : ""}">
       <div class="mcard-main">
         <div class="mcard-title u-text">${esc(t.crop)}${sampleB(t)}</div>
-        <div class="mcard-sub u-text">${esc(t.variety)} · ${esc(t.region)} · ${esc(t.season)}</div>
+        <div class="mcard-sub u-text">${esc([t.variety, t.region, t.season].filter(x => x.trim()).join(" · "))}</div>
         <div class="mcard-nums"><div><span>Kontrol</span><b>${esc(fmtNum(t.ctrl))}</b></div><div><span>KB</span><b>${esc(fmtNum(t.kb))}</b></div><div><span>Fark</span><b class="${dcls(d)}">${esc(fmtSigned(d))}</b></div></div>
       </div>${delBtn(t)}</li>`;
   }).join("")}</ul>`;
-  box.innerHTML = table + cards;
+  box.innerHTML = table + `<p class="hint mcards-unit" style="margin:0 0 8px">Değerler kg/dönüm.</p>` + cards;
 }
 
-// Silme: onay penceresi yok; 5 sn "Geri al"
+// Silme: onay penceresi yok; "Geri al" arka arkaya yapılan tüm silmeleri sırayla geri getirir
+let undoStack = [], undoAlive = false;
 function deleteTrial(id) {
   const all = getStoredTrials();
   const idx = all.findIndex(t => t.id === id);
   if (idx < 0) return;
   const rec = all.splice(idx, 1)[0];
-  saveTrials(all);
+  if (!saveTrials(all)) { saveFailed(); return; }
   // Bulutta da olabilecek kayıt: silme işareti (tombstone) bırak
   const wasCloud = !rec.sample && rec.sync !== "local";
   if (wasCloud) addTombstone(rec.id);
+  if (!undoAlive) undoStack = [];
+  undoStack.push({ rec, idx, wasCloud });
   localChanged();
   refreshCurrent();
   const lh = $("listH");
   if (lh && currentRoute === "denemeler") lh.focus({ preventScroll: true });
-  toast(`Ölçüm silindi (${rec.crop}).`, {
-    label: "Geri al",
-    fn: () => {
-      const cur = getStoredTrials();
-      if (!cur.some(t => t.id === rec.id)) {
-        if (wasCloud) { removeTombstone(rec.id); rec.sync = "pending"; rec.updatedAt = Date.now(); }
-        cur.splice(Math.min(idx, cur.length), 0, rec); saveTrials(cur);
-      }
-      localChanged();
-      refreshCurrent();
-      toast("Ölçüm geri yüklendi.");
-    }
-  });
+  const n = undoStack.length;
+  toast(n > 1 ? `${n} ölçüm silindi` : `1 ölçüm silindi (${rec.crop})`, { label: "Geri al", fn: undoDeletes }, { onHide: () => { undoAlive = false; } });
+  undoAlive = true;
+}
+function undoDeletes() {
+  const stack = undoStack;
+  undoStack = [];
+  if (!stack.length) return;
+  const cur = getStoredTrials();
+  const back = [];
+  // Son silinenden ilkine doğru eski yerine konur: sıra korunur
+  for (let i = stack.length - 1; i >= 0; i--) {
+    const s = stack[i];
+    if (cur.some(t => t.id === s.rec.id)) continue;
+    const rec = Object.assign({}, s.rec);
+    if (s.wasCloud) { rec.sync = "pending"; rec.updatedAt = Date.now(); }
+    cur.splice(Math.min(s.idx, cur.length), 0, rec);
+    back.push(s);
+  }
+  if (!saveTrials(cur)) {
+    // Silinenler kaybolmasın: yığın korunur, yeniden denenebilir
+    undoStack = stack;
+    toast(SAVE_ERR, { label: "Yeniden dene", fn: undoDeletes }, { err: true, onHide: () => { undoAlive = false; } });
+    undoAlive = true;
+    return;
+  }
+  back.forEach(s => { if (s.wasCloud) removeTombstone(s.rec.id); });
+  localChanged();
+  refreshCurrent();
+  toast(back.length > 1 ? `${back.length} ölçüm geri yüklendi.` : "Ölçüm geri yüklendi.");
 }
 function loadSamples() {
   const trials = getStoredTrials().filter(t => !t.sample);
@@ -2036,7 +2354,7 @@ function loadSamples() {
   SAMPLE_SET.forEach(s => trials.push({
     id: newId(), crop: s[0], variety: s[1], region: s[2], season: s[3], ctrl: s[4], kb: s[5], sample: true, updatedAt: now, sync: "local"
   }));
-  saveTrials(trials);
+  if (!saveTrials(trials)) { saveFailed(); return; }
   selectedGroup = null;
   refreshCurrent();
   toast(`${SAMPLE_SET.length} örnek ölçüm yüklendi (ÖRNEK etiketli).`);
@@ -2044,15 +2362,33 @@ function loadSamples() {
 function removeSamples() {
   const all = getStoredTrials();
   const n = all.filter(t => t.sample).length;
-  saveTrials(all.filter(t => !t.sample));
+  if (!n) { toast("Kaldırılacak örnek ölçüm yok."); return; }
+  if (!saveTrials(all.filter(t => !t.sample))) { saveFailed(); return; }
   refreshCurrent();
-  toast(n ? `${n} örnek ölçüm kaldırıldı.` : "Kaldırılacak örnek ölçüm yok.");
+  toast(`${n} örnek ölçüm kaldırıldı.`);
 }
 
 // Yeni ölçüm formu
 const ENTRY_FIELDS = ["fCrop", "fVariety", "fRegion", "fSeason", "fCtrl", "fKb"];
 function clearEntryErrors() {
   ENTRY_FIELDS.forEach(id => { $(id).removeAttribute("aria-invalid"); const e = $(id + "Err"); e.hidden = true; e.textContent = ""; });
+}
+// Girilen verimin nasıl anlaşıldığı canlı gösterilir: "= 1.250 kg/dönüm"
+function updateYieldPreview(id) {
+  const inp = $(id), out = $(id + "Prev");
+  const v = inp.value;
+  if (!v.trim()) { out.textContent = ""; out.classList.remove("bad"); return; }
+  const p = parseYield(v);
+  out.classList.toggle("bad", !!p.err);
+  out.textContent = p.err ? YIELD_MSGS[p.err] : `= ${fmtYield(p.val)} kg/dönüm`;
+}
+["fCtrl", "fKb"].forEach(id => $(id).addEventListener("input", () => updateYieldPreview(id)));
+function showEntryMsg(kind, text) {
+  const m = $("entryMsg");
+  m.className = "band band-" + kind + " slim";
+  m.setAttribute("role", kind === "danger" ? "alert" : "status");
+  m.innerHTML = `<span class="band-ico">${icon(kind === "danger" ? "alert" : "check", 20)}</span><div><p class="band-text u-text">${esc(text)}</p></div>`;
+  m.hidden = false;
 }
 function openEntry(opener, crop) {
   const last = readLast();
@@ -2063,11 +2399,14 @@ function openEntry(opener, crop) {
   $("fRegion").value = typeof last.region === "string" ? last.region : "";
   $("fSeason").value = typeof last.season === "string" ? last.season : "";
   $("fCtrl").value = ""; $("fKb").value = "";
+  updateYieldPreview("fCtrl"); updateYieldPreview("fKb");
   clearEntryErrors();
   $("entryMsg").hidden = true;
-  const crops = groupTrials(getStoredTrials()).map(g => g.label);
+  const mine = groupTrials(getStoredTrials()).map(g => g.label);
+  const seen = new Set(mine.map(lowerTr));
+  const crops = mine.concat(COMMON_CROPS.filter(c => !seen.has(lowerTr(c))));
   $("cropList").innerHTML = crops.map(c => `<option value="${esc(c)}"></option>`).join("");
-  const firstEmpty = ["fCrop", "fVariety", "fRegion", "fSeason"].map($).find(el => !el.value.trim()) || $("fCtrl");
+  const firstEmpty = ["fCrop", "fRegion", "fSeason"].map($).find(el => !el.value.trim()) || $("fCtrl");
   openLayer("entryLayer", opener, firstEmpty);
 }
 $("entryForm").addEventListener("submit", e => {
@@ -2080,30 +2419,28 @@ $("entryForm").addEventListener("submit", e => {
   const crop = $("fCrop").value.trim(), variety = $("fVariety").value.trim(),
         region = $("fRegion").value.trim(), season = $("fSeason").value.trim();
   if (!crop) setErr("fCrop", "Ürün adını girin.");
-  if (!variety) setErr("fVariety", "Çeşit adını girin.");
   if (!region) setErr("fRegion", "Bölge / ilçe girin.");
   if (!season) setErr("fSeason", "Sezon / yıl girin.");
-  const msgs = { empty: "Verimi girin.", neg: "Verim negatif olamaz.", nan: "Geçerli bir sayı girin (ör. 420 veya 420,5)." };
   const pc = parseYield($("fCtrl").value), pk = parseYield($("fKb").value);
-  if (pc.err) setErr("fCtrl", msgs[pc.err]);
-  if (pk.err) setErr("fKb", msgs[pk.err]);
+  if (pc.err) setErr("fCtrl", YIELD_MSGS[pc.err]);
+  if (pk.err) setErr("fKb", YIELD_MSGS[pk.err]);
   if (errs.length) { $(errs[0]).focus(); return; }
 
   const trials = getStoredTrials();
   trials.push({ id: newId(), crop, variety, region, season, ctrl: pc.val, kb: pk.val, sample: false, updatedAt: Date.now(), sync: newSyncState() });
-  saveTrials(trials);
+  // Kaydedilemezse form ve girilen değerler olduğu gibi kalır; başarı bildirilmez
+  if (!saveTrials(trials)) { showEntryMsg("danger", SAVE_ERR); $("fCtrl").focus(); return; }
   store.set(LAST_KEY, JSON.stringify({ crop, variety, region, season }));
   selectedGroup = lowerTr(crop);
   trialScope = "mine";
   localChanged();
   refreshCurrent();
   const n = trials.filter(t => lowerTr(t.crop.trim()) === selectedGroup).length;
-  const summary = `Kaydedildi: ${crop}, kontrol ${fmtNum(pc.val)} / KB ${fmtNum(pk.val)} kg/da (bu üründe n=${n}).`;
+  const summary = `Kaydedildi: ${crop}, kontrol ${fmtYield(pc.val)} / KB ${fmtYield(pk.val)} kg/dönüm (bu üründe n=${n}).`;
   if (mode === "next") {
     $("fCtrl").value = ""; $("fKb").value = "";
-    const m = $("entryMsg");
-    m.innerHTML = `<span class="band-ico">${icon("check", 20)}</span><div><p class="band-text u-text">${esc(summary)}</p></div>`;
-    m.hidden = false;
+    updateYieldPreview("fCtrl"); updateYieldPreview("fKb");
+    showEntryMsg("success", summary);
     $("fCtrl").focus();
   } else {
     closeLayer();
@@ -2184,9 +2521,9 @@ $("categoryPills").addEventListener("click", e => {
   renderArticles();
 });
 // Bulut yapılandırılmışsa veri saklama yanıtı buna göre gösterilir
-const FAQ_DATA_CLOUD = "Ölçümler önce bu tarayıcıda (localStorage) saklanır. Ayarlar → Hesap bölümünden giriş yapıp KVKK onayını verirseniz ve aktarmayı kabul ederseniz, Supabase'in Almanya (Frankfurt) sunucularında da saklanır ve cihazlarınız arasında eşitlenir. ÖRNEK kayıtlar asla gönderilmez. Yedek için Ayarlar'daki “CSV indir” veya “JSON yedek indir” düğmelerini kullanabilirsiniz.";
+const FAQ_DATA_CLOUD = "Ölçümler önce bu tarayıcıda saklanır. Ayarlar → Hesap bölümünden giriş yapıp KVKK onayını verirseniz ve aktarmayı kabul ederseniz, Supabase'in Almanya (Frankfurt) sunucularında da saklanır ve cihazlarınız arasında eşitlenir. ÖRNEK kayıtlar asla gönderilmez. Verilerinizi Ayarlar'dan yedekleyebilirsiniz (dosyayı WhatsApp ile kendinize gönderebilirsiniz).";
 function renderFaqs() {
-  const list = FAQS.map(f => f[0] === "Verilerim nerede saklanıyor?" && cloudCfg() ? [f[0], FAQ_DATA_CLOUD] : f);
+  const list = FAQS.map(f => f[0] === "Verilerim nerede saklanıyor?" && cloudCfg() ? [f[0], FAQ_DATA_CLOUD] : [f[0], typeof f[1] === "function" ? f[1]() : f[1]]);
   $("faqList").innerHTML = list.map((f, i) => `
     <div class="faq-item">
       <h3 style="margin:0"><button type="button" class="faq-q" aria-expanded="false" aria-controls="faqAns-${i}" data-faq="${i}">
@@ -2204,16 +2541,17 @@ $("faqList").addEventListener("click", e => {
 
 // ===== ÜRÜNLER EKRANI =====
 function renderProducts() {
+  const offer = offerOn();
   $("productsGrid").innerHTML = currentProducts().map(p => `
     <article class="card prod">
       <div class="art-meta">${p.tag ? `<span class="badge">${esc(p.tag)}</span>` : ""}${p.tescilNo ? `<span class="badge b-primary">Tescil No: ${esc(p.tescilNo)}</span>` : ""}</div>
       <h3 class="u-text">${esc(p.name)}</h3>
       ${p.desc ? `<p class="u-text">${esc(p.desc)}</p>` : ""}
       ${p.features && p.features.length ? `<ul class="feat">${p.features.map(f => `<li>${icon("check", 16)}<span>${esc(f)}</span></li>`).join("")}</ul>` : ""}
-      <p class="dose-line u-text"><b>Etiket dozu:</b> ${p.dose ? `${esc(p.dose)}, uygulamadan önce etiketi okuyun.` : "ürün etiketinde belirtilen dozu uygulayın."}</p>
+      ${doseLineHtml(p.dose)}
       ${p.labelUrl || (p.tescilNo && p.tescilUrl) ? `<div class="btn-row">${p.labelUrl ? `<a class="link-btn" href="${esc(p.labelUrl)}" target="_blank" rel="noopener noreferrer">Ürün etiketi</a>` : ""}${p.tescilNo && p.tescilUrl ? `<a class="link-btn" href="${esc(p.tescilUrl)}" target="_blank" rel="noopener noreferrer">Tescil belgesi</a>` : ""}</div>` : ""}
-      <div class="prod-foot"><b>Fiyat: teklif ile</b>
-        <button type="button" class="btn btn-primary btn-sm" data-open="offer-modal" data-prod="${esc(p.name)}">Teklif iste</button></div>
+      ${offer ? `<div class="prod-foot"><b>Fiyat: teklif ile</b>
+        <button type="button" class="btn btn-primary btn-sm" data-open="offer-modal" data-prod="${esc(p.name)}">Teklif iste</button></div>` : ""}
     </article>`).join("");
 }
 
@@ -2226,18 +2564,22 @@ function renderSettings() {
   $("stDataInfo").textContent = trials.length
     ? `Bu cihazda ${trials.length} ölçüm kayıtlı${samples ? ` (${samples} tanesi örnek)` : ""}. ${where}`
     : `Bu cihazda henüz ölçüm yok. ${where}`;
+  renderCorruptBoxes();
   applyCloudTexts();
+  // Hesap kartı yalnızca bulut bağlantısı kuruluyken görünür
+  $("acctCard").hidden = !cloudCfg();
   renderAccount();
-  const rows = [["İşletme adı", ISLETME.ad], ["WhatsApp", ISLETME.whatsapp], ["Telefon", ISLETME.telefon], ["E-posta", ISLETME.eposta], ["Adres", ISLETME.adres]];
+  // İşletme bilgisi: yalnızca dolu satırlar; işletme adı dışında hiçbir bilgi yoksa kart gizlenir
+  const rows = [["İşletme adı", bizVal("ad")], ["Unvan", bizVal("unvan")], ["İl", bizVal("il")], ["WhatsApp", bizVal("whatsapp")],
+    ["Telefon", bizVal("telefon")], ["E-posta", bizVal("eposta")], ["Adres", bizVal("adres")]].filter(r => r[1]);
+  $("bizCard").hidden = !rows.some(r => r[0] !== "İşletme adı");
   $("bizInfo").innerHTML = rows.map(r => {
-    const v = String(r[1] || "").trim();
-    let dd;
-    if (!v) dd = `<dd class="empty-v">henüz girilmedi</dd>`;
-    else if (r[0] === "Telefon") dd = `<dd><a href="tel:${esc(v.replace(/[^\d+]/g, ""))}">${esc(v)}</a></dd>`;
-    else if (r[0] === "E-posta") dd = `<dd><a href="mailto:${esc(v)}">${esc(v)}</a></dd>`;
-    else dd = `<dd class="u-text">${esc(v)}</dd>`;
+    const v = r[1];
+    const dd = r[0] === "Telefon" ? `<dd><a href="${esc(telHref(v))}">${esc(v)}</a></dd>`
+      : r[0] === "E-posta" ? `<dd><a href="${esc("mailto:" + v)}">${esc(v)}</a></dd>`
+      : `<dd class="u-text">${esc(v)}</dd>`;
     return `<div><dt>${esc(r[0])}</dt>${dd}</div>`;
-  }).join("") + (WA_NUMBER ? "" : `<div><dd class="hint" style="font-weight:400">WhatsApp numarası girilmediği için teklif formu gönderilemez.</dd></div>`);
+  }).join("");
   renderImportBox();
 }
 $("themeSeg").addEventListener("click", e => {
@@ -2254,25 +2596,28 @@ $("themeSeg").addEventListener("keydown", e => {
   setThemePref(n.dataset.themePref);
   n.focus();
 });
+function errBand(text) {
+  return `<div class="band band-danger slim" role="alert" style="margin-bottom:10px"><span class="band-ico">${icon("alert", 20)}</span><div><p class="band-text u-text">${esc(text)}</p></div></div>`;
+}
+// msg: üstte gösterilecek uyarı (HTML); bekleyen içe aktarma varsa seçenekleri altında kalır
 function renderImportBox(msg) {
   const box = $("importBox");
-  if (msg) { box.innerHTML = msg; return; }
-  if (!pendingImport) { box.innerHTML = ""; return; }
   const p = pendingImport;
-  box.innerHTML = `<div class="band band-info"><span class="band-ico">${icon("upload", 20)}</span><div>
-    <p class="band-title" style="font-size:16px;color:var(--ink)">Yedekte ${p.valid.length} geçerli ölçüm bulundu${p.invalid ? ` (${p.invalid} geçersiz kayıt atlanacak)` : ""}.</p>
+  box.innerHTML = (msg || "") + (p ? `<div class="band band-info"><span class="band-ico">${icon("upload", 20)}</span><div>
+    <p class="band-title" style="font-size:16px;color:var(--ink)">Yedekte ${p.valid.length} geçerli ölçüm bulundu.</p>
+    ${p.skipped ? `<p class="band-text u-text">${p.skipped} kayıt atlanacak: ${esc(skipText(p.why))}.</p>` : ""}
     <p class="band-text">Mevcut verilerle birleştirebilir ya da mevcut verilerin yerine koyabilirsiniz.</p>
     <div class="btn-row" style="margin-top:10px">
       <button type="button" class="btn btn-primary btn-sm" data-act="import-merge">Birleştir</button>
       <button type="button" class="btn btn-danger btn-sm" data-act="import-replace">Mevcutların yerine koy</button>
       <button type="button" class="btn btn-ghost btn-sm" data-act="import-cancel">Vazgeç</button>
-    </div></div></div>`;
+    </div></div></div>` : "");
 }
 function importBackupText(text) {
   const r = parseBackup(text);
   if (r.error) {
     pendingImport = null;
-    renderImportBox(`<div class="band band-danger slim" role="alert"><span class="band-ico">${icon("alert", 20)}</span><div><p class="band-text">${esc(r.error)}</p></div></div>`);
+    renderImportBox(errBand(r.error));
     return r;
   }
   pendingImport = r;
@@ -2287,54 +2632,61 @@ function importMerge() {
   const used = new Set(cur.map(t => t.id));
   let added = 0, dup = 0;
   pendingImport.valid.forEach(t => {
-    const id = (typeof t.id === "string" || typeof t.id === "number") ? String(t.id) : "";
+    const id = idOf(t);
     if (id && used.has(id)) { dup++; return; }
     cur.push(stampImported(normalizeTrial(t, used)));
     added++;
   });
-  saveTrials(cur);
+  // Kaydedilemezse bekleyen içe aktarma korunur; kullanıcı yeniden deneyebilir
+  if (!saveTrials(cur)) { renderImportBox(errBand(SAVE_ERR)); saveFailed(); return; }
+  const skipped = pendingImport.skipped;
   localChanged();
   pendingImport = null;
   selectedGroup = null;
   renderSettings();
-  toast(`${added} ölçüm eklendi${dup ? `, ${dup} kayıt zaten vardı` : ""}.`);
+  toast(`${added} ölçüm eklendi${dup ? `, ${dup} kayıt zaten vardı` : ""}${skipped ? `, ${skipped} kayıt atlandı` : ""}.`);
 }
 function importReplace() {
   if (!pendingImport) return;
-  const curN = getStoredTrials().length;
-  if (!confirm(`Bu cihazdaki ${curN} ölçüm silinecek ve yedekteki ${pendingImport.valid.length} ölçüm yüklenecek. Bu işlem geri alınamaz. Devam edilsin mi?`)) return;
-  tombstoneCloudRecords(getStoredTrials());
+  const before = getStoredTrials();
+  if (!confirm(`Bu cihazdaki ${before.length} ölçüm silinecek ve yedekteki ${pendingImport.valid.length} ölçüm yüklenecek. Bu işlem geri alınamaz. Devam edilsin mi?`)) return;
   const used = new Set();
-  saveTrials(pendingImport.valid.map(t => stampImported(normalizeTrial(t, used))));
+  if (!saveTrials(pendingImport.valid.map(t => stampImported(normalizeTrial(t, used))))) { renderImportBox(errBand(SAVE_ERR)); saveFailed(); return; }
+  tombstoneCloudRecords(before);
   localChanged();
-  const n = pendingImport.valid.length;
+  const n = pendingImport.valid.length, skipped = pendingImport.skipped;
   pendingImport = null;
   selectedGroup = null;
   renderSettings();
-  toast(`Yedek yüklendi: ${n} ölçüm.`);
+  toast(`Yedek yüklendi: ${n} ölçüm${skipped ? `, ${skipped} kayıt atlandı` : ""}.`);
 }
 $("importFile").addEventListener("change", e => {
   const f = e.target.files && e.target.files[0];
   e.target.value = "";
   if (!f) return;
-  if (f.size > 5 * 1024 * 1024) { renderImportBox(`<div class="band band-danger slim" role="alert"><span class="band-ico">${icon("alert", 20)}</span><div><p class="band-text">Dosya çok büyük (en fazla 5 MB).</p></div></div>`); return; }
+  if (f.size > 5 * 1024 * 1024) { pendingImport = null; renderImportBox(errBand("Dosya çok büyük (en fazla 5 MB).")); return; }
   const rd = new FileReader();
   rd.onload = () => importBackupText(String(rd.result || ""));
-  rd.onerror = () => renderImportBox(`<div class="band band-danger slim" role="alert"><span class="band-ico">${icon("alert", 20)}</span><div><p class="band-text">Dosya okunamadı.</p></div></div>`);
+  rd.onerror = () => { pendingImport = null; renderImportBox(errBand("Dosya okunamadı.")); };
   rd.readAsText(f);
 });
+// Sıfırlama: ölçümler, eski sürüm kopyası (v3), son girilen form bilgileri, bozuk veri kopyaları ve ürün önbelleği silinir.
+// Tema ve tanıtım tercihi korunur. Bulut hesabı açıksa oturum ve buluttan silme işaretleri korunur (silme buluta iletilsin diye).
 function resetAll() {
   const cur = getStoredTrials();
   const inCloud = cur.filter(t => !t.sample && t.sync !== "local").length;
-  const msg = "Tüm saha deneme verilerini sıfırlamak istediğinize emin misiniz? Bu işlem geri alınamaz." +
-    (inCloud ? ` Hesabınızla eşitlenmiş ${inCloud} ölçüm buluttan da silinecek.` : "");
+  const msg = "Bu cihazdaki tüm ölçümler, son girdiğiniz ürün / çeşit / bölge / sezon bilgileri ve varsa bozuk veri kopyaları silinecek. Tema ve tanıtım tercihiniz korunur. Bu işlem geri alınamaz." +
+    (inCloud ? ` Hesabınızla eşitlenmiş ${inCloud} ölçüm buluttan da silinecek.` : "") + " Devam edilsin mi?";
   if (!confirm(msg)) return;
+  corruptFail = false; // kullanıcı bozuk veri dahil her şeyin silinmesini onayladı
+  if (!saveTrials([])) { saveFailed(); return; }
   tombstoneCloudRecords(cur);
-  saveTrials([]);
+  [LAST_KEY, OLD_STORAGE_KEY, PRODUCTS_CACHE_KEY].concat(corruptKeys()).forEach(k => store.del(k));
+  undoStack = []; undoAlive = false; pendingImport = null;
   localChanged();
   selectedGroup = null;
   refreshCurrent();
-  toast("Tüm deneme verileri silindi.");
+  toast("Tüm ölçümler ve kayıtlı form bilgileri silindi.");
 }
 
 // ===== TÜRKİYE TOPRAK VE ÜRÜN HARİTASI =====
@@ -2357,19 +2709,19 @@ const GEO={"W":970,"H":446,"cells":["M450,336L482.9,287.6L513.4,294.3L513.8,295.
       k: "Taban suyu, drenaj ve tuzlanma riskini izleyin. Sulamaya uygun, yüksek verimli topraklardır.", w: 4, ph2: "Nötr" },
     R: { n: "Kırmızı Akdeniz ve kireçli kırmızı-kahverengi topraklar", s: "Kırmızı Akdeniz / kireçli", c: "#E08876", ph: "hafif–orta alkalin",
       d: "Kırmızımsı renkli, killi-tınlı, çoğunlukla taşlı ve kireçli; orta derinlikte, organik maddesi düşüktür.",
-      k: "Yüksek kireç nedeniyle demir ve çinko eksikliği (kloroz) görülebilir. Organik madde ve nem tutma önemlidir.", w: 3, ph2: "Alkalin" },
+      k: "Yüksek kireç nedeniyle demir ve çinko eksikliği (kloroz) görülebilir. Organik madde ve nem tutma önemlidir.", w: 3, ph2: "Hafif alkali" },
     K: { n: "Kestane–kahverengi step toprakları", s: "Kestane–kahverengi step", c: "#CFA468", ph: "alkalin",
       d: "Bozkır kuşağında yaygın; killi-tınlı, kireçli, organik maddesi düşük-orta. Kuru dönemde su kısıtı belirleyicidir.",
-      k: "Su ve organik madde yönetimi ile çinko/demir gibi mikro besinlerin takibi önemlidir.", w: 0, ph2: "Alkalin" },
-    B: { n: "Kahverengi orman ve yıkanmış (asidik) topraklar", s: "Orman / asidik", c: "#4E9A66", ph: "asidik–hafif asidik (çoğunlukla 4.5–6.5)",
+      k: "Su ve organik madde yönetimi ile çinko/demir gibi mikro besinlerin takibi önemlidir.", w: 0, ph2: "Alkali" },
+    B: { n: "Kahverengi orman ve yıkanmış (asidik) topraklar", s: "Orman / asidik", c: "#4E9A66", ph: "asidik–hafif asidik (çoğunlukla 4,5–6,5)",
       d: "Nemli iklimde tınlı ve organik maddece zengin; yıkanma nedeniyle asidik. Eğimli arazide erozyon riski vardır.",
       k: "Kireçleme gerekebilir; kalsiyum, magnezyum ve fosfor yarayışlılığını ve erozyonu takip edin.", w: 4, ph2: "Asidik" },
     V: { n: "Ağır killi topraklar (vertisol / pseudogley)", s: "Ağır killi", c: "#ABA59E", ph: "nötr–alkalin",
       d: "Ağır killi; ıslakken yapışkan, kuruyunca çatlar. Su geçirgenliği azdır, drenaj sorunu görülebilir.",
-      k: "Toprak işleme zamanı ve drenaj kritiktir; organik madde yapıyı iyileştirir.", w: 2, ph2: "Alkalin" },
+      k: "Toprak işleme zamanı ve drenaj kritiktir; organik madde yapıyı iyileştirir.", w: 2, ph2: "Hafif alkali" },
     T: { n: "Tuzlu–alkali ve kireçli, organik maddesi düşük topraklar", s: "Tuzlu–alkali", c: "#E6E3D8", ph: "yüksek pH (alkalin)",
       d: "Tuz birikimi, yüksek pH ve düşük organik madde; bitki besin alımı kısıtlıdır.",
-      k: "Tuzluluk (EC) analizi yaptırın; yıkama, drenaj ve tuza dayanıklı çeşit seçimi gerekebilir.", w: 3, ph2: "Alkalin" },
+      k: "Tuzluluk (EC) analizi yaptırın; yıkama, drenaj ve tuza dayanıklı çeşit seçimi gerekebilir.", w: 3, ph2: "Alkali" },
     D: { n: "Yüksek dağlık, sığ ve taşlı topraklar (çayır-mera)", s: "Dağlık, sığ-taşlı", c: "#7FAADB", ph: "nötr civarı",
       d: "Yüksek rakım, kısa vejetasyon ve soğuk kışlar; toprak sığ ve taşlıdır. Ova içlerinde alüviyal şeritler bulunur.",
       k: "Don riski ve kısa sezon nedeniyle çeşit seçimi önemlidir; yem bitkisi ve mera ağırlıklıdır.", w: 0, ph2: "Nötr" },
@@ -2476,31 +2828,38 @@ const GEO={"W":970,"H":446,"cells":["M450,336L482.9,287.6L513.4,294.3L513.8,295.
 // Anahtar kelime eşleşmesi tam kelime üzerinden yapılır (3 harf ve altı: birebir; daha uzun: kelime başı).
 const Help = (function () {
   const msgsBox = $("helpMsgs"), input = $("helpInput"), chipsBox = $("helpChips");
-  const CHIPS = ["Güven aralığı nedir?", "Saha denemesi nasıl kurulur?", "Hasatta nasıl tartım alınır?", "Elazığ ceviz için nelere dikkat edilir?"];
+  const CHIPS = ["Sonuç nasıl okunur?", "Saha denemesi nasıl kurulur?", "Hasatta nasıl tartım alınır?", "Elazığ ceviz için nelere dikkat edilir?"];
   const TOPICS = [
-    { k: ["güven", "aralık", "aralığı", "aralığın", "ci", "istatistik", "anlamlı", "anlamlılık", "testi", "sapma"],
-      a: "%95 güven aralığı, eşleştirilmiş farkların (KB − kontrol) ortalaması için hesaplanan aralıktır: d̄ ± t·SE. Aralığın tamamı sıfırın üzerindeyse bu ölçümlerde KB parseli ortalama daha yüksek, tamamı altındaysa daha düşük verim vermiştir. Aralık sıfırı kapsarsa fark bu verilerle gösterilemez. Aynı ürün için en az 3 ölçüm gerekir." },
+    { k: ["güven", "aralık", "aralığı", "aralığın", "ci", "istatistik", "anlamlı", "anlamlılık", "testi", "sapma", "sonuç"],
+      a: "Denemeler ekranı her parsel çiftinde KB − kontrol farkını alır ve farkın büyük olasılıkla bulunduğu aralığı (%95 güven aralığı) gösterir. Aralığın tamamı sıfırın üzerindeyse bu ölçümlerde KB parseli daha yüksek, tamamı altındaysa daha düşük çıkmıştır. Aralık sıfırı kapsarsa henüz net bir fark görünmüyor demektir. Aynı ürün için en az 3 parsel çifti gerekir." },
     { k: ["hasat", "tartı", "tartım", "kenar", "biçim", "örnek alan"],
-      a: "Hasat ölçümünü parselin iç kısmından alın (kenardan 1–2 m içeride). Aynı büyüklükte birkaç örnek alan (ör. 10 m²) belirleyip ayrı tartın; kg/dönüm = örnek kg × 1000 / alan (m²). İki parseli aynı gün ve aynı teraziyle tartın." },
-    { k: ["deneme", "parsel", "kontrol", "eşleştir", "eşleştirilmiş", "kurulur", "kurulum", "tasarım"],
-      a: "Eşleştirilmiş denemede yan yana, koşulları benzer iki parsel seçilir: biri kontrol (mevcut yöntem), diğeri KB uygulaması. Çeşit, ekim tarihi, sulama ve bakım aynı olmalıdır. Hasatta her çiftin verimini Denemeler ekranına ayrı kayıt olarak girin." },
-    { k: ["veri", "ölçüm", "kayıt", "kaydet", "ekle", "csv", "sil", "sıfırla", "örnek"],
-      a: "Denemeler ekranındaki “Yeni ölçüm” düğmesiyle ürün, çeşit, bölge, sezon ve iki parselin verimini (kg/dönüm) girin. Veriler yalnızca bu tarayıcıda saklanır; Ayarlar'dan CSV veya JSON yedeği alabilirsiniz. “Örnek veri yükle” aracı denemek içindir, örnek sonuçlar karar için kullanılmamalıdır.",
-      cloudA: "Denemeler ekranındaki “Yeni ölçüm” düğmesiyle ürün, çeşit, bölge, sezon ve iki parselin verimini (kg/dönüm) girin. Veriler önce bu tarayıcıda saklanır; Ayarlar → Hesap bölümünden giriş yapıp onay verirseniz hesabınızla eşitlenir. Ayarlar'dan CSV veya JSON yedeği alabilirsiniz. “Örnek veri yükle” aracı denemek içindir; örnek kayıtlar buluta gönderilmez ve karar için kullanılmamalıdır." },
+      a: "Tarla kenarından değil, parselin ortasından tartım alın (kenardan 1–2 m içeride). Aynı büyüklükte birkaç örnek alan (örn. 10 m²) belirleyip ayrı tartın; kg/dönüm = örnek kg × 1000 / alan (m²). İki şeridi aynı gün ve aynı teraziyle tartın." },
+    { k: ["deneme", "parsel", "kontrol", "eşleştir", "eşleştirilmiş", "şerit", "kurulur", "kurulum", "tasarım"],
+      a: "Önerilen plan: " + TRIAL_PLAN + " Çeşit, ekim tarihi, sulama ve bakım şeritlerde aynı olmalıdır. Hasatta her çifti Denemeler ekranına ayrı kayıt olarak girin; sonuç için en az 3 parsel çifti gerekir." },
+    { k: ["veri", "ölçüm", "kayıt", "kaydet", "ekle", "csv", "sil", "sıfırla", "örnek", "yedek"],
+      a: "Denemeler ekranındaki “Yeni ölçüm” düğmesiyle ürün, bölge, sezon ve iki parselin verimini (kg/dönüm) girin; çeşit isteğe bağlıdır. Veriler yalnızca bu tarayıcıda saklanır. Verilerinizi Ayarlar'dan yedekleyebilirsiniz (dosyayı WhatsApp ile kendinize gönderebilirsiniz). “Örnek veri yükle” aracı denemek içindir; örnek sonuçlar karar için kullanılmamalıdır.",
+      cloudA: "Denemeler ekranındaki “Yeni ölçüm” düğmesiyle ürün, bölge, sezon ve iki parselin verimini (kg/dönüm) girin; çeşit isteğe bağlıdır. Veriler önce bu tarayıcıda saklanır; Ayarlar → Hesap bölümünden giriş yapıp onay verirseniz hesabınızla eşitlenir. Verilerinizi Ayarlar'dan yedekleyebilirsiniz (dosyayı WhatsApp ile kendinize gönderebilirsiniz). “Örnek veri yükle” aracı denemek içindir; örnek kayıtlar buluta gönderilmez ve karar için kullanılmamalıdır." },
     { k: ["ürün", "fiyat", "teklif", "gübre", "katalog", "doz", "etiket", "bio", "nitro", "liquid", "jel"],
-      a: "Ürünler ekranında her ürünün etiket dozu yer alır; uygulamadan önce ürün etiketini okuyun. Fiyat ve güncel etiket bilgisi işletmeden teklif ile alınır: “Teklif iste” formunu kullanabilirsiniz." },
+      a: () => "Ürünler ekranında katalog bilgisi yer alır; katalogdaki doz yalnızca bilgi amaçlıdır, uygulamada ürün etiketinde yazan doz esastır." + offerHint(" Fiyat ve güncel etiket bilgisi için") },
     { k: ["elazığ", "ceviz", "meyve", "bahçe", "kayısı", "elma", "bağ", "üzüm"],
-      a: "Karasal iklimde (ör. Elazığ) meyve bahçelerinde ilkbahar geç donları önemli bir risktir; çiçeklenme dönemini ve meteoroloji uyarılarını takip edin. Kireçli topraklarda demir / çinko eksikliği (kloroz) görülebilir; karar için toprak ve gerekirse yaprak analizi yaptırın. Arazinize göre kural tabanlı öneri için Saha Sihirbazı'nı kullanın." },
-    { k: ["toprak", "ph", "kireç", "kireçli", "tuz", "tuzlu", "tuzluluk", "analiz", "asidik", "alkalin", "kloroz"],
-      a: "Toprak kararları için önce toprak analizi yaptırın (pH, kireç, organik madde, tuzluluk / EC). Alkalin ve kireçli topraklarda demir / çinko alımı zorlaşabilir; asidik topraklarda kireçleme gerekip gerekmediği analizle belirlenir." },
+      a: "Karasal iklimde (örn. Elazığ) meyve bahçelerinde ilkbahar geç donları önemli bir risktir; çiçeklenme dönemini ve meteoroloji uyarılarını takip edin. Kireçli topraklarda demir / çinko eksikliği (kloroz) görülebilir; karar için toprak ve gerekirse yaprak analizi yaptırın. Arazinize göre kural tabanlı genel bilgi için Saha Sihirbazı'nı kullanın." },
+    { k: ["toprak", "ph", "kireç", "kireçli", "tuz", "tuzlu", "tuzluluk", "analiz", "asidik", "alkalin", "alkali", "kloroz"],
+      a: "Toprak kararları için önce toprak analizi yaptırın (pH, kireç, organik madde, tuzluluk / EC). Alkali ve kireçli topraklarda demir / çinko alımı zorlaşabilir; asidik topraklarda kireçleme gerekip gerekmediği analizle belirlenir." },
     { k: ["harita", "il", "iller", "bölge", "ilçe"],
       a: "Türkiye Toprak ve Ürün Haritası'nda bir ile dokunarak genel toprak yapısını, iklimi ve yaygın ürünleri görebilir, “Saha Sihirbazına aktar” ile bilgileri sihirbaza taşıyabilirsiniz. Harita yaklaşık bir şemadır; il sınırlarını göstermez." },
     { k: ["sihirbaz", "öneri", "rapor"],
-      a: "Saha Sihirbazı kural tabanlıdır: bölge, toprak, pH, ürün, sulama ve saha sorununa göre önceden yazılmış kurallardan ürün önerisi, 3 uygulama adımı ve dikkat notları üretir. Sonucu garanti etmez; dozda daima etiketi esas alın." },
+      a: "Saha Sihirbazı kural tabanlıdır: bölge, toprak, pH, ürün, sulama ve saha sorununa göre önceden yazılmış kurallardan önce teşhis adımlarını, ardından genel uygulama notlarını ve isterseniz küçük bir kontrollü deneme planını hazırlar. Sonucu garanti etmez; dozda daima etiketi esas alın." },
     { k: ["merhaba", "selam", "selamlar", "günaydın", "iyi"],
-      a: "Merhaba! Ben TOPRAK Yardımcı, hazır yanıtlı bir yardımcıyım. Güven aralığı, deneme kurulumu, hasat ölçümü, veri girişi, ürün ve teklif, toprak / pH, harita ve saha sihirbazı hakkında soru sorabilirsiniz." }
+      a: "Merhaba! Ben TOPRAK Yardımcı, hazır yanıtlı bir yardımcıyım. Sonuç okuma, deneme kurulumu, hasat ölçümü, veri girişi, ürünler, toprak / pH, harita ve saha sihirbazı hakkında soru sorabilirsiniz." }
   ];
-  const FALLBACK = "Bu soru için hazır bir yanıtım yok. Yanıtlayabildiğim konular: güven aralığı ve deneme analizi, eşleştirilmiş deneme kurulumu, hasat ölçümü, veri girişi, ürün ve teklif, toprak / pH, harita ve saha sihirbazı. Diğer sorularınız için “Teklif iste” formunu (WhatsApp) kullanabilirsiniz.";
+  // Teklif formu gönderilemiyorsa formdan söz edilmez; varsa işletmenin telefon / e-postası verilir
+  function offerHint(lead) {
+    if (offerOn()) return `${lead || " Diğer sorularınız için"} “Teklif iste” formunu kullanabilirsiniz.`;
+    const tel = bizVal("telefon"), mail = bizVal("eposta");
+    const parts = [tel ? "telefon: " + tel : "", mail ? "e-posta: " + mail : ""].filter(Boolean);
+    return parts.length ? `${lead || " Diğer sorularınız için"} işletmeye ulaşabilirsiniz (${parts.join(", ")}).` : "";
+  }
+  const FALLBACK = "Bu soru için hazır bir yanıtım yok. Yanıtlayabildiğim konular: sonuç okuma ve deneme analizi, parsel çifti ile deneme kurulumu, hasat ölçümü, veri girişi, ürünler, toprak / pH, harita ve saha sihirbazı.";
 
   function tokenize(q) { return lowerTr(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean); }
   function matchTopic(tokens) {
@@ -2520,11 +2879,11 @@ const Help = (function () {
   function answer(q) {
     const tokens = tokenize(q);
     const topic = matchTopic(tokens);
-    if (topic) return topic.cloudA && cloudCfg() ? topic.cloudA : topic.a;
+    if (topic) { const a = topic.cloudA && cloudCfg() ? topic.cloudA : topic.a; return typeof a === "function" ? a() : a; }
     const crop = mapCropFor(tokens);
     return crop
-      ? `“${crop}” için ayrıntılı hazır yanıtım yok. Türkiye Toprak ve Ürün Haritası'nda “Ürüne göre filtrele” listesinden bu ürünü seçerek yaygın yetiştiği illeri görebilir, Saha Sihirbazı ile kural tabanlı genel öneri alabilirsiniz. Diğer sorularınız için “Teklif iste” formunu kullanabilirsiniz.`
-      : FALLBACK;
+      ? `“${crop}” için ayrıntılı hazır yanıtım yok. Türkiye Toprak ve Ürün Haritası'nda “Ürüne göre filtrele” listesinden bu ürünü seçerek yaygın yetiştiği illeri görebilir, Saha Sihirbazı ile kural tabanlı genel bilgi alabilirsiniz.` + offerHint()
+      : FALLBACK + offerHint();
   }
   function addMsg(role, text) {
     const div = document.createElement("div");
@@ -2545,23 +2904,23 @@ const Help = (function () {
   $("helpForm").addEventListener("submit", e => { e.preventDefault(); ask(input.value); });
   $("helpClear").addEventListener("click", () => { msgsBox.innerHTML = ""; addMsg("bot", "Sohbet temizlendi. Yukarıdaki konularda soru sorabilirsiniz."); input.focus(); });
   function open(opener) {
-    if (!msgsBox.children.length) addMsg("bot", "Merhaba! Ben TOPRAK Yardımcı, hazır yanıtlı bir yardımcıyım.\nDeneme analizi, deneme kurulumu, hasat ölçümü, toprak / pH, ürünler ve harita hakkında soru sorabilirsiniz.");
+    if (!msgsBox.children.length) addMsg("bot", "Merhaba! Ben TOPRAK Yardımcı, hazır yanıtlı bir yardımcıyım.\nSonuç okuma, deneme kurulumu, hasat ölçümü, toprak / pH, ürünler ve harita hakkında soru sorabilirsiniz.");
     openLayer("helpLayer", opener, input);
   }
   return { open, answer };
 })();
 
 // ===== TEKLİF MODALI =====
-const WA_NUMBER = String(ISLETME.whatsapp || "").replace(/\D/g, "");
 const OFFER_SUB_WA = $("offerSub").textContent;
 function waOfferText(name, phone, city, prod, desc) {
   return `Merhaba ${ISLETME.ad || "KB TOPRAK"} Yetkilisi,\n\n*Ad Soyad / Unvan:* ${name}\n*Telefon:* ${phone}\n*Konum:* ${city}\n*İlgilenilen Konu:* ${prod}\n*Mesaj:* ${desc}\n\nFiyat teklifi ve ürün etiket bilgisi hakkında bilgi almak istiyorum.`;
 }
 function openOffer(opener) {
+  if (!offerOn()) return; // gönderilemeyen form hiç açılmaz (giriş noktaları da gizlidir)
   const cloud = !!cloudCfg();
-  const noWa = !WA_NUMBER;
+  const noWa = !waNumber();
+  fillOfferProducts();
   if (cloud) {
-    fillOfferProducts();
     loadCloudProducts();
     $("offerSub").textContent = "Ürün etiket bilgisi, fiyat teklifi ve deneme talepleri için işletmeye ulaşın. Talebiniz işletmeye iletilir ve size telefonla dönülür." + (noWa ? "" : " İsterseniz WhatsApp ile de gönderebilirsiniz.");
     $("offerSubmit").textContent = "Talebi gönder";
@@ -2591,7 +2950,7 @@ function fillOfferProducts() {
 }
 function offerResult(kind, msg, waText) {
   const box = $("offerResult");
-  const wa = waText && WA_NUMBER ? `<div class="btn-row" style="margin-top:10px"><a class="btn btn-secondary btn-sm" href="${esc(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`)}" target="_blank" rel="noopener noreferrer">WhatsApp ile de gönder</a></div>` : "";
+  const wa = waText && waNumber() ? `<div class="btn-row" style="margin-top:10px"><a class="btn btn-secondary btn-sm" href="${esc(`https://wa.me/${waNumber()}?text=${encodeURIComponent(waText)}`)}" target="_blank" rel="noopener noreferrer">WhatsApp ile de gönder</a></div>` : "";
   box.innerHTML = `<div class="band band-${kind === "ok" ? "success" : "danger"} slim" role="${kind === "ok" ? "status" : "alert"}"><span class="band-ico">${icon(kind === "ok" ? "check" : "alert", 20)}</span><div><p class="band-text u-text">${esc(msg)}</p>${wa}</div></div>`;
   box.hidden = false;
 }
@@ -2626,11 +2985,11 @@ async function submitQuote() {
 $("offerForm").addEventListener("submit", e => {
   e.preventDefault();
   if (cloudCfg()) { submitQuote(); return; }
-  if (!WA_NUMBER) { $("offerWarn").hidden = false; return; }
+  if (!waNumber()) { $("offerWarn").hidden = false; return; }
   const name = $("oName").value.trim(), phone = $("oPhone").value.trim(), city = $("oCity").value.trim(),
         prod = $("oProd").value, desc = $("oDesc").value.trim();
   const text = waOfferText(name, phone, city, prod, desc);
-  window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  window.open(`https://wa.me/${waNumber()}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   closeLayer();
 });
 
@@ -2948,7 +3307,8 @@ async function pullOwn(uid) {
     if (loc) { if (!loc.sample && !localNewer) Object.assign(loc, rec); } // sunucu daha yeniyse sunucu kazanır
     else out.push(rec);
   });
-  saveTrials(out);
+  // Yerelde kaydedilemezse çekme noktası ilerletilmez; bir sonraki eşitlemede yeniden denenir
+  if (!saveTrials(out)) throw cloudErr("storage", SAVE_ERR);
   setTombs([...tombs]);
   setMeta({ lastPullAt: maxRaw });
   return true;
@@ -3219,7 +3579,7 @@ function tplReady(s) {
   const mail = String(ISLETME.eposta || "").trim();
   const del = mail
     ? `<a class="btn btn-secondary btn-sm" href="${esc(`mailto:${mail}?subject=${encodeURIComponent("KB TOPRAK hesap silme talebi")}&body=${encodeURIComponent("Hesap e-postası: " + s.user.email)}`)}">E-posta ile silme talebi gönder</a>`
-    : `<p class="hint">İşletme e-posta adresi henüz girilmedi (dosyadaki ISLETME bölümü). Silme talebinizi işletmeye${ISLETME.telefon ? " telefonla (" + esc(ISLETME.telefon) + ")" : ""} iletebilirsiniz.</p>`;
+    : `<p class="hint">Silme talebinizi işletmeye${bizVal("telefon") ? " telefonla (" + esc(bizVal("telefon")) + ")" : ""} iletebilirsiniz.</p>`;
   return `${imp}
     <dl class="kv">
       <div><dt>E-posta</dt><dd class="u-text">${esc(s.user.email)}</dd></div>
@@ -3637,8 +3997,8 @@ window.addEventListener("offline", () => updateSyncUi());
 // ===== KARŞILAMA (ilk açılış) =====
 const ONB = [
   { ic: "leaf", t: "Ne işe yarar?", d: "KB TOPRAK; bölgenize göre kural tabanlı saha önerisi, Türkiye toprak haritası ve kendi tarlanızdaki deneme sonuçlarının değerlendirmesini bir arada sunar." },
-  { ic: "scale", t: "Nasıl deneme yapılır?", d: "Yan yana, koşulları benzer iki parsel seçin: biri mevcut yönteminiz (kontrol), diğeri KB uygulaması. Hasatta iki parselin verimini girin; aynı ürün için en az 3 eşleştirilmiş ölçümle %95 güven aralığı hesaplanır." },
-  { ic: "shield", t: "Verileriniz bu cihazda kalır", d: "Ölçümler yalnızca bu tarayıcıda saklanır, hiçbir sunucuya gönderilmez. Ayarlar'dan CSV veya JSON yedeği alabilir, Gizlilik ve KVKK metnini okuyabilirsiniz." }
+  { ic: "scale", t: "Nasıl deneme yapılır?", d: TRIAL_PLAN + " Her çifti ayrı ölçüm olarak girin; sonuç için aynı üründe en az 3 parsel çifti gerekir." },
+  { ic: "shield", t: "Verileriniz bu cihazda kalır", d: "Ölçümler yalnızca bu tarayıcıda saklanır, hiçbir sunucuya gönderilmez. Verilerinizi Ayarlar'dan yedekleyebilirsiniz (dosyayı WhatsApp ile kendinize gönderebilirsiniz). Gizlilik ve KVKK metnini Ayarlar'da bulabilirsiniz." }
 ];
 let onbStep = 0;
 const ONB_CLOUD = { ic: "shield", t: "Verileriniz önce bu cihazda kalır", d: "Ölçümler bu tarayıcıda saklanır. İsterseniz Ayarlar → Hesap bölümünden e-posta koduyla giriş yapıp onay vererek cihazlarınız arasında eşitleyebilirsiniz; aksi halde hiçbir sunucuya gönderilmez." };
@@ -3688,6 +4048,9 @@ function handleAct(act, el) {
     case "import-cancel": pendingImport = null; renderImportBox(); break;
     case "reset": resetAll(); break;
     case "del": deleteTrial(el.dataset.id); break;
+    case "corrupt-dl": corruptDownload(); break;
+    case "corrupt-del": corruptDelete(); break;
+    case "wz-plan": { const p = $("wzPlan"); if (p) { p.scrollIntoView({ block: "start", behavior: "smooth" }); p.focus({ preventScroll: true }); } break; }
     case "help": Help.open(el); break;
     case "kb-clear": searchQuery = ""; $("kbSearch").value = ""; $("topSearchInput").value = ""; renderArticles(); $("kbSearch").focus(); break;
     case "wz-next": if (wzCanNext()) { wiz.step++; renderWizard(true); } break;
@@ -3746,6 +4109,7 @@ MapModule.init();
 renderProducts();
 renderFaqs();
 applyCloudTexts();
+applyOfferUi();
 updateSyncUi();
 onRoute({ initial: true, force: true });
 if (!store.get(ONB_KEY)) showOnb(null);

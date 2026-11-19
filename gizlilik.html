@@ -56,12 +56,13 @@ a{color:var(--primary);text-underline-offset:3px}
 h1{font-family:var(--font-display);font-weight:500;letter-spacing:-.01em;font-size:30px;line-height:1.15;margin:6px 0 12px}
 h2{font-size:18px;font-weight:600;line-height:1.35;margin:0 0 8px}
 p{margin:0 0 10px}
-ul{margin:0 0 10px;padding-left:20px;display:grid;gap:6px}
+ul,ol{margin:0 0 10px;padding-left:20px;display:grid;gap:6px}
 .lead{color:var(--ink-2);font-size:17px}
 .draft{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-md);background:var(--warning-soft);border:1px solid color-mix(in srgb,var(--warning) 35%,transparent);color:var(--warning-text);font-weight:600;font-size:15px;margin:0 0 18px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px 16px;margin-bottom:12px}
-.card p:last-child,.card ul:last-child{margin-bottom:0}
-.ph{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--bg-2);border:1px dashed var(--border-strong);border-radius:6px;padding:0 5px;white-space:nowrap}
+.card p:last-child,.card ul:last-child,.card ol:last-child{margin-bottom:0}
+.ph{font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:var(--bg-2);border:1px dashed var(--border-strong);border-radius:6px;padding:0 5px}
+.note{background:var(--primary-soft)}
 .muted{color:var(--muted);font-size:14px}
 .foot{margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 @media (min-width:1024px){h1{font-size:40px}.wrap{padding-top:32px}}
@@ -80,45 +81,80 @@ ul{margin:0 0 10px;padding-left:20px;display:grid;gap:6px}
   <main>
     <p class="eyebrow">Aydınlatma metni</p>
     <h1>Gizlilik ve KVKK</h1>
+    <!-- Yayın betiği (yayin-hazirla.ps1) bu uyarı veya köşeli parantezli alanlar dururken gerçek yayını durdurur. -->
     <p class="draft" role="note">TASLAK — yayından önce hukukçuya okutulmalı.</p>
-    <p class="lead">Kısaca: Ölçümleriniz <b>yalnızca bu cihazda</b> saklanır, bize gönderilmez. Teklif formunu gönderirseniz yazdıklarınız WhatsApp üzerinden işletmeye ulaşır. Reklam, takip veya istatistik aracı kullanmıyoruz.</p>
+    <p class="lead">Kısaca: Uygulamaya girdiğiniz ölçümler <b>yalnızca bu cihazda</b> saklanır, bize gönderilmez. Teklif formunu gönderirseniz yazdıklarınız WhatsApp üzerinden işletmeye ulaşır. Çerez, reklam, takip veya istatistik aracı kullanmıyoruz.</p>
+    <p class="muted">Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) m.10 uyarınca sizi bilgilendirmek için hazırlanmıştır.</p>
 
     <section class="card" aria-labelledby="h-sorumlu">
-      <h2 id="h-sorumlu">Veri sorumlusu</h2>
-      <!-- Köşeli parantezli alanlar yayından önce doldurulacak; ileride kb-toprak.html içindeki ISLETME bölümüyle (ad, adres, eposta) aynı olmalı. -->
-      <p><span class="ph">[Unvan]</span>, <span class="ph">[Adres]</span>, <span class="ph">[E-posta]</span></p>
+      <h2 id="h-sorumlu">1. Veri sorumlusu</h2>
+      <!-- Köşeli parantezli alanlar yayından önce doldurulacak; kb-toprak.html içindeki ISLETME bölümüyle (ad, adres, eposta) aynı olmalı. -->
+      <p><b>Unvan:</b> <span class="ph">[Unvan]</span></p>
+      <p><b>Adres:</b> <span class="ph">[Adres]</span></p>
+      <p><b>E-posta:</b> <span class="ph">[E-posta]</span></p>
+      <p><b>MERSİS / Vergi no:</b> <span class="ph">[MERSİS / Vergi no — gerekiyorsa]</span></p>
     </section>
 
     <section class="card" aria-labelledby="h-cihaz">
-      <h2 id="h-cihaz">Bu cihazda kalan bilgiler</h2>
-      <p>Aşağıdakiler yalnızca bu telefonun / bilgisayarın tarayıcı belleğinde (localStorage) tutulur. Bize veya başka bir sunucuya gönderilmez; biz bu bilgileri göremeyiz.</p>
+      <h2 id="h-cihaz">2. Bu cihazda kalan bilgiler</h2>
+      <p>Aşağıdakiler yalnızca bu telefonun / bilgisayarın tarayıcı belleğinde (localStorage) tutulur. Bize veya başka bir sunucuya gönderilmez; biz bu bilgileri göremeyiz ve işlemeyiz.</p>
       <ul>
-        <li><b>Ölçümler:</b> girdiğiniz ürün, çeşit, bölge/ilçe, sezon ve parsel verimleri (kg/da).</li>
-        <li><b>Son giriş bilgisi:</b> bir sonraki ölçümde kolaylık için son yazdığınız ürün, çeşit, bölge ve sezon.</li>
-        <li><b>Tercihler:</b> açık / koyu tema seçimi ve tanıtımın görüldüğü bilgisi.</li>
-        <li><b>Saha Sihirbazı seçimleri:</b> öneri hesaplamak için yalnızca bu cihazda kullanılır, gönderilmez.</li>
+        <li><b>Ölçümler:</b> girdiğiniz ürün, çeşit, bölge/ilçe, sezon ve parsel verimleri (kg/dönüm).</li>
+        <li><b>Son giriş bilgisi:</b> bir sonraki ölçümde kolaylık için son yazdığınız ürün, çeşit, bölge/ilçe ve sezon.</li>
+        <li><b>Tema tercihi:</b> açık / koyu tema seçiminiz.</li>
+        <li><b>Tanıtım bilgisi:</b> karşılama tanıtımını gördüğünüz (yalnızca “görüldü” işareti).</li>
       </ul>
-      <p class="muted">Uygulamayı ana ekrana eklediğinizde, internetsiz çalışabilmesi için uygulama dosyaları da bu cihazda saklanır. Bu dosyalarda kişisel bilgi yoktur.</p>
+      <p><b>Saha Sihirbazı seçimleri saklanmaz.</b> Öneri hesaplamak için yalnızca sayfa açıkken bellekte tutulur; sayfayı kapattığınızda veya yenilediğinizde silinir.</p>
+      <p class="muted">Uygulamayı ana ekrana eklediğinizde, internetsiz çalışabilmesi için yalnızca uygulama dosyaları (sayfalar ve simgeler) bu cihazın önbelleğinde saklanır. Bu önbellekte kişisel bilgi yoktur.</p>
     </section>
 
     <section class="card" aria-labelledby="h-teklif">
-      <h2 id="h-teklif">Teklif formu (WhatsApp)</h2>
-      <p>“Teklif iste” formuna yazdığınız ad soyad, telefon, il/ilçe, ilgilendiğiniz ürün ve mesaj, siz <b>Gönder</b>’e bastığınızda WhatsApp’ta hazır mesaj olarak açılır. Mesajı göndermeden önce görebilir, değiştirebilir veya vazgeçebilirsiniz.</p>
-      <p>Gönderdiğiniz mesaj işletmenin WhatsApp numarasına ulaşır. WhatsApp (Meta) mesajı kendi kullanım koşulları ve gizlilik politikasına göre işler. İşletme bu bilgileri yalnızca talebinize dönmek için kullanır.</p>
+      <h2 id="h-teklif">3. Teklif formu (WhatsApp) ve toplama yöntemi</h2>
+      <p>“Teklif iste” formuna yazdığınız <b>ad soyad / işletme unvanı, telefon, il/ilçe, ilgilendiğiniz ürün ve mesaj</b>, siz <b>Gönder</b>’e bastığınızda WhatsApp’ta hazır mesaj olarak açılır. Mesajı göndermeden önce görebilir, değiştirebilir veya vazgeçebilirsiniz. Form içeriği uygulamada saklanmaz.</p>
+      <p>Bu bilgiler, mesajı siz gönderdiğinizde <b>elektronik ortamda, WhatsApp üzerinden</b> işletmenin WhatsApp numarasına ulaşır ve o andan itibaren işletme tarafından işlenir. Uygulamaya girdiğiniz ölçümler ise yalnızca cihazınızda kalır, işletmeye ulaşmaz.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-amac">
+      <h2 id="h-amac">4. İşleme amaçları ve hukuki sebepler</h2>
+      <ul>
+        <li><b>Teklif talebinize dönmek</b> (fiyat, ürün etiket bilgisi, deneme talebi): bir sözleşmenin kurulmasıyla doğrudan ilgili olması — KVKK m.5/2-c.</li>
+        <li><b>Sizinle iletişim kurmak</b> (WhatsApp veya telefonla yanıt vermek): sözleşmenin kurulması — m.5/2-c; gerekirse veri sorumlusunun meşru menfaati — m.5/2-f.</li>
+        <li><b>Yasal yükümlülükleri yerine getirmek</b> (ör. ticari kayıtların saklanması, yetkili kurumların talepleri): hukuki yükümlülük — m.5/2-ç.</li>
+      </ul>
+      <p class="muted"><span class="ph">[Hukukçu teyidi]</span> Amaç ve hukuki sebep eşleştirmeleri hukukçu tarafından onaylanacaktır.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-aktar">
+      <h2 id="h-aktar">5. Bilgilerin aktarıldığı taraflar</h2>
+      <ul>
+        <li><b>WhatsApp / Meta:</b> teklif mesajınız WhatsApp hizmeti üzerinden iletilir. WhatsApp mesajları kendi kullanım koşulları ve gizlilik politikasına göre işler; sunucuları yurt dışında olabilir.</li>
+        <li><b>Cloudflare (barındırma):</b> uygulama Cloudflare Pages üzerinden yayınlanır. Sayfa açılırken bağlantı bilgileri (ör. IP adresi, tarayıcı türü, istek zamanı) iletim ve güvenlik için bu hizmet tarafından teknik olarak işlenebilir; sunucuları yurt dışında olabilir.</li>
+        <li><b>Yetkili kurumlar:</b> yalnızca kanunen zorunlu olduğunda, istenen ölçüde.</li>
+      </ul>
+      <p>Bilgileriniz satılmaz ve pazarlama amacıyla başkalarıyla paylaşılmaz.</p>
+      <p class="muted"><span class="ph">[Hukukçu: m.9 dayanağı teyit edilecek]</span> Yurt dışına aktarımın KVKK m.9 kapsamındaki dayanağı hukukçu tarafından belirlenecektir.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-sure">
+      <h2 id="h-sure">6. Saklama süresi</h2>
+      <ul>
+        <li><b>Cihazınızdaki bilgiler:</b> siz silene kadar cihazınızda kalır (silme yolları aşağıda).</li>
+        <li><b>İşletmeye gönderdiğiniz WhatsApp mesajları:</b> <span class="ph">[saklama süresi]</span> boyunca saklanır, sonra silinir.</li>
+        <li><b>Barındırma bağlantı kayıtları:</b> Cloudflare’in kendi saklama süreleri geçerlidir.</li>
+      </ul>
     </section>
 
     <section class="card" aria-labelledby="h-yok">
-      <h2 id="h-yok">Kullanmadıklarımız</h2>
+      <h2 id="h-yok">7. Kullanmadıklarımız</h2>
       <ul>
-        <li>İstatistik / analiz aracı yok.</li>
-        <li>Takip veya reklam çerezi yok.</li>
+        <li>Çerez kullanılmaz; takip veya reklam çerezi yoktur.</li>
+        <li>İstatistik / analiz aracı yoktur.</li>
         <li>Yayındaki sürümde başka sitelerden yazı tipi, betik veya görsel yüklenmez.</li>
       </ul>
-      <p class="muted">Uygulama bir barındırma hizmeti (Cloudflare Pages) üzerinden yayınlanır. Sayfa açılırken bağlantı bilgileri (ör. IP adresi, tarayıcı türü) bu hizmet tarafından iletim ve güvenlik için teknik olarak işlenebilir.</p>
     </section>
 
     <section class="card" aria-labelledby="h-sil">
-      <h2 id="h-sil">Yedekleme ve silme</h2>
+      <h2 id="h-sil">8. Yedekleme ve silme</h2>
       <ul>
         <li><b>Yedek almak:</b> Uygulamada <b>Ayarlar → Verilerim</b> bölümünden <b>CSV indir</b> veya <b>JSON yedek indir</b>. JSON yedeğini daha sonra aynı yerden geri yükleyebilirsiniz.</li>
         <li><b>Ölçümleri silmek:</b> <b>Ayarlar → Tüm verileri sıfırla</b>.</li>
@@ -128,13 +164,37 @@ ul{margin:0 0 10px;padding-left:20px;display:grid;gap:6px}
     </section>
 
     <section class="card" aria-labelledby="h-hak">
-      <h2 id="h-hak">Haklarınız (KVKK m.11)</h2>
-      <p>Kişisel verilerinizin işlenip işlenmediğini öğrenme, bilgi isteme, işlenme amacını öğrenme, aktarıldığı tarafları öğrenme, düzeltilmesini veya silinmesini isteme, itiraz etme ve zarara uğradıysanız giderilmesini isteme haklarına sahipsiniz.</p>
-      <p>Başvuru: <span class="ph">[E-posta]</span></p>
+      <h2 id="h-hak">9. Haklarınız (KVKK m.11)</h2>
+      <p>Veri sorumlusuna başvurarak şunları isteyebilirsiniz:</p>
+      <ol>
+        <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme,</li>
+        <li>İşlenmişse buna ilişkin bilgi talep etme,</li>
+        <li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+        <li>Yurt içinde veya yurt dışında aktarıldığı kişileri bilme,</li>
+        <li>Eksik veya yanlış işlenmişse düzeltilmesini isteme,</li>
+        <li>KVKK m.7’deki şartlar çerçevesinde silinmesini veya yok edilmesini isteme,</li>
+        <li>Düzeltme, silme veya yok etme işlemlerinin, verilerin aktarıldığı kişilere bildirilmesini isteme,</li>
+        <li>Verilerin yalnızca otomatik sistemlerle analiz edilmesi sonucu aleyhinize bir sonuç çıkmasına itiraz etme,</li>
+        <li>Kanuna aykırı işleme nedeniyle zarara uğradıysanız zararın giderilmesini talep etme.</li>
+      </ol>
+      <h2 id="h-basvuru" style="margin-top:14px">Başvuru usulü</h2>
+      <p>Başvurunuzu Türkçe ve <b>yazılı</b> olarak şu yollardan biriyle yapabilirsiniz:</p>
+      <ul>
+        <li>Islak imzalı dilekçeyle <span class="ph">[Adres]</span> adresine elden veya posta ile,</li>
+        <li>Kayıtlı elektronik posta (KEP) ile <span class="ph">[KEP adresi — varsa]</span> adresine,</li>
+        <li>Daha önce bize bildirdiğiniz ve kayıtlarımızda bulunan e-posta adresinizden <span class="ph">[E-posta]</span> adresine.</li>
+      </ul>
+      <p>Başvurunuzda adınız soyadınız, iletişim bilginiz ve talebiniz açıkça yer almalıdır. Başvurunuz en geç <b>30 gün</b> içinde ücretsiz yanıtlanır; işlem ayrıca bir maliyet gerektirirse Kurulca belirlenen ücret alınabilir. Yanıtı yetersiz bulursanız Kişisel Verileri Koruma Kurulu’na şikâyette bulunabilirsiniz.</p>
+      <p class="muted"><span class="ph">[Hukukçu teyidi]</span> Başvuru yolları ve süreler hukukçu tarafından onaylanacaktır.</p>
+    </section>
+
+    <section class="card note" aria-labelledby="h-genel">
+      <h2 id="h-genel">Genel bilgi uyarısı</h2>
+      <p>Uygulamadaki öneriler genel bilgi niteliğindedir. Karar vermeden önce toprak analizi yaptırın ve bir ziraat mühendisinin görüşünü alın. Doz ve uygulama için her zaman ürün etiketi esastır.</p>
     </section>
 
     <div class="foot">
-      <p class="muted" style="margin:0">Son güncelleme: 17 Kasım 2026</p>
+      <p class="muted" style="margin:0">Son güncelleme: 19 Kasım 2026</p>
       <a class="back" href="./#/ozet">Uygulamaya dön</a>
     </div>
   </main>
