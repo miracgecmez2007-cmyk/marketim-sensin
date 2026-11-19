@@ -1,10 +1,10 @@
 /* KB TOPRAK — service worker (çevrimdışı çalışma)
-   Güncelleme: uygulama dosyaları değiştiğinde CACHE sürümünü artırın (ör. kbtoprak-v2).
+   Güncelleme: uygulama dosyaları değiştiğinde CACHE sürümünü artırın (ör. kbtoprak-v3).
    - Sayfa açılışları (navigate): önce ağ (4 sn sınır), olmazsa önbellekteki index.html.
    - Aynı kökenli diğer GET istekleri: önbellekten hemen ver, arkada yenile (stale-while-revalidate).
    - GET olmayan ve başka kökenli istekler hiç ele alınmaz (tarayıcıya bırakılır). */
 "use strict";
-const CACHE = "kbtoprak-v2";
+const CACHE = "kbtoprak-v3";
 const SHELL = [
   "./",
   "./index.html",
@@ -46,7 +46,9 @@ self.addEventListener("notificationclick", event => {
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
       for (const c of list) {
         if (new URL(c.url).origin === self.location.origin && "focus" in c) {
-          return c.focus().then(w => (w && "navigate" in w ? w.navigate(target) : w)).catch(() => {});
+          // Sayfayı yeniden yüklemeden Takvim'e geçilir: açık form ve girilen değerler kaybolmaz
+          try { c.postMessage({ type: "open-route", route: "takvim" }); } catch (e) {}
+          return c.focus().catch(() => {});
         }
       }
       return self.clients.openWindow ? self.clients.openWindow(target) : undefined;

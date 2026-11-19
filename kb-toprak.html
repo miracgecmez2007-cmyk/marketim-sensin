@@ -595,7 +595,8 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .tk-cell.is-today .tk-num{color:var(--primary);font-weight:700}
 .tk-cell[aria-pressed="true"],.tk-cell[aria-pressed="true"]:hover{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
 .tk-cell[aria-pressed="true"] .tk-num{color:var(--primary-ink)}
-.tk-cell[aria-pressed="true"] .tk-dot{box-shadow:0 0 0 2px var(--primary-ink)}
+.tk-cell[aria-pressed="true"] .tk-dot{background:var(--primary-ink)}
+.tk-cell[aria-pressed="true"] .tk-dot.d-overdue{background:var(--warning);box-shadow:0 0 0 2px var(--primary-ink)}
 .tk-blank{min-height:48px}
 .tk-dots{display:flex;gap:4px;min-height:7px}
 .tk-dot{width:7px;height:7px;border-radius:9999px;background:var(--info);flex:none}
@@ -934,9 +935,9 @@ a.tk-link{display:inline-flex;align-items:center}
             <h2 class="h3" id="stThemeH">Tema</h2>
             <p>Sistem seçeneği cihazınızın açık / koyu ayarını izler.</p>
             <div class="seg" role="radiogroup" aria-labelledby="stThemeH" id="themeSeg">
-              <button type="button" role="radio" data-theme-pref="system" aria-checked="true">Sistem</button>
+              <button type="button" role="radio" data-theme-pref="dark" aria-checked="true">Koyu (varsayılan)</button>
               <button type="button" role="radio" data-theme-pref="light" aria-checked="false">Açık</button>
-              <button type="button" role="radio" data-theme-pref="dark" aria-checked="false">Koyu</button>
+              <button type="button" role="radio" data-theme-pref="system" aria-checked="false">Sistem</button>
             </div>
           </section>
           <section class="card set-card" aria-labelledby="stDataH">
@@ -4386,6 +4387,7 @@ function getTasks() {
     return out;
   } catch (e) { return []; }
 }
+const TASKS_CORRUPT_ERR = "Kaydedilemedi: kayıtlı takvim verisi bozuk ve cihazda yedeklenemedi. Önce Takvim'deki uyarıdan “Bozuk veriyi indir” ile saklayın, ardından Ayarlar'daki “Tüm verileri sıfırla” ile yeniden başlayın.";
 // true: kaydedildi · false: kaydedilemedi (depolama dolu / kapalı ya da bozuk veri yedeklenemedi)
 function saveTasks(list) {
   if (tasksCorruptFail) return false;
@@ -4640,7 +4642,7 @@ $("taskForm").addEventListener("submit", e => {
     all.push(rec);
   }
   // Kaydedilemezse form ve girilen değerler olduğu gibi kalır; başarı bildirilmez
-  if (!saveTasks(all)) { setTaskMsg(SAVE_ERR); return; }
+  if (!saveTasks(all)) { setTaskMsg(tasksCorruptFail ? TASKS_CORRUPT_ERR : SAVE_ERR); return; }
   tkSel = rec.date; setView(rec.date);
   const top = layerStack[layerStack.length - 1], op = top && top.el.id === "taskLayer" ? top.opener : null, host = hostOf(op);
   closeLayer();
@@ -4672,7 +4674,7 @@ function toggleTaskDone(id, el) {
   t.done = !t.done;
   t.updatedAt = Date.now();
   if (t.done) t.doneAt = t.updatedAt; else delete t.doneAt;
-  if (!saveTasks(all)) { saveFailed(); return; }
+  if (!saveTasks(all)) { if (tasksCorruptFail) toast(TASKS_CORRUPT_ERR, null, { err: true }); else saveFailed(); return; }
   taskChanged();
   focusTaskBtn(host, "task-done", id);
   // Hasat tartımı tamamlanınca ölçüm formu önerilir (ürün bilgisi forma aktarılır)
@@ -4724,7 +4726,7 @@ function addTasks(items) {
     used.add(id); ids.push(id);
     all.push(normalizeTask(Object.assign({ remind: "same_day", source: "elle" }, x, { id, done: false, createdAt: now, updatedAt: now }), new Set()));
   });
-  if (!saveTasks(all)) { saveFailed(); return; }
+  if (!saveTasks(all)) { if (tasksCorruptFail) toast(TASKS_CORRUPT_ERR, null, { err: true }); else saveFailed(); return; }
   taskChanged();
   toast(`${ids.length} iş takvime eklendi`, { label: "Geri al", fn: () => removeTaskIds(ids) });
 }
@@ -4740,7 +4742,10 @@ function removeTaskIds(ids) {
 function quickAdd(kind) {
   const today = todayIso();
   const co = CROP_OPTS.find(x => x.v === wiz.crop);
-  const crop = co ? co.t : "";
+  // Sihirbaz seçeneği ("Buğday / arpa") ölçüm listesindeki ürün adına çevrilir ("Buğday"); böylece hasattan
+  // sonra girilen ölçüm doğru ürün grubuna düşer. "Bağ / üzüm" → "Üzüm".
+  const first = co ? co.t.split("/")[0].trim() : "";
+  const crop = lowerTr(first) === "bağ" ? "Üzüm" : (COMMON_CROPS.find(c => lowerTr(c) === lowerTr(first)) || first);
   if (kind === "analiz") {
     addTasks([{ title: "Toprak analizi yaptırın", type: "toprak_analizi", date: addDaysIso(today, 7), crop, source: "sihirbaz",
       note: "Analizde pH, kireç, organik madde ve tuzluluk (EC) değerlerini isteyin." }]);
@@ -4910,7 +4915,8 @@ async function checkNotify() {
   try {
     const today = todayIso(), tasks = getTasks();
     const seen = id => Object.prototype.hasOwnProperty.call(pref.last, id) && pref.last[id] === today;
-    const due = tasks.filter(t => !t.done && remindStart(t) <= today && !seen(t.id)).sort(sortTasks);
+    // "Hatırlatma: Yok" seçilen işler için bildirim gösterilmez (uygulama içi liste ve sayaçta görünmeye devam eder)
+    const due = tasks.filter(t => !t.done && t.remind !== "none" && remindStart(t) <= today && !seen(t.id)).sort(sortTasks);
     if (!due.length) return;
     // Aynı iş için günde en fazla bir bildirim; silinmiş işlerin kayıtları temizlenir
     const last = {};
@@ -4981,7 +4987,7 @@ function handleAct(act, el) {
     case "load-samples": loadSamples(); break;
     case "remove-samples": removeSamples(); break;
     case "csv": downloadText("kb-toprak-denemeler.csv", buildCsv(getStoredTrials()), "text/csv;charset=utf-8"); toast("CSV dosyası hazırlandı."); break;
-    case "backup": downloadText(`kb-toprak-yedek-${new Date().toISOString().slice(0, 10)}.json`, buildBackup(getStoredTrials(), getTasks()), "application/json"); toast("JSON yedeği hazırlandı (ölçümler ve takvim işleri)."); break;
+    case "backup": downloadText(`kb-toprak-yedek-${todayIso()}.json`, buildBackup(getStoredTrials(), getTasks()), "application/json"); toast("JSON yedeği hazırlandı (ölçümler ve takvim işleri)."); break;
     case "import": $("importFile").click(); break;
     case "import-merge": importMerge(); break;
     case "import-replace": importReplace(); break;
@@ -5097,6 +5103,11 @@ updateInstallUi();
     if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
     if (/\/kb-toprak\.html$/i.test(location.pathname)) return;
     const hadController = !!navigator.serviceWorker.controller;
+    // Bildirime dokunulunca sw.js açık sayfayı yeniden yüklemek yerine buraya mesaj gönderir (açık form kaybolmaz)
+    navigator.serviceWorker.addEventListener("message", e => {
+      const d = e.data;
+      if (d && d.type === "open-route" && typeof d.route === "string" && /^[a-z]+$/.test(d.route)) go(d.route);
+    });
     let reloading = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       // İlk kurulumda (önceden denetleyici yokken) sayfayı yenilemeye gerek yok
