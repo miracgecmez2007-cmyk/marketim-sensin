@@ -4,7 +4,7 @@
    - Aynı kökenli diğer GET istekleri: önbellekten hemen ver, arkada yenile (stale-while-revalidate).
    - GET olmayan ve başka kökenli istekler hiç ele alınmaz (tarayıcıya bırakılır). */
 "use strict";
-const CACHE = "kbtoprak-v1";
+const CACHE = "kbtoprak-v2";
 const SHELL = [
   "./",
   "./index.html",
@@ -36,6 +36,22 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("message", event => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();
+});
+
+// Takvim bildirimine dokunulunca: açık uygulama sekmesi varsa öne getirilip Takvim'e gidilir, yoksa Takvim açılır
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL("./index.html#/takvim", self.location).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+      for (const c of list) {
+        if (new URL(c.url).origin === self.location.origin && "focus" in c) {
+          return c.focus().then(w => (w && "navigate" in w ? w.navigate(target) : w)).catch(() => {});
+        }
+      }
+      return self.clients.openWindow ? self.clients.openWindow(target) : undefined;
+    })
+  );
 });
 
 function putInCache(request, response) {

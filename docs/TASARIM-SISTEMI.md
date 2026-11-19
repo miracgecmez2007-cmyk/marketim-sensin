@@ -1,42 +1,64 @@
 # KB TOPRAK Tasarım Sistemi (Faz 1)
 
-Güncelleme: 10 Kasım 2026 · Kaynak: aylex.ai incelemesi + KB TOPRAK kullanılabilirlik denetimi
+Güncelleme: 19 Kasım 2026 (koyu yeşil-siyah varsayılan tema) · Kaynak: aylex.ai incelemesi + KB TOPRAK kullanılabilirlik denetimi
 
 ## Yön
 aylex.ai'ın sade, güven veren SaaS dilinden **esinlenilir**; logo, isim, metin ve düzen kopyalanmaz.
 KB TOPRAK kendi kimliğini toprak ve orman tonlarıyla kurar.
 
 İlkeler:
-1. **Sakin toprak paleti.** Neon, cam efekti (backdrop-blur), gradyan metin ve emoji ikon yok.
+1. **Yeşil-siyah zemin, limon vurgu.** İlk tasarımın havası korunur; ağır cam efekti, gradyan metin ve emoji ikon yok.
 2. **Önce görev.** Her ekranda tek bir birincil eylem.
 3. **Kanıtı göster, iddia etme.** n, güven aralığı ve "belirsiz" durumu her zaman görünür. Hazır verim/tasarruf rakamı yok.
 4. **Önce telefon.** 390px'de tek elle kullanılır; dokunma alanı ≥ 44px (birincil butonlar 48px).
 5. **Çizgiyle ayır, gölgeyle değil.** İnce kenarlık ve zemin tonları.
 
 ## Renk değişkenleri
-| Değişken | Açık tema | Koyu tema |
-|---|---|---|
-| `--bg` | `#F6F5F0` | `#0D1410` |
-| `--bg-2` | `#EDEBE3` | `#131C16` |
-| `--bg-3` | `#E3E0D6` | `#1A251E` |
-| `--surface` | `#FFFFFF` | `#131C16` |
-| `--ink` | `#15201A` | `#ECEEE8` |
-| `--ink-2` | `#3C4A41` | `#B7BFB8` |
-| `--muted` | `#5F6B63` | `#808A83` (yalnızca 14px üstü / ikincil metin) |
-| `--border` | `rgba(21,32,26,.10)` | `rgba(236,238,232,.10)` |
-| `--border-strong` | `rgba(21,32,26,.20)` | `rgba(236,238,232,.20)` |
-| `--primary` | `#1F5E3B` | `#7CC68F` |
-| `--primary-ink` | `#FFFFFF` | `#0D1410` |
-| `--primary-soft` | `rgba(31,94,59,.08)` | `rgba(124,198,143,.12)` |
-| `--accent` (odak halkası, aktif çizgi) | `#65A30D` | `#A3E635` |
-| `--success` | `#15803D` | `#4ADE80` |
-| `--warning` | `#B45309` | `#FBBF24` |
-| `--danger` | `#B91C1C` | `#F87171` |
-| `--info` | `#1D4ED8` | `#93C5FD` |
-| `--chart-ctrl` (kontrol parseli) | `#64748B` | `#94A3B8` |
-| `--chart-kb` (KB parseli) | `#1F5E3B` | `#7CC68F` |
+Varsayılan tema **Koyu** (ilk tasarımın yeşil-siyah zemini + canlı limon vurgu). Açık tema Ayarlar'dan seçilir.
 
-Kurallar: lime (`--accent`) açık zeminde metin rengi olarak kullanılmaz. Tema: sistem tercihine uyar (`prefers-color-scheme`), kullanıcı açık/koyu seçebilir (seçim `localStorage`'da, try/catch ile).
+| Değişken | Koyu tema (varsayılan) | Açık tema |
+|---|---|---|
+| `--bg` | `#04170C` | `#F6F5F0` |
+| `--bg-2` | `#061E10` | `#EDEBE3` |
+| `--bg-3` | `#0B2A17` | `#E3E0D6` |
+| `--surface` | `#092615` | `#FFFFFF` |
+| `--ink` | `#F1F5F9` | `#15201A` |
+| `--ink-2` | `#CBD5E1` | `#3C4A41` |
+| `--muted` | `#94A3B8` (yalnızca 14px ve üstü) | `#5F6B63` |
+| `--border` | `rgba(74,222,128,.18)` | `rgba(21,32,26,.10)` |
+| `--border-strong` | `rgba(74,222,128,.32)` | `rgba(21,32,26,.20)` |
+| `--primary` | `#A3E635` (limon) | `#166534` (orman yeşili) |
+| `--primary-hover` | `#BEF264` | `#14532D` |
+| `--primary-ink` | `#04170C` | `#FFFFFF` |
+| `--primary-soft` | `rgba(163,230,53,.12)` | `rgba(22,101,52,.08)` |
+| `--accent` (aktif çizgi, ilerleme) | `#A3E635` | `#65A30D` (metin rengi olarak kullanılmaz) |
+| `--focus` (odak halkası) | `#A3E635` + limon parıltı | `#4D7C0F` + hafif parıltı |
+| `--success` / `--success-text` | `#4ADE80` | `#15803D` / `#166534` |
+| `--warning` / `--warning-text` | `#FBBF24` | `#B45309` / `#92400E` |
+| `--danger` / `--danger-text` | `#F87171` / `#FCA5A5` | `#B91C1C` / `#991B1B` |
+| `--info` / `--info-text` | `#93C5FD` | `#1D4ED8` / `#1E40AF` |
+| `--chart-ctrl` (kontrol parseli) | `#94A3B8` | `#64748B` |
+| `--chart-kb` (KB parseli) | `#A3E635` | `#166534` |
+| `--map-stroke` (il sınırı) | `#04170C` | `#FFFFFF` |
+| `theme-color` (telefon üst çubuğu) | `#04170C` | `#166534` |
+
+Karakter değişkenleri (ilk tasarımdan, ölçülü):
+
+| Değişken | Koyu tema | Açık tema |
+|---|---|---|
+| `--brand-grad` (logo kutusu) | `linear-gradient(135deg,#22C55E,#A3E635)`, koyu simge `#04170C` | aynı |
+| `--btn-primary-bg` (birincil buton) | aynı degrade, koyu yazı `#04170C`; hover `#4ADE80→#BEF264` | düz `--primary`, beyaz yazı |
+| `--card-glow` (tıklanabilir kart / seçim kartı hover) | ince limon kenar + çok hafif iç parıltı | hafif gölge |
+| `--input-bg` | `#061E10` | `--surface` |
+| `--topbar-bg` / `--tabbar-bg` | `rgba(4,23,12,.86)` / `rgba(6,30,16,.92)` + `blur(12px)`; desteklenmezse düz renk | düz `--bg` / `--surface` |
+| `--body-glow` | üstte çok hafif yeşil ışıma (radial) | yok |
+| `--pill-on` (seçili filtre) | limon zemin, koyu yazı | `--ink` zemin, `--bg` yazı |
+
+Kurallar:
+- Lime yalnızca koyu zeminde metin olabilir; açık temada yalnızca çizgi/ikon/vurgu.
+- Degrade yalnızca logo kutusu ve birincil butonda; gövde metninde degrade yok. Cam efekti (backdrop-filter) yalnızca üst çubuk ve alt sekme çubuğunda, düz renk yedeğiyle.
+- Tema: **Koyu (varsayılan) / Açık / Sistem**. Kayıt `localStorage` `kb_toprak_theme` = `dark` | `light` | `system` (try/catch). Kayıt yoksa Koyu; "Sistem" cihazın açık/koyu ayarını izler. Tema ilk boyamadan önce `<head>` içindeki küçük betikle uygulanır.
+- Kontrast (1280 ve 390px, iki tema, 7 ekran, ölçüldü): gövde metni ≥ 4,5:1, büyük metin ≥ 3:1. Harita dolguları koyu zeminde ≥ 5,5:1 ayırt edilir; il numaraları `#15201A` %90 opaklık.
 
 ## Yazı
 - Arayüz: **Inter** (Google Fonts, isteğe bağlı) → yedek `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`. Rakamlar `font-variant-numeric: tabular-nums`.
@@ -48,11 +70,11 @@ Kurallar: lime (`--accent`) açık zeminde metin rengi olarak kullanılmaz. Tema
 ## Diğer değişkenler
 - Boşluk (4px tabanı): 4, 8, 12, 16, 24, 32, 48, 64, 96. Mobil kenar boşluğu 16px.
 - Köşe: sm 6 · md 10 (buton, giriş) · lg 14 (kart) · xl 20 (alttan panel) · pill 9999.
-- Gölge: sm `0 1px 2px rgba(16,24,20,.06)` · overlay `0 24px 60px -24px rgba(16,24,20,.35)`. Koyu temada gölge yerine zemin tonu + kenarlık.
+- Gölge: sm `0 1px 2px rgba(16,24,20,.06)` · overlay `0 24px 60px -24px rgba(16,24,20,.35)`. Koyu temada gölge yerine zemin tonu + ince yeşil kenarlık; yalnızca katmanlarda (panel/modal) koyu gölge.
 - Hareket: arayüz 150ms `cubic-bezier(.4,0,.2,1)` · panel 300ms · bölüm girişi 600ms `cubic-bezier(.16,1,.3,1)`. `prefers-reduced-motion` ile kapanır.
 
 ## Bileşenler (durumlarıyla)
-- **Button**: primary / secondary / ghost / danger · default, hover, active, focus-visible (2px `--accent` halka), disabled, loading. Yükseklik 48 (kompakt 40).
+- **Button**: primary / secondary / ghost / danger · default, hover, active, focus-visible (2px `--focus` halka + limon parıltı), disabled, loading. Yükseklik 48 (kompakt 40).
 - **Input / Select / Sayı alanı**: default, focus, error (altında mesaj), disabled. Birim sonda ("kg/da"). Sayılar `inputmode="decimal"`.
 - **Seçim kartı / segment kontrol**: büyük, ikonlu; normal, seçili, odak.
 - **Kart**: statik, tıklanabilir, seçili.
@@ -70,6 +92,7 @@ Kurallar: lime (`--accent`) açık zeminde metin rengi olarak kullanılmaz. Tema
 | `#/ozet` | Özet (varsayılan) |
 | `#/sihirbaz` | Saha Sihirbazı (5 adım) |
 | `#/denemeler` | Denemeler: ölçüm girişi + sonuç |
+| `#/takvim` | Takvim: ay görünümü (pazartesi başlar), seçili günün işleri, geciken ve yaklaşan (30 gün) işler, iş formu, telefon takvimine (.ics) aktarma, isteğe bağlı bildirim. Veri `localStorage` `kb_toprak_tasks_v1` (yalnızca bu cihazda). Stiller `<style id="takvim-css">` bloğunda, yalnızca tasarım değişkenleriyle |
 | `#/harita` | Türkiye Toprak ve Ürün Haritası |
 | `#/bilgi` | Bilgi Bankası + SSS |
 | `#/urunler` | Ürünler |

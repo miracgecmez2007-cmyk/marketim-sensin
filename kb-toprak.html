@@ -9,15 +9,15 @@
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <!-- Telefona kurulum (PWA): manifest, simgeler ve tema rengi. Dosya tek başına açılırsa bu bağlantılar yoksayılır. -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1F5E3B" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D1410" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#04170C" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#04170C" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KB TOPRAK">
 <!-- Tek dosya, internetsiz çalışır. Yalnızca Inter yazı tipi isteğe bağlıdır; yoksa sistem yazı tipi kullanılır. -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script>try{var kbT=localStorage.getItem("kb_toprak_theme");if(kbT==="light"||kbT==="dark")document.documentElement.setAttribute("data-theme",kbT);}catch(e){}</script>
+<script>/* Tema: varsayılan Koyu; "light" = Açık, "system" = cihazı izle (ilk boyamadan önce uygulanır) */(function(){var t="dark";try{var k=localStorage.getItem("kb_toprak_theme");if(k==="light"||k==="system")t=k;}catch(e){}if(t!=="system")document.documentElement.setAttribute("data-theme",t);var m=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m.length;i++){var d=/dark/.test(m[i].getAttribute("media")||"");m[i].setAttribute("content",t==="dark"||(t==="system"&&d)?"#04170C":"#166534");}})();</script>
 <style>
 /* ===== Tasarım değişkenleri (docs/TASARIM-SISTEMI.md) ===== */
 :root{
@@ -25,16 +25,25 @@
   --bg:#F6F5F0; --bg-2:#EDEBE3; --bg-3:#E3E0D6; --surface:#FFFFFF;
   --ink:#15201A; --ink-2:#3C4A41; --muted:#5F6B63;
   --border:rgba(21,32,26,.10); --border-strong:rgba(21,32,26,.20);
-  --primary:#1F5E3B; --primary-hover:#184B2F; --primary-ink:#FFFFFF; --primary-soft:rgba(31,94,59,.08);
-  --accent:#65A30D; --focus:#4D7C0F;
+  --primary:#166534; --primary-hover:#14532D; --primary-ink:#FFFFFF; --primary-soft:rgba(22,101,52,.08);
+  --accent:#65A30D; --focus:#4D7C0F; --focus-glow:0 0 0 4px rgba(101,163,13,.20);
   --success:#15803D; --warning:#B45309; --danger:#B91C1C; --info:#1D4ED8;
   --success-text:#166534; --warning-text:#92400E; --danger-text:#991B1B; --info-text:#1E40AF;
   --success-soft:rgba(21,128,61,.09); --warning-soft:rgba(180,83,9,.09); --danger-soft:rgba(185,28,28,.07); --info-soft:rgba(29,78,216,.07);
-  --chart-ctrl:#64748B; --chart-kb:#1F5E3B;
+  --chart-ctrl:#64748B; --chart-kb:#166534;
   --shadow-sm:0 1px 2px rgba(16,24,20,.06); --shadow-overlay:0 24px 60px -24px rgba(16,24,20,.35);
   --scrim:rgba(21,32,26,.42);
   --map-stroke:#FFFFFF;
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F6B63' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  /* İlk tasarımdan gelen karakter: yeşil→limon degrade (yalnızca yüzey; gövde metninde değil) */
+  --brand-grad:linear-gradient(135deg,#22C55E,#A3E635); --brand-ink:#04170C; --brand-shadow:none;
+  --btn-primary-bg:var(--primary); --btn-primary-bg-hover:var(--primary-hover); --btn-primary-ink:var(--primary-ink);
+  --card-glow:0 1px 3px rgba(16,24,20,.08);
+  --input-bg:var(--surface);
+  --topbar-bg:var(--bg); --tabbar-bg:var(--surface); --bar-blur:none;
+  --body-glow:none;
+  --pill-on:var(--ink); --pill-on-ink:var(--bg);
+  --scroll-thumb:rgba(21,32,26,.28);
   --r-sm:6px; --r-md:10px; --r-lg:14px; --r-xl:20px;
   --font-ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-display:"Iowan Old Style","Palatino Linotype",Georgia,serif;
@@ -44,47 +53,65 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme:dark;
-    --bg:#0D1410; --bg-2:#131C16; --bg-3:#1A251E; --surface:#131C16;
-    --ink:#ECEEE8; --ink-2:#B7BFB8; --muted:#808A83;
-    --border:rgba(236,238,232,.10); --border-strong:rgba(236,238,232,.20);
-    --primary:#7CC68F; --primary-hover:#95D4A6; --primary-ink:#0D1410; --primary-soft:rgba(124,198,143,.12);
-    --accent:#A3E635; --focus:#A3E635;
+    /* Koyu (varsayılan): ilk tasarımın yeşil-siyah zemini + canlı limon vurgu */
+    --bg:#04170C; --bg-2:#061E10; --bg-3:#0B2A17; --surface:#092615;
+    --ink:#F1F5F9; --ink-2:#CBD5E1; --muted:#94A3B8;
+    --border:rgba(74,222,128,.18); --border-strong:rgba(74,222,128,.32);
+    --primary:#A3E635; --primary-hover:#BEF264; --primary-ink:#04170C; --primary-soft:rgba(163,230,53,.12);
+    --accent:#A3E635; --focus:#A3E635; --focus-glow:0 0 0 4px rgba(163,230,53,.22),0 0 18px rgba(163,230,53,.28);
     --success:#4ADE80; --warning:#FBBF24; --danger:#F87171; --info:#93C5FD;
-    --success-text:#4ADE80; --warning-text:#FBBF24; --danger-text:#F87171; --info-text:#93C5FD;
+    --success-text:#4ADE80; --warning-text:#FBBF24; --danger-text:#FCA5A5; --info-text:#93C5FD;
     --success-soft:rgba(74,222,128,.11); --warning-soft:rgba(251,191,36,.11); --danger-soft:rgba(248,113,113,.11); --info-soft:rgba(147,197,253,.11);
-    --chart-ctrl:#94A3B8; --chart-kb:#7CC68F;
-    --shadow-sm:none; --shadow-overlay:none;
-    --scrim:rgba(0,0,0,.62);
-    --map-stroke:#0D1410;
-    --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B7BFB8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --chart-ctrl:#94A3B8; --chart-kb:#A3E635;
+    --shadow-sm:none; --shadow-overlay:0 24px 60px -20px rgba(0,0,0,.75);
+    --scrim:rgba(0,0,0,.66);
+    --map-stroke:#04170C;
+    --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23CBD5E1' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --brand-shadow:0 6px 18px -6px rgba(34,197,94,.55);
+    --btn-primary-bg:linear-gradient(135deg,#22C55E,#A3E635); --btn-primary-bg-hover:linear-gradient(135deg,#4ADE80,#BEF264); --btn-primary-ink:#04170C;
+    --card-glow:inset 0 0 0 1px rgba(163,230,53,.10),inset 0 0 28px rgba(74,222,128,.07);
+    --input-bg:#061E10;
+    --topbar-bg:rgba(4,23,12,.86); --tabbar-bg:rgba(6,30,16,.92); --bar-blur:blur(12px);
+    --body-glow:radial-gradient(ellipse 1100px 520px at 50% -220px,rgba(22,101,52,.42),transparent 72%);
+    --pill-on:#A3E635; --pill-on-ink:#04170C;
+    --scroll-thumb:#166534;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0D1410; --bg-2:#131C16; --bg-3:#1A251E; --surface:#131C16;
-  --ink:#ECEEE8; --ink-2:#B7BFB8; --muted:#808A83;
-  --border:rgba(236,238,232,.10); --border-strong:rgba(236,238,232,.20);
-  --primary:#7CC68F; --primary-hover:#95D4A6; --primary-ink:#0D1410; --primary-soft:rgba(124,198,143,.12);
-  --accent:#A3E635; --focus:#A3E635;
+  /* Koyu (varsayılan): ilk tasarımın yeşil-siyah zemini + canlı limon vurgu */
+  --bg:#04170C; --bg-2:#061E10; --bg-3:#0B2A17; --surface:#092615;
+  --ink:#F1F5F9; --ink-2:#CBD5E1; --muted:#94A3B8;
+  --border:rgba(74,222,128,.18); --border-strong:rgba(74,222,128,.32);
+  --primary:#A3E635; --primary-hover:#BEF264; --primary-ink:#04170C; --primary-soft:rgba(163,230,53,.12);
+  --accent:#A3E635; --focus:#A3E635; --focus-glow:0 0 0 4px rgba(163,230,53,.22),0 0 18px rgba(163,230,53,.28);
   --success:#4ADE80; --warning:#FBBF24; --danger:#F87171; --info:#93C5FD;
-  --success-text:#4ADE80; --warning-text:#FBBF24; --danger-text:#F87171; --info-text:#93C5FD;
+  --success-text:#4ADE80; --warning-text:#FBBF24; --danger-text:#FCA5A5; --info-text:#93C5FD;
   --success-soft:rgba(74,222,128,.11); --warning-soft:rgba(251,191,36,.11); --danger-soft:rgba(248,113,113,.11); --info-soft:rgba(147,197,253,.11);
-  --chart-ctrl:#94A3B8; --chart-kb:#7CC68F;
-  --shadow-sm:none; --shadow-overlay:none;
-  --scrim:rgba(0,0,0,.62);
-  --map-stroke:#0D1410;
-  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B7BFB8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --chart-ctrl:#94A3B8; --chart-kb:#A3E635;
+  --shadow-sm:none; --shadow-overlay:0 24px 60px -20px rgba(0,0,0,.75);
+  --scrim:rgba(0,0,0,.66);
+  --map-stroke:#04170C;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23CBD5E1' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --brand-shadow:0 6px 18px -6px rgba(34,197,94,.55);
+  --btn-primary-bg:linear-gradient(135deg,#22C55E,#A3E635); --btn-primary-bg-hover:linear-gradient(135deg,#4ADE80,#BEF264); --btn-primary-ink:#04170C;
+  --card-glow:inset 0 0 0 1px rgba(163,230,53,.10),inset 0 0 28px rgba(74,222,128,.07);
+  --input-bg:#061E10;
+  --topbar-bg:rgba(4,23,12,.86); --tabbar-bg:rgba(6,30,16,.92); --bar-blur:blur(12px);
+  --body-glow:radial-gradient(ellipse 1100px 520px at 50% -220px,rgba(22,101,52,.42),transparent 72%);
+  --pill-on:#A3E635; --pill-on-ink:#04170C;
+  --scroll-thumb:#166534;
 }
 
 /* ===== Temel ===== */
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--font-ui);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+html{-webkit-text-size-adjust:100%;background:var(--bg);scrollbar-color:var(--scroll-thumb) var(--bg)}
+body{margin:0;background:var(--body-glow) no-repeat,var(--bg);color:var(--ink);font:400 16px/1.55 var(--font-ui);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 body.locked{overflow:hidden}
 [hidden]{display:none!important}
 a{color:var(--primary)}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;box-shadow:var(--focus-glow)}
 :focus:not(:focus-visible){outline:none}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .sr-only:focus{position:fixed!important;left:16px;top:8px;width:auto;height:auto;margin:0;padding:10px 16px;clip:auto;overflow:visible;z-index:100;background:var(--surface);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--r-md)}
@@ -107,8 +134,8 @@ h1:focus-visible,h2:focus-visible{outline:2px solid var(--focus);outline-offset:
 
 /* ===== Düğmeler ===== */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:var(--r-md);border:1px solid transparent;font-weight:600;font-size:15px;line-height:1.2;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
-.btn-primary{background:var(--primary);color:var(--primary-ink)}
-.btn-primary:hover{background:var(--primary-hover)}
+.btn-primary{background:var(--btn-primary-bg);color:var(--btn-primary-ink)}
+.btn-primary:hover{background:var(--btn-primary-bg-hover)}
 .btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--border-strong)}
 .btn-secondary:hover{background:var(--bg-2)}
 .btn-ghost{background:transparent;color:var(--ink-2)}
@@ -128,10 +155,10 @@ h1:focus-visible,h2:focus-visible{outline:2px solid var(--focus);outline-offset:
 /* ===== Form ===== */
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field>label,.lbl{font-size:14px;font-weight:600;color:var(--ink-2)}
-.inp{width:100%;min-height:48px;padding:10px 14px;border-radius:var(--r-md);border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font-size:16px;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+.inp{width:100%;min-height:48px;padding:10px 14px;border-radius:var(--r-md);border:1px solid var(--border-strong);background:var(--input-bg);color:var(--ink);font-size:16px;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
 .inp::placeholder{color:var(--muted);opacity:.8}
 .inp:hover{border-color:var(--muted)}
-.inp:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.inp:focus{outline:none;border-color:var(--primary);box-shadow:var(--focus-glow)}
 .inp:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .inp[aria-invalid="true"]{border-color:var(--danger)}
 .inp:disabled{opacity:.55;cursor:not-allowed}
@@ -152,10 +179,10 @@ textarea.inp{min-height:96px;resize:vertical}
 /* ===== Uygulama iskeleti ===== */
 .app{min-height:100vh}
 .sidebar{display:none}
-.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:56px;padding:0 8px 0 16px;background:var(--bg);border-bottom:1px solid var(--border)}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:56px;padding:0 8px 0 16px;background:var(--topbar-bg);-webkit-backdrop-filter:var(--bar-blur);backdrop-filter:var(--bar-blur);border-bottom:1px solid var(--border)}
 .topbar .spacer{flex:1}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-height:44px}
-.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;flex:none}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--brand-grad);color:var(--brand-ink);box-shadow:var(--brand-shadow);display:grid;place-items:center;flex:none}
 .brand-name{font-weight:600;font-size:16px;letter-spacing:.06em}
 .top-search{display:none}
 .top-offer{padding:0 12px}
@@ -166,14 +193,16 @@ textarea.inp{min-height:96px;resize:vertical}
 .contact-box .kv{margin-top:4px}
 @media (max-width:420px){#syncChipTxt{display:none}.sync-chip{min-width:44px;justify-content:center}}
 main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--tabbar-h) + 40px + env(safe-area-inset-bottom,0px))}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--border)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--tabbar-bg);-webkit-backdrop-filter:var(--bar-blur);backdrop-filter:var(--bar-blur);border-top:1px solid var(--border)}
+/* Bulanıklık desteklenmiyorsa çubuklar düz renk kalır */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.topbar{background:var(--bg)}.tabbar{background:var(--surface)}}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;background:none;border:0;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;cursor:pointer;padding:4px 2px}
 .tab[aria-current="page"],.tab.is-active{color:var(--primary)}
 .tab[aria-current="page"] span,.tab.is-active span{font-weight:600}
-.tab-plus .plus-circle{width:48px;height:48px;border-radius:9999px;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center}
+.tab-plus .plus-circle{width:48px;height:48px;border-radius:9999px;background:var(--btn-primary-bg);color:var(--btn-primary-ink);box-shadow:var(--brand-shadow);display:grid;place-items:center}
 @media (min-width:1024px){
   .app{display:grid;grid-template-columns:248px minmax(0,1fr)}
-  .sidebar{display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;padding:20px 12px;border-right:1px solid var(--border);background:var(--bg);overflow-y:auto}
+  .sidebar{display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;padding:20px 12px;border-right:1px solid var(--border);background:transparent;overflow-y:auto}
   .sidebar .brand{padding:0 8px}
   .tabbar{display:none}
   .topbar{height:64px;padding:0 32px}
@@ -207,8 +236,9 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .block-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow-sm);min-width:0}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.card.click{display:block;text-decoration:none;color:inherit;transition:border-color .15s var(--ease)}
-.card.click:hover{border-color:var(--border-strong)}
+.card.click{display:block;text-decoration:none;color:inherit;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+.card.click:hover{border-color:var(--border-strong);box-shadow:var(--card-glow)}
+.card:focus-within{border-color:var(--border-strong)}
 .ico-box{width:40px;height:40px;border-radius:var(--r-md);background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;flex:none}
 
 /* Rozetler */
@@ -288,7 +318,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .opts.four{grid-template-columns:repeat(2,minmax(0,1fr))}
 .opt{position:relative;display:flex;gap:12px;align-items:center;min-height:72px;padding:14px 16px;border:1px solid var(--border-strong);border-radius:var(--r-lg);background:var(--surface);cursor:pointer;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
 .opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
-.opt:hover{border-color:var(--primary)}
+.opt:hover{border-color:var(--primary);box-shadow:var(--card-glow)}
 .opt:has(input:checked){border-color:var(--primary);background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary)}
 .opt:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
 .opt .ico-box{background:var(--bg-2)}
@@ -393,7 +423,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .tm-c.tm-hit{stroke:var(--ink);stroke-width:1.2}
 .tm-c.tm-sel{stroke:var(--ink);stroke-width:2.4}
 .tm-out{fill:none;stroke:var(--border-strong);stroke-width:1.4;pointer-events:none}
-.tm-l{font:600 8.5px var(--font-ui);fill:#15201A;opacity:.72;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.tm-l{font:600 8.5px var(--font-ui);fill:#15201A;opacity:.9;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .tm-nolabel .tm-l{display:none}
 .tm-tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--border-strong);color:var(--ink);padding:8px 10px;border-radius:var(--r-md);font-size:14px;z-index:5;display:none;max-width:16rem;line-height:1.4}
 .tm-tip .tc{color:var(--primary)}
@@ -413,7 +443,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 /* ===== Bilgi / Ürünler ===== */
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pill-btn{min-height:44px;padding:0 16px;border-radius:9999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink-2);font-weight:600;font-size:14px;cursor:pointer}
-.pill-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill-btn[aria-pressed="true"]{background:var(--pill-on);color:var(--pill-on-ink);border-color:var(--pill-on)}
 .kb-tools{display:flex;flex-direction:column;gap:14px;margin-bottom:20px}
 .kb-search{position:relative;max-width:560px}
 .kb-search .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
@@ -547,6 +577,68 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
 </style>
+<style id="takvim-css">
+/* ===== Takvim ve hatırlatıcı (#/takvim) — yalnızca mevcut tasarım değişkenleri; tema değişince kendiliğinden uyar ===== */
+.tk-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media (min-width:1024px){.tk-layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.tk-cal{padding:12px}
+@media (min-width:640px){.tk-cal{padding:20px}}
+.tk-cal-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.tk-month{flex:1;min-width:0;text-align:center}
+.tk-wd,.tk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+@media (min-width:640px){.tk-wd,.tk-grid{gap:6px}}
+.tk-wd span{font-size:14px;font-weight:600;color:var(--muted);text-align:center;padding:4px 0}
+.tk-cell{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:48px;min-width:0;padding:7px 0 4px;border-radius:var(--r-md);border:1px solid transparent;background:transparent;color:var(--ink);font-size:15px;font-weight:500;line-height:1.2;cursor:pointer;font-variant-numeric:tabular-nums}
+@media (min-width:640px){.tk-cell{min-height:60px;padding-top:9px}}
+.tk-cell:hover{background:var(--bg-2)}
+.tk-cell.is-today{border-color:var(--primary)}
+.tk-cell.is-today .tk-num{color:var(--primary);font-weight:700}
+.tk-cell[aria-pressed="true"],.tk-cell[aria-pressed="true"]:hover{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.tk-cell[aria-pressed="true"] .tk-num{color:var(--primary-ink)}
+.tk-cell[aria-pressed="true"] .tk-dot{box-shadow:0 0 0 2px var(--primary-ink)}
+.tk-blank{min-height:48px}
+.tk-dots{display:flex;gap:4px;min-height:7px}
+.tk-dot{width:7px;height:7px;border-radius:9999px;background:var(--info);flex:none}
+.tk-dot.d-overdue{background:var(--warning)}
+.tk-dot.d-today{background:var(--primary)}
+.tk-dot.d-done{background:var(--success)}
+.tk-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.tk-legend li{display:inline-flex;align-items:center;gap:6px}
+.tk-day .block-head{margin-bottom:10px}
+.tk-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tk-item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:14px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-sm);min-width:0}
+.tk-item.tk-overdue{border-color:color-mix(in srgb,var(--warning) 42%,transparent);background:var(--warning-soft)}
+.tk-item.tk-overdue .ico-box{background:var(--surface);color:var(--warning-text)}
+.tk-item.tk-done .ico-box{background:var(--success-soft);color:var(--success-text)}
+.tk-item.tk-done .tk-title{text-decoration:line-through;color:var(--muted)}
+.tk-main{min-width:0}
+.tk-title{margin:0;font-weight:600;font-size:16px;line-height:1.35}
+.tk-meta{margin:2px 0 0;font-size:14px;color:var(--ink-2)}
+.tk-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tk-badges .badge{white-space:normal}
+.tk-note{margin:8px 0 0;font-size:14px;color:var(--ink-2);white-space:pre-line}
+.tk-acts{grid-column:1/-1;margin-top:6px}
+@media (min-width:640px){.tk-acts{grid-column:2}}
+.tk-acts .btn[aria-pressed="true"]{background:var(--success-soft);color:var(--success-text);border-color:color-mix(in srgb,var(--success) 40%,transparent)}
+.tk-over-h{color:var(--warning-text)}
+.tk-badge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;margin-left:auto;border-radius:9999px;background:var(--warning);color:var(--surface);font-size:14px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;flex:none}
+#moreTab{position:relative}
+#moreTab .tk-badge{position:absolute;top:0;left:calc(50% + 4px);margin:0}
+.tk-switch{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 4px;border:0;background:none;color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;text-align:left}
+.tk-switch:disabled{opacity:.55;cursor:not-allowed}
+.tk-track{position:relative;flex:none;width:50px;height:30px;border-radius:9999px;border:1px solid var(--border-strong);background:var(--bg-2);transition:background-color .15s var(--ease)}
+.tk-knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:9999px;background:var(--muted);transition:transform .15s var(--ease),background-color .15s var(--ease)}
+.tk-switch[aria-checked="true"] .tk-track{background:var(--primary);border-color:var(--primary)}
+.tk-switch[aria-checked="true"] .tk-knob{transform:translateX(20px);background:var(--primary-ink)}
+.tk-rem-note{margin:6px 0 8px;color:var(--ink-2);font-size:15px}
+.tk-wz{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:14px}
+.tk-wz .field{flex:1 1 180px;max-width:260px}
+.tk-quick{margin-top:10px}
+a.tk-link{display:inline-flex;align-items:center}
+.tk-oz .band{margin-bottom:12px}
+.tk-oz{margin-top:0;margin-bottom:24px}
+@media (prefers-reduced-motion: reduce){.tk-track,.tk-knob{transition:none}}
+</style>
 </head>
 <body>
 <a href="#main" class="sr-only" id="skipLink">İçeriğe geç</a>
@@ -595,6 +687,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
           <p class="lead">Bölgenize göre kural tabanlı genel bilgi alın, yöntemi kendi tarlanızda yan yana parsel çiftleriyle test edin. Sonuçlar yalnızca girdiğiniz ölçümlerden hesaplanır.</p>
         </header>
         <div id="corruptBoxOz" hidden style="margin-bottom:16px"></div>
+        <section class="block tk-oz" id="ozTasks" aria-labelledby="ozTasksH" hidden></section>
         <div class="oz-grid" id="ozGrid">
           <div class="card next-card" id="ozNext"></div>
           <div class="stats" id="ozStats"></div>
@@ -689,6 +782,61 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
             </div>
           </div>
           <div id="trialList"></div>
+        </section>
+      </section>
+
+      <!-- ===== TAKVİM ===== -->
+      <section class="screen" data-screen="takvim" aria-labelledby="tkH" hidden>
+        <header class="screen-head split">
+          <div>
+            <p class="eyebrow">İş takvimi ve hatırlatıcı</p>
+            <h1 class="h1" id="tkH" data-focus tabindex="-1">Takvim</h1>
+            <p class="lead">Ekim, gübreleme, sulama, hasat tartımı gibi tarla işlerinizi tarihleriyle not edin. İşler yalnızca bu cihazda saklanır.</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-act="task-new"><span data-ic="plus" data-size="18"></span>Yeni iş</button>
+        </header>
+        <div id="tkCorrupt" hidden style="margin-bottom:16px"></div>
+        <div class="tk-layout">
+          <section class="card tk-cal" aria-labelledby="tkMonthTitle">
+            <div class="tk-cal-head">
+              <button type="button" class="icon-btn bordered" data-act="tk-prev" aria-label="Önceki ay"><span data-ic="left"></span></button>
+              <h2 class="h3 tk-month" id="tkMonthTitle" aria-live="polite"></h2>
+              <button type="button" class="icon-btn bordered" data-act="tk-next" aria-label="Sonraki ay"><span data-ic="right"></span></button>
+              <button type="button" class="btn btn-secondary btn-sm" data-act="tk-today">Bugün</button>
+            </div>
+            <div class="tk-wd" aria-hidden="true"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
+            <div class="tk-grid" id="tkGrid" role="group" aria-labelledby="tkMonthTitle"></div>
+            <ul class="tk-legend" aria-label="Nokta renkleri">
+              <li><span class="tk-dot d-overdue" aria-hidden="true"></span>Gecikmiş</li>
+              <li><span class="tk-dot d-today" aria-hidden="true"></span>Bugün</li>
+              <li><span class="tk-dot" aria-hidden="true"></span>Yaklaşan</li>
+              <li><span class="tk-dot d-done" aria-hidden="true"></span>Tamamlandı</li>
+            </ul>
+          </section>
+          <section class="tk-day" id="tkDaySec" aria-labelledby="tkDayH">
+            <div class="block-head">
+              <h2 class="h3" id="tkDayH" tabindex="-1"></h2>
+              <button type="button" class="btn btn-secondary btn-sm" data-act="task-new" id="tkDayAdd"><span data-ic="plus" data-size="18"></span>Bu güne iş ekle</button>
+            </div>
+            <div id="tkDayList"></div>
+          </section>
+        </div>
+        <section class="block" id="tkOverBox" aria-labelledby="tkOverH" hidden>
+          <div class="block-head"><h2 class="h2 tk-over-h" id="tkOverH" tabindex="-1">Geciken işler</h2></div>
+          <div id="tkOverList"></div>
+        </section>
+        <section class="block" aria-labelledby="tkUpH">
+          <div class="block-head">
+            <h2 class="h2" id="tkUpH" tabindex="-1">Yaklaşan işler</h2>
+            <button type="button" class="btn btn-secondary btn-sm" data-act="task-ics-all"><span data-ic="download" data-size="18"></span>Tüm yaklaşan işleri takvime aktar</button>
+          </div>
+          <p class="hint" style="margin-bottom:12px">Bugünden itibaren 30 gün içindeki, tamamlanmamış işler.</p>
+          <div id="tkUpList"></div>
+        </section>
+        <section class="block card" aria-labelledby="tkRemH">
+          <h2 class="h3" id="tkRemH">Hatırlatmalar</h2>
+          <p class="tk-rem-note">“Telefon takvimine ekle” bir takvim dosyası (.ics) indirir. Dosyayı açınca iş telefonunuzun takvimine eklenir; seçtiğiniz hatırlatmayı telefonun takvimi verir. Bazı takvim uygulamaları dosyadaki hatırlatmayı almaz; o durumda hatırlatmayı takvim uygulamasında ekleyin.</p>
+          <div data-notif-ui></div>
         </section>
       </section>
 
@@ -804,6 +952,12 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
             <input type="file" id="importFile" accept="application/json,.json" hidden>
             <div id="importBox" class="import-box" aria-live="polite"></div>
           </section>
+          <section class="card set-card" aria-labelledby="stRemH">
+            <h2 class="h3" id="stRemH">Hatırlatmalar</h2>
+            <p>Takvimdeki işler için isteğe bağlı tarayıcı bildirimi. İzin yalnızca aşağıdaki düğmeye bastığınızda istenir.</p>
+            <div data-notif-ui></div>
+            <div class="btn-row" style="margin-top:10px"><a class="btn btn-secondary btn-sm" href="#/takvim"><span data-ic="calendar" data-size="18"></span>Takvime git</a></div>
+          </section>
           <section class="card set-card" aria-labelledby="stAcctH" id="acctCard" hidden>
             <h2 class="h3" id="stAcctH" tabindex="-1">Hesap</h2>
             <div id="acctBody"></div>
@@ -837,9 +991,9 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
   <nav class="tabbar" aria-label="Alt menü">
     <a href="#/ozet" class="tab" data-route="ozet"><span data-ic="home" data-size="22"></span><span>Özet</span></a>
     <a href="#/denemeler" class="tab" data-route="denemeler"><span data-ic="chart" data-size="22"></span><span>Denemeler</span></a>
-    <button type="button" class="tab tab-plus" data-sheet="plusSheet" aria-haspopup="dialog" aria-label="Yeni: ölçüm gir veya sihirbazı başlat"><span class="plus-circle" data-ic="plus" data-size="24"></span></button>
+    <button type="button" class="tab tab-plus" data-sheet="plusSheet" aria-haspopup="dialog" aria-label="Yeni: ölçüm gir, iş ekle veya sihirbazı başlat"><span class="plus-circle" data-ic="plus" data-size="24"></span></button>
     <a href="#/harita" class="tab" data-route="harita"><span data-ic="map" data-size="22"></span><span>Harita</span></a>
-    <button type="button" class="tab" id="moreTab" data-sheet="moreSheet" aria-haspopup="dialog"><span data-ic="more" data-size="22"></span><span>Daha fazla</span></button>
+    <button type="button" class="tab" id="moreTab" data-sheet="moreSheet" aria-haspopup="dialog"><span data-ic="more" data-size="22"></span><span>Daha fazla</span><span class="tk-badge" data-tk-badge hidden></span></button>
   </nav>
 </div>
 
@@ -851,6 +1005,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
     <div class="sheet-head"><h2 class="h3" id="plusH">Yeni</h2><button type="button" class="icon-btn" data-close-layer aria-label="Kapat" data-ic="x"></button></div>
     <ul class="menu-list">
       <li><button type="button" class="menu-item" data-act="entry"><span class="ico-box" data-ic="clipboard"></span><span>Ölçüm gir<small>Kontrol ve KB parseli verimi</small></span></button></li>
+      <li><button type="button" class="menu-item" data-act="task-new"><span class="ico-box" data-ic="calendar"></span><span>İş ekle<small>Takvime ekim, sulama, hasat tartımı vb.</small></span></button></li>
       <li><button type="button" class="menu-item" data-act="wizard-start"><span class="ico-box" data-ic="compass"></span><span>Sihirbazı başlat<small>5 adımda kural tabanlı öneri</small></span></button></li>
     </ul>
   </div>
@@ -865,6 +1020,7 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
     <ul class="menu-list">
       <li><a class="menu-item" href="#/bilgi"><span class="ico-box" data-ic="book"></span><span>Bilgi Bankası<small>Rehberler ve sıkça sorulan sorular</small></span></a></li>
       <li><a class="menu-item" href="#/urunler"><span class="ico-box" data-ic="box"></span><span>Ürünler<small>Katalog ve etiket bilgisi</small></span></a></li>
+      <li><a class="menu-item" href="#/takvim"><span class="ico-box" data-ic="calendar"></span><span>Takvim<small>İşler ve hatırlatmalar</small></span><span class="tk-badge" data-tk-badge hidden></span></a></li>
       <li><a class="menu-item" href="#/sihirbaz"><span class="ico-box" data-ic="compass"></span><span>Saha Sihirbazı<small>Kural tabanlı öneri</small></span></a></li>
       <li><a class="menu-item" href="#/ayarlar"><span class="ico-box" data-ic="sliders"></span><span>Ayarlar<small>Tema, yedek, hakkında</small></span></a></li>
       <li><button type="button" class="menu-item" data-act="help"><span class="ico-box" data-ic="chat"></span><span>Yardımcı<small>Hazır yanıtlı yardımcı</small></span></button></li>
@@ -897,6 +1053,37 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
       <div class="sheet-actions">
         <button type="submit" class="btn btn-primary" value="close">Kaydet</button>
         <button type="submit" class="btn btn-secondary" value="next">Kaydet ve yeni</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Takvim işi (mobil: alttan panel, masaüstü: yan panel) ===== -->
+<div class="layer drawer" id="taskLayer" hidden>
+  <div class="scrim" data-close-layer></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="taskH">
+    <div class="grip" aria-hidden="true"></div>
+    <div class="sheet-head"><h2 class="h3" id="taskH">Yeni iş</h2><button type="button" class="icon-btn" data-close-layer aria-label="Kapat" data-ic="x"></button></div>
+    <p class="sheet-sub">İşler yalnızca bu cihazda saklanır.</p>
+    <form id="taskForm" class="form-stack" novalidate>
+      <div class="field"><label for="kType">İş türü</label><select id="kType" class="inp"></select></div>
+      <div class="field"><label for="kTitle">Başlık</label><input id="kTitle" class="inp" maxlength="120" autocomplete="off" placeholder="örn. Gübreleme" aria-describedby="kTitleErr"><p class="field-err" id="kTitleErr" hidden></p></div>
+      <div class="grid-2">
+        <div class="field"><label for="kDate">Tarih</label><input id="kDate" class="inp" type="date" min="2000-01-01" max="2100-12-31" aria-describedby="kDateErr"><p class="field-err" id="kDateErr" hidden></p></div>
+        <div class="field"><label for="kTime">Saat (isteğe bağlı)</label><input id="kTime" class="inp" type="time" aria-describedby="kTimeErr"><p class="field-err" id="kTimeErr" hidden></p></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="kCrop">Ürün (isteğe bağlı)</label><input id="kCrop" class="inp" maxlength="80" list="cropList" autocomplete="off" placeholder="örn. Buğday" aria-describedby="kCropErr"><p class="field-err" id="kCropErr" hidden></p></div>
+        <div class="field"><label for="kParcel">Parsel / tarla (isteğe bağlı)</label><input id="kParcel" class="inp" maxlength="80" autocomplete="off" placeholder="örn. Dere kenarı" aria-describedby="kParcelErr"><p class="field-err" id="kParcelErr" hidden></p></div>
+      </div>
+      <div class="field"><label for="kNote">Not (isteğe bağlı)</label><textarea id="kNote" class="inp" rows="3" maxlength="500" aria-describedby="kNoteErr"></textarea><p class="field-err" id="kNoteErr" hidden></p></div>
+      <div class="field"><label for="kRemind">Hatırlatma</label>
+        <select id="kRemind" class="inp" aria-describedby="kRemindHint"><option value="none">Yok</option><option value="same_day">Aynı gün</option><option value="1d">1 gün önce</option><option value="3d">3 gün önce</option></select>
+        <p class="hint" id="kRemindHint">Hatırlatma, “Telefon takvimine ekle” ile indirdiğiniz dosyada ve (açtıysanız) uygulama bildirimlerinde kullanılır. Saat girmezseniz takvim dosyasındaki hatırlatma saat 09.00’a kurulur.</p></div>
+      <div id="taskMsg" class="band band-danger slim" role="alert" hidden></div>
+      <div class="sheet-actions">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <button type="button" class="btn btn-secondary" data-close-layer>Vazgeç</button>
       </div>
     </form>
   </div>
@@ -1083,7 +1270,11 @@ const IC = {
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
   clipboard: '<path d="M9 3.5h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M9 12h6M9 16h4"/>',
   shield: '<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
-  scale: '<path d="M12 4v16M7 20h10M5 8h14"/><path d="m5 8-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>'
+  scale: '<path d="M12 4v16M7 20h10M5 8h14"/><path d="m5 8-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  spray: '<path d="M8 10h6v10.5H8z"/><path d="M9.5 10V7h3v3M12.5 7.5H15"/><path d="M18 5.5h.01M20.5 4h.01M20.5 7h.01M18 8.5h.01"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'
 };
 function icon(n, size) {
   const s = size || 20;
@@ -1348,7 +1539,8 @@ const FAQS = [
   ["Neden hazır verim oranı vermiyorsunuz?", "Verim; toprak, iklim, çeşit, sulama, bakım ve yıl koşullarına göre değişir. Sizin tarlanızda ölçülmemiş bir oran yanıltıcı olur. Bu yüzden sayfada hazır verim veya tasarruf oranı yoktur; sonuçlar yalnızca sizin girdiğiniz parsel çiftlerinden hesaplanır."],
   ["Sonuç aralığı sıfırı kapsadığında ne anlama gelir?", "Aralık sıfırı kapsıyorsa (örneğin −15 ile +30 kg/dönüm arası), gerçek farkın olumlu mu olumsuz mu olduğu bu ölçümlerle ayırt edilemez. Henüz net bir fark görünmüyor demektir; daha çok parsel çifti gerekir."],
   ["Kaç ölçüm gerekir?", "Aynı ürün için en az 3 parsel çifti (kontrol + KB) gerekir. Önerilen plan: " + TRIAL_PLAN + " Farklı ürünler birlikte hesaplanmaz; her ürün ayrı değerlendirilir."],
-  ["Verilerim nerede saklanıyor?", "Ölçümler yalnızca bu tarayıcıda saklanır ve hiçbir sunucuya gönderilmez. Verilerinizi Ayarlar'dan yedekleyebilirsiniz (dosyayı WhatsApp ile kendinize gönderebilirsiniz)."],
+  ["Verilerim nerede saklanıyor?", "Ölçümler ve takvimdeki işler yalnızca bu tarayıcıda saklanır ve hiçbir sunucuya gönderilmez. Verilerinizi Ayarlar'dan yedekleyebilirsiniz (dosyayı WhatsApp ile kendinize gönderebilirsiniz)."],
+  ["Hatırlatmalar nasıl çalışır?", "Üç yol vardır. (1) Uygulama içinde: uygulamayı açtığınızda bugünkü ve geciken işler Özet ekranında ve menüdeki Takvim sayacında görünür. (2) Telefon takvimi: bir işte “Telefon takvimine ekle”ye basınca bir takvim dosyası (.ics) iner; dosyayı açınca iş telefonunuzun takvimine eklenir ve seçtiğiniz hatırlatmayı (aynı gün, 1 veya 3 gün önce; saat girilmediyse 09.00’da) telefonun takvimi verir. Zamanında hatırlatma için en güvenilir yol budur. Bazı takvim uygulamaları dosyadaki hatırlatmayı almaz; o durumda hatırlatmayı takvim uygulamasında ekleyin. Sonradan yaptığınız değişiklikler telefon takvimine kendiliğinden geçmez. (3) Tarayıcı bildirimi: Takvim veya Ayarlar'daki “Bildirimleri aç” ile izin verirseniz, uygulamayı açtığınızda bugünkü ve geciken işler için bildirim gösterilir. Bildirimler yalnızca uygulamayı açtığınızda kontrol edilir; uygulama kapalıyken bildirim gelmez."],
   ["Ürün fiyatları ve teklif süreci nasıl işler?", faqOfferAnswer]
 ];
 
@@ -1588,15 +1780,19 @@ function downloadText(name, text, type) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function buildBackup(trials) {
-  return JSON.stringify({ app: "KB TOPRAK", format: STORAGE_KEY, exportedAt: new Date().toISOString(), trials }, null, 2);
+// Yedek: ölçümler (trials) ve takvim işleri (tasks, kb_toprak_tasks_v1 biçiminde)
+function buildBackup(trials, tasks) {
+  return JSON.stringify({ app: "KB TOPRAK", format: STORAGE_KEY, exportedAt: new Date().toISOString(), trials, tasks: tasks || [] }, null, 2);
 }
 // Yedek dosyasını çözümle: verim 0–100.000 kg/dönüm, metinler kırpılır; atlanan kayıtlar nedenleriyle sayılır
 function parseBackup(text) {
   let d;
   try { d = JSON.parse(text); } catch (e) { return { error: "Dosya okunamadı: geçerli bir JSON dosyası değil." }; }
-  const arr = Array.isArray(d) ? d : (d && typeof d === "object" && Array.isArray(d.trials) ? d.trials : null);
+  // Takvim işleri isteğe bağlıdır (eski yedeklerde yoktur); yalnızca işler içeren bir yedek de kabul edilir
+  const hasTasks = !!(d && typeof d === "object" && !Array.isArray(d) && Array.isArray(d.tasks));
+  const arr = Array.isArray(d) ? d : (d && typeof d === "object" && Array.isArray(d.trials) ? d.trials : (hasTasks ? [] : null));
   if (!arr) return { error: "Bu dosya bir KB TOPRAK yedeği değil (ölçüm listesi bulunamadı)." };
+  const tk = hasTasks ? parseBackupTasks(d.tasks) : { tasks: [], skipped: 0 };
   const valid = [], why = { range: 0, nan: 0, noCrop: 0, notObj: 0 };
   arr.forEach(t => {
     if (!t || typeof t !== "object" || Array.isArray(t)) { why.notObj++; return; }
@@ -1613,8 +1809,8 @@ function parseBackup(text) {
     valid.push(rec);
   });
   const skipped = arr.length - valid.length;
-  if (!valid.length) return { error: "Dosyada geçerli ölçüm kaydı bulunamadı." + (skipped ? ` Atlanan ${skipped} kayıt: ${skipText(why)}.` : "") };
-  return { valid, skipped, why };
+  if (!valid.length && !tk.tasks.length) return { error: (hasTasks ? "Dosyada geçerli ölçüm veya iş kaydı bulunamadı." : "Dosyada geçerli ölçüm kaydı bulunamadı.") + (skipped ? ` Atlanan ${skipped} kayıt: ${skipText(why)}.` : "") };
+  return { valid, skipped, why, hasTasks, tasks: tk.tasks, taskSkipped: tk.skipped };
 }
 function skipText(why) {
   const p = [];
@@ -1641,7 +1837,9 @@ const WIZ_EMPTY = { step: 1, region: null, crop: null, soil: null, ph: null, irr
 let wiz = Object.assign({}, WIZ_EMPTY);
 
 // ===== TEMA =====
-function getThemePref() { const v = store.get(THEME_KEY); return v === "light" || v === "dark" ? v : "system"; }
+// Varsayılan Koyu (yeşil-siyah). Kayıt: "dark" | "light" | "system"; kayıt yoksa Koyu.
+const THEME_BAR = { dark: "#04170C", light: "#166534" };
+function getThemePref() { const v = store.get(THEME_KEY); return v === "light" || v === "system" ? v : "dark"; }
 function effectiveTheme() {
   const a = document.documentElement.getAttribute("data-theme");
   if (a === "light" || a === "dark") return a;
@@ -1653,12 +1851,13 @@ function applyTheme(pref) {
   // Telefonun üst çubuk rengi (theme-color) seçilen temaya uysun; "Sistem"de cihaz temasını izler
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
     const sysDark = /dark/.test(m.getAttribute("media") || "");
-    m.setAttribute("content", pref === "dark" || (pref !== "light" && sysDark) ? "#0D1410" : "#1F5E3B");
+    m.setAttribute("content", pref === "dark" || (pref === "system" && sysDark) ? THEME_BAR.dark : THEME_BAR.light);
   });
   updateThemeUi();
 }
 function setThemePref(pref) {
-  if (pref === "light" || pref === "dark") store.set(THEME_KEY, pref); else store.del(THEME_KEY);
+  if (pref !== "light" && pref !== "system") pref = "dark";
+  store.set(THEME_KEY, pref);
   applyTheme(pref);
 }
 function updateThemeUi() {
@@ -1747,6 +1946,7 @@ const NAV = [
   ["ozet", "Özet", "home"],
   ["sihirbaz", "Saha Sihirbazı", "compass"],
   ["denemeler", "Denemeler", "chart"],
+  ["takvim", "Takvim", "calendar"],
   ["harita", "Harita", "map"],
   ["bilgi", "Bilgi Bankası", "book"],
   ["urunler", "Ürünler", "box"]
@@ -1755,6 +1955,7 @@ const ROUTES = {
   ozet: { title: "Özet", render: () => renderOzet() },
   sihirbaz: { title: "Saha Sihirbazı", render: () => renderWizard(false) },
   denemeler: { title: "Denemeler", render: () => renderTrials() },
+  takvim: { title: "Takvim", render: () => renderTakvim() },
   harita: { title: "Harita", render: () => {} },
   bilgi: { title: "Bilgi Bankası", render: () => renderBilgi() },
   urunler: { title: "Ürünler", render: () => { renderProducts(); if (cloudCfg()) loadCloudProducts(); } },
@@ -1776,9 +1977,10 @@ function onRoute(opts) {
   document.querySelectorAll("[data-route]").forEach(a => {
     if (a.dataset.route === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  $("moreTab").classList.toggle("is-active", r === "bilgi" || r === "urunler" || r === "ayarlar" || r === "sihirbaz");
+  $("moreTab").classList.toggle("is-active", r === "bilgi" || r === "urunler" || r === "ayarlar" || r === "sihirbaz" || r === "takvim");
   document.title = ROUTES[r].title + " · KB TOPRAK";
   ROUTES[r].render();
+  updateTaskBadges(); // bugün / geciken iş sayısı her rota değişiminde yenilenir
   if (changed) window.scrollTo(0, 0);
   if (!opts.initial && !opts.noFocus) {
     const h = document.querySelector(`.screen[data-screen="${r}"] [data-focus]`);
@@ -1796,7 +1998,7 @@ function refreshCurrent() { if (currentRoute) ROUTES[currentRoute].render(); }
 
 function renderNav() {
   $("sideNav").innerHTML = NAV.map(n =>
-    `<li><a class="nav-item" href="#/${n[0]}" data-route="${n[0]}">${icon(n[2], 20)}${esc(n[1])}</a></li>`
+    `<li><a class="nav-item" href="#/${n[0]}" data-route="${n[0]}">${icon(n[2], 20)}${esc(n[1])}${n[0] === "takvim" ? `<span class="tk-badge" data-tk-badge hidden></span>` : ""}</a></li>`
   ).join("");
 }
 
@@ -1865,11 +2067,14 @@ function renderOzContact() {
 function renderOzet() {
   const trials = getStoredTrials(), groups = groupTrials(trials);
   renderCorruptBoxes(); // bozuk veri uyarısı Özet'te de görünür (veri kaybolmuş sanılmasın)
+  renderOzTasks(); // bugün ve geciken işler (yalnızca varsa görünür)
   const h = new Date().getHours();
   $("ozGreet").textContent = h < 5 ? "İyi geceler" : h < 12 ? "Günaydın" : h < 18 ? "İyi günler" : "İyi akşamlar";
   $("ozDate").textContent = new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
   const ns = nextStepFor(trials, groups);
+  // Takvimde hiç iş yoksa sıradaki adımlara "ilk iş" önerisi eklenir
+  if (!getTasks().length && !tasksCorruptFail) ns.acts = ns.acts.concat([{ act: "task-new", label: "Takvime ilk işinizi ekleyin", cls: "btn-ghost" }]);
   $("ozNext").innerHTML = `
     <div style="display:flex;align-items:center;gap:12px"><span class="ico-box">${icon(ns.ic, 20)}</span><p class="eyebrow">Sıradaki adım</p></div>
     <h2 class="h2 u-text">${esc(ns.title)}</h2>
@@ -2007,7 +2212,7 @@ function renderWizResult() {
       </div>
     </div>
     <div><h3 class="h3">1. Önce teşhis</h3>
-      <ol class="steps">${diag.map((s, i) => `<li><span class="step-n">${i + 1}</span><div><b>${esc(s.t)}</b><p>${esc(s.d)}</p></div></li>`).join("")}</ol></div>
+      <ol class="steps">${diag.map((s, i) => `<li><span class="step-n">${i + 1}</span><div><b>${esc(s.t)}</b><p>${esc(s.d)}</p>${s.t === "Toprak analizi yaptırın" ? `<div class="btn-row tk-quick"><button type="button" class="btn btn-secondary btn-sm" data-act="tk-quick" data-quick="analiz">${icon("calendar", 18)}Takvime ekle (7 gün sonra)</button></div>` : ""}</div></li>`).join("")}</ol></div>
     <div class="card"><h3 class="h3">2. Genel iyi uygulama notları</h3>
       <ul class="notes">${notes.map(n => `<li><b>${esc(n.k)}:</b> ${esc(n.t)}</li>`).join("")}</ul></div>
     <div class="card"><h3 class="h3">3. Denemek isterseniz</h3>
@@ -2017,7 +2222,12 @@ function renderWizResult() {
         <p><b>${esc(TRIAL_PLAN)}</b></p>
         <p>Şeritlerde çeşit, ekim tarihi, sulama ve bakım aynı olsun; yalnızca denenen uygulama farklı olsun. Hangi şeridin KB olacağını kura ile seçin. ${esc(WIZ_FOLLOW[c.crop] || WIZ_FOLLOW.diger)}</p>
         <p>Hasattan sonra her çifti Denemeler ekranına ayrı ölçüm olarak girin; sonuç için en az 3 parsel çifti gerekir.</p>
-        <div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn-secondary btn-sm" data-act="entry">Ölçüm gir</button></div></div>
+        <div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn-secondary btn-sm" data-act="entry">Ölçüm gir</button></div>
+        <div class="tk-wz">
+          <div class="field"><label for="wzHarvest">Hasat tartımı tarihi</label><input type="date" id="wzHarvest" class="inp" min="2000-01-01" max="2100-12-31" value="${esc(addDaysIso(todayIso(), 90))}" aria-describedby="wzHarvestHint"></div>
+          <button type="button" class="btn btn-secondary btn-sm" data-act="tk-quick" data-quick="deneme">${icon("calendar", 18)}Deneme işlerini takvime ekle</button>
+        </div>
+        <p class="hint" id="wzHarvestHint" style="margin-top:8px">Üç iş eklenir: şeritleri işaretleme (3 gün sonra), KB şeritlerine uygulama (7 gün sonra) ve 6 şeridin ayrı tartımı (seçtiğiniz tarihte).</p></div>
     </div>
     <div class="card"><h3 class="h3">Saha profili</h3>
       <dl class="profile">${prof.map(p => `<div><dt>${esc(p[0])}</dt><dd class="u-text">${esc(p[1])}</dd></div>`).join("")}</dl></div>
@@ -2193,7 +2403,10 @@ function renderStats(group) {
   const b = BAND[st.state];
   const band = $("statBand");
   band.className = "band band-" + b[0];
-  band.innerHTML = `<span class="band-ico">${icon(b[1], 22)}</span><div><p class="band-title u-text">${esc(title)}</p>${text ? `<p class="band-text u-text">${esc(text)}</p>` : ""}${next ? `<p class="band-text next-line"><b>Şimdi ne yapmalı?</b> ${esc(next)}</p>` : ""}</div>`;
+  // Yetersiz / boş durumda hasat tartımı takvime eklenebilir (kurum görünümünde değil)
+  const harvestBtn = st.state === "few" && trialScope !== "org"
+    ? `<div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn-secondary btn-sm" data-act="tk-harvest"${group ? ` data-crop="${esc(group.label)}"` : ""}>${icon("calendar", 18)}Hasat tartımını takvime ekle</button></div>` : "";
+  band.innerHTML = `<span class="band-ico">${icon(b[1], 22)}</span><div><p class="band-title u-text">${esc(title)}</p>${text ? `<p class="band-text u-text">${esc(text)}</p>` : ""}${next ? `<p class="band-text next-line"><b>Şimdi ne yapmalı?</b> ${esc(next)}</p>` : ""}${harvestBtn}</div>`;
 
   const hasMean = st.mean !== undefined;
   const withUnit = v => `${esc(v)} <small class="m-unit">kg/dönüm</small>`;
@@ -2398,6 +2611,13 @@ function showEntryMsg(kind, text) {
   m.innerHTML = `<span class="band-ico">${icon(kind === "danger" ? "alert" : "check", 20)}</span><div><p class="band-text u-text">${esc(text)}</p></div>`;
   m.hidden = false;
 }
+// Ürün önerileri (ölçüm ve takvim formunda ortak datalist): önce kendi ürünleriniz, sonra yaygın ürünler
+function fillCropList() {
+  const mine = groupTrials(getStoredTrials()).map(g => g.label);
+  const seen = new Set(mine.map(lowerTr));
+  const crops = mine.concat(COMMON_CROPS.filter(c => !seen.has(lowerTr(c))));
+  $("cropList").innerHTML = crops.map(c => `<option value="${esc(c)}"></option>`).join("");
+}
 function openEntry(opener, crop) {
   const last = readLast();
   const lastCrop = typeof last.crop === "string" ? last.crop : "";
@@ -2410,10 +2630,7 @@ function openEntry(opener, crop) {
   updateYieldPreview("fCtrl"); updateYieldPreview("fKb");
   clearEntryErrors();
   $("entryMsg").hidden = true;
-  const mine = groupTrials(getStoredTrials()).map(g => g.label);
-  const seen = new Set(mine.map(lowerTr));
-  const crops = mine.concat(COMMON_CROPS.filter(c => !seen.has(lowerTr(c))));
-  $("cropList").innerHTML = crops.map(c => `<option value="${esc(c)}"></option>`).join("");
+  fillCropList();
   const firstEmpty = ["fCrop", "fRegion", "fSeason"].map($).find(el => !el.value.trim()) || $("fCtrl");
   openLayer("entryLayer", opener, firstEmpty);
 }
@@ -2529,7 +2746,7 @@ $("categoryPills").addEventListener("click", e => {
   renderArticles();
 });
 // Bulut yapılandırılmışsa veri saklama yanıtı buna göre gösterilir
-const FAQ_DATA_CLOUD = "Ölçümler önce bu tarayıcıda saklanır. Ayarlar → Hesap bölümünden giriş yapıp KVKK onayını verirseniz ve aktarmayı kabul ederseniz, Supabase'in Almanya (Frankfurt) sunucularında da saklanır ve cihazlarınız arasında eşitlenir. ÖRNEK kayıtlar asla gönderilmez. Verilerinizi Ayarlar'dan yedekleyebilirsiniz (dosyayı WhatsApp ile kendinize gönderebilirsiniz).";
+const FAQ_DATA_CLOUD = "Ölçümler önce bu tarayıcıda saklanır. Ayarlar → Hesap bölümünden giriş yapıp KVKK onayını verirseniz ve aktarmayı kabul ederseniz, Supabase'in Almanya (Frankfurt) sunucularında da saklanır ve cihazlarınız arasında eşitlenir. ÖRNEK kayıtlar asla gönderilmez. Takvimdeki işler yalnızca bu cihazda kalır, buluta gönderilmez. Verilerinizi Ayarlar'dan yedekleyebilirsiniz (dosyayı WhatsApp ile kendinize gönderebilirsiniz).";
 function renderFaqs() {
   const list = FAQS.map(f => f[0] === "Verilerim nerede saklanıyor?" && cloudCfg() ? [f[0], FAQ_DATA_CLOUD] : [f[0], typeof f[1] === "function" ? f[1]() : f[1]]);
   $("faqList").innerHTML = list.map((f, i) => `
@@ -2589,6 +2806,7 @@ function renderSettings() {
     return `<div><dt>${esc(r[0])}</dt>${dd}</div>`;
   }).join("");
   renderImportBox();
+  renderSettingsTasks(); // takvim işi sayısı ve bildirim anahtarı
 }
 $("themeSeg").addEventListener("click", e => {
   const b = e.target.closest("[data-theme-pref]");
@@ -2612,8 +2830,9 @@ function renderImportBox(msg) {
   const box = $("importBox");
   const p = pendingImport;
   box.innerHTML = (msg || "") + (p ? `<div class="band band-info"><span class="band-ico">${icon("upload", 20)}</span><div>
-    <p class="band-title" style="font-size:16px;color:var(--ink)">Yedekte ${p.valid.length} geçerli ölçüm bulundu.</p>
+    <p class="band-title" style="font-size:16px;color:var(--ink)">Yedekte ${p.valid.length} geçerli ölçüm${p.hasTasks ? ` ve ${p.tasks.length} takvim işi` : ""} bulundu.</p>
     ${p.skipped ? `<p class="band-text u-text">${p.skipped} kayıt atlanacak: ${esc(skipText(p.why))}.</p>` : ""}
+    ${p.taskSkipped ? `<p class="band-text u-text">${p.taskSkipped} iş atlanacak (tarihi geçersiz veya iş kaydı değil).</p>` : ""}
     <p class="band-text">Mevcut verilerle birleştirebilir ya da mevcut verilerin yerine koyabilirsiniz.</p>
     <div class="btn-row" style="margin-top:10px">
       <button type="button" class="btn btn-primary btn-sm" data-act="import-merge">Birleştir</button>
@@ -2645,28 +2864,45 @@ function importMerge() {
     cur.push(stampImported(normalizeTrial(t, used)));
     added++;
   });
+  // Takvim işleri: aynı kimlikli iş zaten varsa atlanır. Önce işler yazılır; ölçümler yazılamazsa işler geri alınır.
+  const prevTasks = getTasks(), mergedTasks = prevTasks.slice(), usedT = new Set(prevTasks.map(t => t.id));
+  let tAdded = 0, tDup = 0;
+  (pendingImport.tasks || []).forEach(t => {
+    if (usedT.has(t.id)) { tDup++; return; }
+    usedT.add(t.id);
+    mergedTasks.push(t);
+    tAdded++;
+  });
+  if (mergedTasks.length > TASK_LIMIT) mergedTasks.length = TASK_LIMIT;
   // Kaydedilemezse bekleyen içe aktarma korunur; kullanıcı yeniden deneyebilir
-  if (!saveTrials(cur)) { renderImportBox(errBand(SAVE_ERR)); saveFailed(); return; }
+  if (tAdded && !saveTasks(mergedTasks)) { renderImportBox(errBand(SAVE_ERR)); saveFailed(); return; }
+  if (!saveTrials(cur)) { if (tAdded) saveTasks(prevTasks); renderImportBox(errBand(SAVE_ERR)); saveFailed(); return; }
   const skipped = pendingImport.skipped;
   localChanged();
   pendingImport = null;
   selectedGroup = null;
   renderSettings();
-  toast(`${added} ölçüm eklendi${dup ? `, ${dup} kayıt zaten vardı` : ""}${skipped ? `, ${skipped} kayıt atlandı` : ""}.`);
+  updateTaskBadges();
+  toast(`${added} ölçüm eklendi${dup ? `, ${dup} kayıt zaten vardı` : ""}${skipped ? `, ${skipped} kayıt atlandı` : ""}${tAdded || tDup ? `; ${tAdded} iş eklendi${tDup ? `, ${tDup} iş zaten vardı` : ""}` : ""}.`);
 }
 function importReplace() {
   if (!pendingImport) return;
   const before = getStoredTrials();
-  if (!confirm(`Bu cihazdaki ${before.length} ölçüm silinecek ve yedekteki ${pendingImport.valid.length} ölçüm yüklenecek. Bu işlem geri alınamaz. Devam edilsin mi?`)) return;
+  const p = pendingImport, prevTasks = getTasks();
+  // Yedekte takvim işi listesi varsa işler de değiştirilir; yoksa (eski yedek) takvim olduğu gibi kalır
+  const taskTxt = p.hasTasks ? ` Takvimdeki ${prevTasks.length} iş de silinecek ve yedekteki ${p.tasks.length} iş yüklenecek.` : " Yedekte takvim işi olmadığı için takviminiz değişmez.";
+  if (!confirm(`Bu cihazdaki ${before.length} ölçüm silinecek ve yedekteki ${p.valid.length} ölçüm yüklenecek.${taskTxt} Bu işlem geri alınamaz. Devam edilsin mi?`)) return;
   const used = new Set();
-  if (!saveTrials(pendingImport.valid.map(t => stampImported(normalizeTrial(t, used))))) { renderImportBox(errBand(SAVE_ERR)); saveFailed(); return; }
+  if (p.hasTasks && !saveTasks(p.tasks)) { renderImportBox(errBand(SAVE_ERR)); saveFailed(); return; }
+  if (!saveTrials(p.valid.map(t => stampImported(normalizeTrial(t, used))))) { if (p.hasTasks) saveTasks(prevTasks); renderImportBox(errBand(SAVE_ERR)); saveFailed(); return; }
   tombstoneCloudRecords(before);
   localChanged();
-  const n = pendingImport.valid.length, skipped = pendingImport.skipped;
+  const n = p.valid.length, skipped = p.skipped;
   pendingImport = null;
   selectedGroup = null;
   renderSettings();
-  toast(`Yedek yüklendi: ${n} ölçüm${skipped ? `, ${skipped} kayıt atlandı` : ""}.`);
+  updateTaskBadges();
+  toast(`Yedek yüklendi: ${n} ölçüm${p.hasTasks ? `, ${p.tasks.length} iş` : ""}${skipped ? `, ${skipped} kayıt atlandı` : ""}.`);
 }
 $("importFile").addEventListener("change", e => {
   const f = e.target.files && e.target.files[0];
@@ -2683,7 +2919,7 @@ $("importFile").addEventListener("change", e => {
 function resetAll() {
   const cur = getStoredTrials();
   const inCloud = cur.filter(t => !t.sample && t.sync !== "local").length;
-  const msg = "Bu cihazdaki tüm ölçümler, son girdiğiniz ürün / çeşit / bölge / sezon bilgileri ve varsa bozuk veri kopyaları silinecek. Tema ve tanıtım tercihiniz korunur. Bu işlem geri alınamaz." +
+  const msg = "Bu cihazdaki tüm ölçümler, takvimdeki tüm işler, son girdiğiniz ürün / çeşit / bölge / sezon bilgileri ve varsa bozuk veri kopyaları silinecek. Tema, tanıtım ve bildirim tercihiniz korunur. Bu işlem geri alınamaz." +
     (inCloud ? ` Hesabınızla eşitlenmiş ${inCloud} ölçüm buluttan da silinecek.` : "") + " Devam edilsin mi?";
   if (!confirm(msg)) return;
   corruptFail = false; // kullanıcı bozuk veri dahil her şeyin silinmesini onayladı
@@ -2691,10 +2927,12 @@ function resetAll() {
   tombstoneCloudRecords(cur);
   [LAST_KEY, OLD_STORAGE_KEY, PRODUCTS_CACHE_KEY].concat(corruptKeys()).forEach(k => store.del(k));
   undoStack = []; undoAlive = false; pendingImport = null;
+  resetTasksData(); // takvim işleri, iş verisinin bozuk kopyaları ve "bildirildi" kayıtları
   localChanged();
   selectedGroup = null;
   refreshCurrent();
-  toast("Tüm ölçümler ve kayıtlı form bilgileri silindi.");
+  updateTaskBadges();
+  toast("Tüm ölçümler, takvim işleri ve kayıtlı form bilgileri silindi.");
 }
 
 // ===== TÜRKİYE TOPRAK VE ÜRÜN HARİTASI =====
@@ -4030,6 +4268,700 @@ function showOnb(opener) {
   openLayer("onbLayer", opener, $("onbBody").querySelector('[data-act="onb-next"]'));
 }
 
+// ===== TAKVİM VE HATIRLATICI (#/takvim) =====
+// İşler yalnızca bu cihazda (localStorage "kb_toprak_tasks_v1") saklanır; buluta gönderilmez.
+// Kayıt: { id, title, type, date "YYYY-AA-GG", time "SS:DD" | "", crop, parcel, note, done, doneAt?, createdAt, updatedAt,
+//          source "sihirbaz" | "deneme" | "elle", remind "none" | "same_day" | "1d" | "3d" }
+// Hatırlatma üç katmanlıdır: (1) uygulama içi sayaç / Özet kartı, (2) .ics dosyası (telefon takvimi hatırlatır),
+// (3) isteğe bağlı tarayıcı bildirimi — yalnızca uygulama açıldığında / sekmeye dönüldüğünde kontrol edilir.
+const TASKS_KEY = "kb_toprak_tasks_v1";
+const TASKS_CORRUPT_PREFIX = TASKS_KEY + "_bozuk_"; // okunamayan iş verisinin ham kopyası
+const NOTIFY_KEY = "kb_toprak_task_notify_v1";       // { on: bool, last: { <iş kimliği>: "YYYY-AA-GG" (son bildirim günü) } }
+const TASK_MAX = { title: 120, crop: 80, parcel: 80, note: 500 };
+const TASK_LIMIT = 2000;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+// k: kayıttaki tür değeri (ASCII), t: görünen ad, ic: ikon, def: formda önerilen başlık
+const TASK_TYPES = [
+  { k: "ekim", t: "Ekim / dikim", ic: "sprout", def: "Ekim" },
+  { k: "gubreleme", t: "Gübreleme", ic: "leaf", def: "Gübreleme" },
+  { k: "ilaclama", t: "İlaçlama", ic: "spray", def: "İlaçlama" },
+  { k: "sulama", t: "Sulama", ic: "droplet", def: "Sulama" },
+  { k: "hasat_tartimi", t: "Hasat tartımı", ic: "scale", def: "Hasat tartımı" },
+  { k: "toprak_analizi", t: "Toprak analizi", ic: "beaker", def: "Toprak analizi" },
+  { k: "gozlem", t: "Gözlem", ic: "eye", def: "Gözlem" },
+  { k: "diger", t: "Diğer", ic: "clipboard", def: "" }
+];
+const TASK_TYPE_ALIAS = { "gübreleme": "gubreleme", "ilaçlama": "ilaclama", "gözlem": "gozlem", "diğer": "diger" };
+const REMIND_OPTS = [["none", "Yok"], ["same_day", "Aynı gün"], ["1d", "1 gün önce"], ["3d", "3 gün önce"]];
+const TASK_SOURCES = ["sihirbaz", "deneme", "elle"];
+const NOTIFY_NOTE = "Bildirimler yalnızca uygulamayı açtığınızda kontrol edilir; zamanında hatırlatma için “Telefon takvimine ekle”yi kullanın.";
+
+// ----- Tarih yardımcıları (yerel saat; hafta pazartesi başlar) -----
+const pad2 = n => String(n).padStart(2, "0");
+function isoOf(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function todayIso() { return isoOf(new Date()); }
+function parseIso(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (y < 2000 || y > 2100) return null;
+  const dt = new Date(y, mo - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d ? dt : null;
+}
+function addDaysIso(iso, n) {
+  const d = parseIso(iso);
+  if (!d) return iso;
+  return isoOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+}
+function dayDiff(a, b) { return Math.round((parseIso(b) - parseIso(a)) / 86400000); }
+function fmtTaskDay(iso, weekday) {
+  const d = parseIso(iso);
+  if (!d) return String(iso);
+  const o = { day: "numeric", month: "long" };
+  if (d.getFullYear() !== new Date().getFullYear()) o.year = "numeric";
+  if (weekday) o.weekday = "long";
+  return d.toLocaleDateString("tr-TR", o);
+}
+
+// ----- Veri: okuma (doğrulama), yazma, bozuk veri koruması -----
+function taskType(k) {
+  const s = txtField(k);
+  const key = TASK_TYPE_ALIAS[s] || s;
+  return TASK_TYPES.some(x => x.k === key) ? key : "diger";
+}
+function typeInfo(k) { return TASK_TYPES.find(x => x.k === k) || TASK_TYPES[TASK_TYPES.length - 1]; }
+function remindLabel(k) { const r = REMIND_OPTS.find(x => x[0] === k); return r ? r[1] : "Yok"; }
+// Geçersiz kayıt (nesne değil / tarih geçersiz) null döner; metinler kırpılır, bilinmeyen değerler varsayılana çekilir
+function normalizeTask(t, used) {
+  if (!t || typeof t !== "object" || Array.isArray(t)) return null;
+  const date = txtField(t.date).trim();
+  if (!parseIso(date)) return null;
+  let id = idOf(t);
+  if (!id || id.length > 64 || used.has(id)) id = newId();
+  used.add(id);
+  const type = taskType(t.type);
+  let time = txtField(t.time).trim();
+  if (/^\d\d:\d\d:\d\d$/.test(time)) time = time.slice(0, 5);
+  const num = v => Number.isFinite(v) ? v : 0;
+  const o = {
+    id, type, date,
+    title: txtField(t.title).trim().slice(0, TASK_MAX.title) || typeInfo(type).t,
+    time: TIME_RE.test(time) ? time : "",
+    crop: txtField(t.crop).trim().slice(0, TASK_MAX.crop),
+    parcel: txtField(t.parcel).trim().slice(0, TASK_MAX.parcel),
+    note: txtField(t.note).trim().slice(0, TASK_MAX.note),
+    done: t.done === true,
+    createdAt: num(t.createdAt), updatedAt: num(t.updatedAt),
+    source: TASK_SOURCES.includes(t.source) ? t.source : "elle",
+    remind: REMIND_OPTS.some(r => r[0] === t.remind) ? t.remind : "none"
+  };
+  if (o.done && Number.isFinite(t.doneAt)) o.doneAt = t.doneAt;
+  return o;
+}
+let tasksCorruptFail = false;
+function taskCorruptKeys() {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(TASKS_CORRUPT_PREFIX) === 0) out.push(k); }
+  } catch (e) {}
+  return out.sort();
+}
+function getTasks() {
+  let raw;
+  try { raw = localStorage.getItem(TASKS_KEY); } catch (e) { return []; }
+  if (raw === null) { tasksCorruptFail = false; return []; }
+  let arr;
+  try { arr = JSON.parse(raw); } catch (e) { arr = undefined; }
+  if (!Array.isArray(arr)) {
+    // Ölçümlerdeki gibi: ham metin bir kez ayrı anahtara kopyalanır; kopyalanamazsa yeni kayıt yazılmaz
+    if (taskCorruptKeys().some(k => store.get(k) === raw)) tasksCorruptFail = false;
+    else { try { localStorage.setItem(TASKS_CORRUPT_PREFIX + Date.now(), raw); tasksCorruptFail = false; } catch (e) { tasksCorruptFail = true; } }
+    return [];
+  }
+  tasksCorruptFail = false;
+  try {
+    const used = new Set(), out = [];
+    for (const t of arr) { if (out.length >= TASK_LIMIT) break; const n = normalizeTask(t, used); if (n) out.push(n); }
+    if (out.length !== arr.length || out.some((t, i) => idOf(arr[i]) !== t.id)) saveTasks(out);
+    return out;
+  } catch (e) { return []; }
+}
+// true: kaydedildi · false: kaydedilemedi (depolama dolu / kapalı ya da bozuk veri yedeklenemedi)
+function saveTasks(list) {
+  if (tasksCorruptFail) return false;
+  try { localStorage.setItem(TASKS_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+}
+function parseBackupTasks(arr) {
+  const used = new Set(), tasks = [];
+  let skipped = 0;
+  arr.forEach(t => { const n = tasks.length < TASK_LIMIT ? normalizeTask(t, used) : null; if (n) tasks.push(n); else skipped++; });
+  return { tasks, skipped };
+}
+function resetTasksData() {
+  tasksCorruptFail = false;
+  [TASKS_KEY].concat(taskCorruptKeys()).forEach(k => store.del(k));
+  if (notifyPref().on) setNotifyPref({ on: true, last: {} }); else store.del(NOTIFY_KEY);
+  tkUndo = []; tkUndoAlive = false; tkSel = null; tkView = null;
+}
+function taskStatus(t, today) { return t.done ? "done" : t.date < today ? "overdue" : t.date === today ? "today" : "upcoming"; }
+function sortTasks(a, b) { return a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || a.createdAt - b.createdAt; }
+function pendingTasks(tasks, today) { return tasks.filter(t => !t.done && t.date <= today).sort(sortTasks); }
+
+// ----- Görünüm -----
+let tkView = null, tkSel = null;
+function taskItemHtml(t, today, compact) {
+  const st = taskStatus(t, today), ty = typeInfo(t.type);
+  const when = fmtTaskDay(t.date, true) + (t.time ? " · saat " + t.time : "");
+  const where = [t.crop, t.parcel].filter(Boolean).join(" · ");
+  const late = st === "overdue" ? dayDiff(t.date, today) : 0;
+  const stBadge = st === "overdue" ? `<span class="badge b-warning">${icon("alert", 16)}${esc(late === 1 ? "1 gün gecikti" : late + " gün gecikti")}</span>`
+    : st === "today" ? `<span class="badge b-primary">Bugün</span>`
+    : st === "done" ? `<span class="badge b-success">${icon("check", 16)}Tamamlandı</span>` : "";
+  const remB = t.remind !== "none" && !t.done ? `<span class="badge">${icon("bell", 16)}Hatırlatma: ${esc(remindLabel(t.remind).toLocaleLowerCase("tr"))}</span>` : "";
+  const id = esc(t.id), ttl = esc(t.title);
+  const doneBtn = `<button type="button" class="btn btn-secondary btn-sm" data-act="task-done" data-id="${id}" aria-pressed="${t.done}" aria-label="Tamamlandı: ${ttl}">${icon("check", 18)}Tamamlandı</button>`;
+  const acts = compact ? doneBtn : doneBtn +
+    (t.done && t.type === "hasat_tartimi" ? `<button type="button" class="btn btn-primary btn-sm" data-act="entry"${t.crop ? ` data-crop="${esc(t.crop)}"` : ""} aria-label="Ölçüm gir: ${ttl}">${icon("clipboard", 18)}Ölçüm gir</button>` : "") +
+    `<button type="button" class="btn btn-ghost btn-sm" data-act="task-edit" data-id="${id}" aria-label="Düzenle: ${ttl}">Düzenle</button>
+     <button type="button" class="btn btn-ghost btn-sm" data-act="task-del" data-id="${id}" aria-label="Sil: ${ttl}">${icon("trash", 18)}Sil</button>
+     <button type="button" class="btn btn-ghost btn-sm" data-act="task-ics" data-id="${id}" aria-label="Telefon takvimine ekle: ${ttl}">${icon("calendar", 18)}Telefon takvimine ekle</button>`;
+  return `<li class="tk-item tk-${st}">
+    <span class="ico-box">${icon(ty.ic, 20)}</span>
+    <div class="tk-main">
+      <p class="tk-title u-text">${ttl}</p>
+      <p class="tk-meta u-text">${esc(when)}${where ? " · " + esc(where) : ""}</p>
+      <div class="tk-badges">${stBadge}<span class="badge">${esc(ty.t)}</span>${remB}</div>
+      ${t.note && !compact ? `<p class="tk-note u-text">${esc(t.note)}</p>` : ""}
+    </div>
+    <div class="tk-acts btn-row">${acts}</div>
+  </li>`;
+}
+function taskListHtml(list, today) { return `<ul class="tk-list">${list.map(t => taskItemHtml(t, today, false)).join("")}</ul>`; }
+function renderTaskCorrupt() {
+  const box = $("tkCorrupt");
+  if (!box) return;
+  const keys = taskCorruptKeys();
+  if (!keys.length && !tasksCorruptFail) { box.hidden = true; box.innerHTML = ""; return; }
+  const txt = tasksCorruptFail
+    ? "Kayıtlı takvim verisi okunamadı (bozuk) ve cihazda yer olmadığı için ayrıca yedeklenemedi. Üzerine yazılmaması için yeni iş kaydı şimdilik kapalı. Bozuk veriyi indirip saklayın; ardından Ayarlar'daki “Tüm verileri sıfırla” ile yeniden başlayabilirsiniz."
+    : "Daha önce kayıtlı takvim verisi okunamadı (bozuk). Verinin ham kopyası bu cihazda ayrıca saklandı; yeni işler normal şekilde kaydedilir. Kopyayı indirip saklayın.";
+  box.innerHTML = `<div class="band band-warning slim"><span class="band-ico">${icon("alert", 20)}</span><div>
+    <p class="band-text">${esc(txt)}</p>
+    <div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-secondary btn-sm" data-act="task-corrupt-dl">${icon("download", 18)}Bozuk veriyi indir</button>${tasksCorruptFail ? "" : `<button type="button" class="btn btn-ghost btn-sm" data-act="task-corrupt-del">Kopyayı sil</button>`}</div></div></div>`;
+  box.hidden = false;
+}
+function renderTakvim() {
+  const today = todayIso();
+  if (!parseIso(tkSel)) tkSel = today;
+  if (!tkView) { const d = parseIso(tkSel); tkView = { y: d.getFullYear(), m: d.getMonth() }; }
+  const tasks = getTasks();
+  renderTaskCorrupt();
+  const byDay = new Map();
+  tasks.forEach(t => { if (!byDay.has(t.date)) byDay.set(t.date, []); byDay.get(t.date).push(t); });
+  const { y, m } = tkView;
+  $("tkMonthTitle").textContent = new Date(y, m, 1).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+  const off = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate();
+  const selIn = tkSel.slice(0, 7) === `${y}-${pad2(m + 1)}`;
+  let html = "";
+  for (let i = 0; i < off; i++) html += `<span class="tk-blank" aria-hidden="true"></span>`;
+  for (let d = 1; d <= dim; d++) {
+    const iso = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+    const list = (byDay.get(iso) || []).slice().sort(sortTasks);
+    const c = { overdue: 0, today: 0, upcoming: 0, done: 0 };
+    list.forEach(t => { c[taskStatus(t, today)]++; });
+    const dots = [];
+    ["overdue", "today", "upcoming", "done"].forEach(k => { for (let i = 0; i < c[k]; i++) dots.push(k); });
+    const parts = [c.overdue ? `${c.overdue} gecikmiş` : "", c.done ? `${c.done} tamamlandı` : ""].filter(Boolean).join(", ");
+    const label = new Date(y, m, d).toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" }) +
+      (iso === today ? ", bugün" : "") + (list.length ? `: ${list.length} iş${parts ? ` (${parts})` : ""}` : ", iş yok");
+    const tab = (selIn ? iso === tkSel : d === 1) ? "0" : "-1";
+    html += `<button type="button" class="tk-cell${iso === today ? " is-today" : ""}" data-act="tk-day" data-date="${iso}" aria-pressed="${iso === tkSel}"${iso === today ? ' aria-current="date"' : ""} aria-label="${esc(label)}" tabindex="${tab}"><span class="tk-num" aria-hidden="true">${d}</span><span class="tk-dots" aria-hidden="true">${dots.slice(0, 3).map(k => `<span class="tk-dot d-${k}"></span>`).join("")}</span></button>`;
+  }
+  $("tkGrid").innerHTML = html;
+
+  // Seçili gün
+  const sd = parseIso(tkSel);
+  $("tkDayH").textContent = sd.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + (tkSel === today ? " · bugün" : "");
+  $("tkDayAdd").dataset.date = tkSel;
+  const dayList = (byDay.get(tkSel) || []).slice().sort(sortTasks);
+  $("tkDayList").innerHTML = dayList.length ? taskListHtml(dayList, today) : `<p class="hint">Bu gün için kayıtlı iş yok.</p>`;
+
+  // Geciken ve yaklaşan (30 gün) işler
+  const over = tasks.filter(t => !t.done && t.date < today).sort(sortTasks);
+  $("tkOverBox").hidden = !over.length;
+  $("tkOverList").innerHTML = over.length ? taskListHtml(over, today) : "";
+  const until = addDaysIso(today, 30);
+  const up = tasks.filter(t => !t.done && t.date >= today && t.date <= until).sort(sortTasks);
+  $("tkUpList").innerHTML = up.length ? taskListHtml(up, today)
+    : tasks.length ? `<p class="hint">Önümüzdeki 30 günde tamamlanmamış iş yok.</p>`
+    : `<div class="empty"><span class="ico-box">${icon("calendar", 24)}</span><p>Henüz iş eklemediniz. Ekim, sulama, gübreleme veya hasat tartımı gibi işleri tarihleriyle ekleyin.</p><button type="button" class="btn btn-primary btn-sm" data-act="task-new">${icon("plus", 18)}Yeni iş</button></div>`;
+  renderNotifUi();
+}
+function renderOzTasks() {
+  const box = $("ozTasks");
+  if (!box) return;
+  const today = todayIso();
+  const due = pendingTasks(getTasks(), today);
+  if (!due.length) { box.hidden = true; box.innerHTML = ""; return; }
+  const over = due.filter(t => t.date < today).length, tod = due.length - over;
+  const sum = [tod ? `Bugün ${tod} iş` : "", over ? `${over} geciken iş` : ""].filter(Boolean).join(" ve ") + " var." + (due.length > 3 ? " İlk 3 iş gösteriliyor." : "");
+  box.innerHTML = `<div class="block-head"><h2 class="h2" id="ozTasksH" tabindex="-1">Bugün ve geciken işler</h2><a href="#/takvim" class="link-btn tk-link">Takvime git</a></div>
+    <div class="band ${over ? "band-warning" : "band-info"} slim"><span class="band-ico">${icon(over ? "alert" : "calendar", 20)}</span><div><p class="band-text">${esc(sum)}</p></div></div>
+    <ul class="tk-list">${due.slice(0, 3).map(t => taskItemHtml(t, today, true)).join("")}</ul>`;
+  box.hidden = false;
+}
+// Sayaç: tamamlanmamış ve tarihi bugün veya geçmiş işler (yan menü, "Daha fazla" sekmesi ve paneli)
+function updateTaskBadges() {
+  const n = pendingTasks(getTasks(), todayIso()).length;
+  document.querySelectorAll("[data-tk-badge]").forEach(b => {
+    b.hidden = !n;
+    b.innerHTML = n ? `${n > 99 ? "99+" : n}<span class="sr-only"> iş bugün veya gecikmiş</span>` : "";
+  });
+}
+function renderSettingsTasks() {
+  const n = getTasks().length;
+  if (n) $("stDataInfo").textContent += ` Takvimde ${n} iş kayıtlı; işler yalnızca bu cihazda saklanır.`;
+  renderNotifUi();
+}
+// Değişiklik sonrası: sayaçlar ve görünen ekran yenilenir
+function taskChanged() { updateTaskBadges(); refreshCurrent(); }
+function focusTaskBtn(hostId, act, id) {
+  const pick = scope => scope ? [...scope.querySelectorAll(`[data-act="${act}"]`)].find(x => x.dataset.id === id) : null;
+  const b = pick(hostId && $(hostId)) || pick(document.querySelector(".screen:not([hidden])"));
+  if (b) { b.focus(); return; }
+  const h = { tkOverList: "tkUpH", tkUpList: "tkUpH", tkDayList: "tkDayH", ozTasks: "ozGreet" }[hostId];
+  const el = (h === "tkUpH" && !$("tkOverBox").hidden ? $("tkOverH") : $(h)) || document.querySelector(".screen:not([hidden]) [data-focus]");
+  if (el) el.focus({ preventScroll: true });
+}
+function hostOf(el) { const h = el && el.closest && el.closest("#tkDayList,#tkOverList,#tkUpList,#ozTasks"); return h ? h.id : ""; }
+
+// ----- Ay görünümü gezinme -----
+function setView(iso) { const d = parseIso(iso); if (d) tkView = { y: d.getFullYear(), m: d.getMonth() }; }
+function focusCell(iso) { const c = [...$("tkGrid").querySelectorAll(".tk-cell")].find(x => x.dataset.date === iso); if (c) c.focus(); }
+function shiftMonth(n) {
+  let y = tkView.y, m = tkView.m + n;
+  if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+  if (y < 2000 || y > 2100) return;
+  tkView = { y, m };
+  const today = todayIso();
+  tkSel = today.slice(0, 7) === `${y}-${pad2(m + 1)}` ? today : `${y}-${pad2(m + 1)}-01`;
+  renderTakvim();
+}
+function selectDay(iso, pointer) {
+  if (!parseIso(iso)) return;
+  tkSel = iso; setView(iso);
+  renderTakvim();
+  focusCell(iso);
+  // Telefonda gün listesi takvimin altındadır: görünür alana getir
+  try { if (pointer && matchMedia("(max-width:1023px)").matches) $("tkDaySec").scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+}
+$("tkGrid").addEventListener("keydown", e => {
+  const cell = e.target.closest(".tk-cell");
+  if (!cell) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const next = addDaysIso(cell.dataset.date, step);
+  if (!parseIso(next)) return;
+  tkSel = next; setView(next);
+  renderTakvim();
+  focusCell(next);
+});
+
+// ----- Form (yeni / düzenle) -----
+let taskEditId = null, taskSource = "elle", taskAutoTitle = "";
+const TASK_FIELDS = ["kTitle", "kDate", "kTime", "kCrop", "kParcel", "kNote"];
+$("kType").innerHTML = TASK_TYPES.map(x => `<option value="${esc(x.k)}">${esc(x.t)}</option>`).join("");
+function clearTaskErrors() {
+  TASK_FIELDS.forEach(id => { $(id).removeAttribute("aria-invalid"); const e = $(id + "Err"); e.hidden = true; e.textContent = ""; });
+  $("taskMsg").hidden = true;
+}
+function openTask(opener, preset) {
+  preset = preset || {};
+  const edit = preset.id ? getTasks().find(t => t.id === preset.id) : null;
+  if (preset.id && !edit) { toast("Bu iş bulunamadı; silinmiş olabilir."); refreshCurrent(); return; }
+  taskEditId = edit ? edit.id : null;
+  const src = edit || preset;
+  const type = taskType(src.type || "ekim");
+  $("kType").value = type;
+  taskAutoTitle = edit ? "" : (typeof src.title === "string" ? src.title : typeInfo(type).def);
+  $("kTitle").value = edit ? edit.title : taskAutoTitle;
+  $("kDate").value = parseIso(src.date) ? src.date : todayIso();
+  $("kTime").value = TIME_RE.test(src.time || "") ? src.time : "";
+  $("kCrop").value = src.crop || "";
+  $("kParcel").value = src.parcel || "";
+  $("kNote").value = src.note || "";
+  $("kRemind").value = REMIND_OPTS.some(r => r[0] === src.remind) ? src.remind : (edit ? "none" : "same_day");
+  taskSource = edit ? edit.source : (TASK_SOURCES.includes(preset.source) ? preset.source : "elle");
+  $("taskH").textContent = edit ? "İşi düzenle" : "Yeni iş";
+  clearTaskErrors();
+  fillCropList();
+  openLayer("taskLayer", opener, edit ? $("kTitle") : $("kType"));
+}
+// Tür değişince başlık, kullanıcı değiştirmediyse yeni türün önerisiyle güncellenir
+$("kType").addEventListener("change", () => {
+  const cur = $("kTitle").value.trim();
+  if (!cur || cur === taskAutoTitle) { taskAutoTitle = typeInfo($("kType").value).def; $("kTitle").value = taskAutoTitle; }
+});
+function openTaskFrom(el, preset, navigate) {
+  const opener = layerStack.length ? null : el;
+  closeAllLayers();
+  const plus = document.querySelector(".tab-plus");
+  const op = opener && document.contains(opener) ? opener : (plus && plus.getClientRects().length ? plus : null);
+  if (navigate && currentRoute !== "takvim") go("takvim", { noFocus: true });
+  openTask(op, preset);
+}
+$("taskForm").addEventListener("submit", e => {
+  e.preventDefault();
+  clearTaskErrors();
+  const errs = [];
+  const setErr = (id, msg) => { $(id).setAttribute("aria-invalid", "true"); const el = $(id + "Err"); el.textContent = msg; el.hidden = false; errs.push(id); };
+  const title = $("kTitle").value.trim(), date = $("kDate").value.trim(), crop = $("kCrop").value.trim(),
+        parcel = $("kParcel").value.trim(), note = $("kNote").value.trim();
+  let time = $("kTime").value.trim();
+  if (/^\d\d:\d\d:\d\d$/.test(time)) time = time.slice(0, 5);
+  if (!title) setErr("kTitle", "İş için kısa bir başlık yazın.");
+  else if (title.length > TASK_MAX.title) setErr("kTitle", `Başlık en fazla ${TASK_MAX.title} karakter olabilir.`);
+  if (!date) setErr("kDate", "Tarih seçin.");
+  else if (!parseIso(date)) setErr("kDate", "Geçerli bir tarih seçin (2000–2100 arası).");
+  if (time && !TIME_RE.test(time)) setErr("kTime", "Saati SS:DD biçiminde girin (örn. 07:30) veya boş bırakın.");
+  if (crop.length > TASK_MAX.crop) setErr("kCrop", `En fazla ${TASK_MAX.crop} karakter.`);
+  if (parcel.length > TASK_MAX.parcel) setErr("kParcel", `En fazla ${TASK_MAX.parcel} karakter.`);
+  if (note.length > TASK_MAX.note) setErr("kNote", `Not en fazla ${TASK_MAX.note} karakter olabilir.`);
+  if (errs.length) { $(errs[0]).focus(); return; }
+  const all = getTasks(), now = Date.now();
+  const fields = { title, type: taskType($("kType").value), date, time, crop, parcel, note, remind: REMIND_OPTS.some(r => r[0] === $("kRemind").value) ? $("kRemind").value : "none" };
+  const idx = taskEditId ? all.findIndex(t => t.id === taskEditId) : -1;
+  let rec;
+  if (idx >= 0) { rec = Object.assign({}, all[idx], fields, { updatedAt: now }); all[idx] = rec; }
+  else {
+    if (all.length >= TASK_LIMIT) { setTaskMsg(`Takvimde en fazla ${TASK_LIMIT} iş tutulabilir. Eski işleri silin.`); return; }
+    rec = Object.assign({ id: newId() }, fields, { done: false, createdAt: now, updatedAt: now, source: taskSource });
+    all.push(rec);
+  }
+  // Kaydedilemezse form ve girilen değerler olduğu gibi kalır; başarı bildirilmez
+  if (!saveTasks(all)) { setTaskMsg(SAVE_ERR); return; }
+  tkSel = rec.date; setView(rec.date);
+  const top = layerStack[layerStack.length - 1], op = top && top.el.id === "taskLayer" ? top.opener : null, host = hostOf(op);
+  closeLayer();
+  taskChanged();
+  // Düzenle düğmesi listeyle birlikte yeniden çizildi: odak yeni düğmeye taşınır
+  if (op && !document.contains(op)) focusTaskBtn(host, idx >= 0 ? "task-edit" : "task-new", rec.id);
+  const msg = `${idx >= 0 ? "İş güncellendi" : "İş takvime eklendi"}: ${rec.title}, ${fmtTaskDay(rec.date, false)}${rec.time ? " " + rec.time : ""}.`;
+  if (currentRoute !== "takvim") toast(msg, { label: "Takvimi aç", fn: () => go("takvim") });
+  else toast(msg);
+});
+function setTaskMsg(text) {
+  const m = $("taskMsg");
+  m.innerHTML = `<span class="band-ico">${icon("alert", 20)}</span><div><p class="band-text u-text">${esc(text)}</p></div>`;
+  m.hidden = false;
+  $("kTitle").focus();
+}
+
+// ----- Tamamla / sil (Geri al) / toplu ekle -----
+function openMeasureFor(crop) {
+  closeAllLayers();
+  if (currentRoute !== "denemeler") go("denemeler", { noFocus: true });
+  const plus = document.querySelector(".tab-plus");
+  openEntry(plus && plus.getClientRects().length ? plus : null, crop ? crop : undefined);
+}
+function toggleTaskDone(id, el) {
+  const all = getTasks(), t = all.find(x => x.id === id);
+  if (!t) return;
+  const host = hostOf(el);
+  t.done = !t.done;
+  t.updatedAt = Date.now();
+  if (t.done) t.doneAt = t.updatedAt; else delete t.doneAt;
+  if (!saveTasks(all)) { saveFailed(); return; }
+  taskChanged();
+  focusTaskBtn(host, "task-done", id);
+  // Hasat tartımı tamamlanınca ölçüm formu önerilir (ürün bilgisi forma aktarılır)
+  if (t.done && t.type === "hasat_tartimi") toast(`Tamamlandı: ${t.title}. Tartım sonucunu şimdi girebilirsiniz.`, { label: "Ölçüm gir", fn: () => openMeasureFor(t.crop) });
+  else toast(t.done ? `Tamamlandı: ${t.title}` : `Yeniden açıldı: ${t.title}`);
+}
+let tkUndo = [], tkUndoAlive = false;
+function deleteTask(id, el) {
+  const all = getTasks(), idx = all.findIndex(t => t.id === id);
+  if (idx < 0) return;
+  const host = hostOf(el);
+  const rec = all.splice(idx, 1)[0];
+  if (!saveTasks(all)) { saveFailed(); return; }
+  if (!tkUndoAlive) tkUndo = [];
+  tkUndo.push({ rec, idx });
+  taskChanged();
+  focusTaskBtn(host, "__none__", "");
+  const n = tkUndo.length;
+  toast(n > 1 ? `${n} iş silindi` : `İş silindi (${rec.title})`, { label: "Geri al", fn: undoTaskDeletes }, { onHide: () => { tkUndoAlive = false; } });
+  tkUndoAlive = true;
+}
+function undoTaskDeletes() {
+  const stack = tkUndo;
+  tkUndo = [];
+  if (!stack.length) return;
+  const cur = getTasks();
+  let back = 0;
+  for (let i = stack.length - 1; i >= 0; i--) {
+    const s = stack[i];
+    if (cur.some(t => t.id === s.rec.id)) continue;
+    cur.splice(Math.min(s.idx, cur.length), 0, s.rec);
+    back++;
+  }
+  if (!saveTasks(cur)) {
+    tkUndo = stack;
+    toast(SAVE_ERR, { label: "Yeniden dene", fn: undoTaskDeletes }, { err: true, onHide: () => { tkUndoAlive = false; } });
+    tkUndoAlive = true;
+    return;
+  }
+  taskChanged();
+  toast(back > 1 ? `${back} iş geri yüklendi.` : "İş geri yüklendi.");
+}
+function addTasks(items) {
+  const all = getTasks(), now = Date.now(), used = new Set(all.map(t => t.id)), ids = [];
+  if (all.length + items.length > TASK_LIMIT) { toast(`Takvimde en fazla ${TASK_LIMIT} iş tutulabilir. Eski işleri silin.`, null, { err: true }); return; }
+  items.forEach(x => {
+    let id;
+    do { id = newId(); } while (used.has(id));
+    used.add(id); ids.push(id);
+    all.push(normalizeTask(Object.assign({ remind: "same_day", source: "elle" }, x, { id, done: false, createdAt: now, updatedAt: now }), new Set()));
+  });
+  if (!saveTasks(all)) { saveFailed(); return; }
+  taskChanged();
+  toast(`${ids.length} iş takvime eklendi`, { label: "Geri al", fn: () => removeTaskIds(ids) });
+}
+function removeTaskIds(ids) {
+  const all = getTasks();
+  const keep = all.filter(t => !ids.includes(t.id));
+  if (keep.length === all.length) return;
+  if (!saveTasks(keep)) { saveFailed(); return; }
+  taskChanged();
+  toast(`${all.length - keep.length} iş takvimden kaldırıldı.`);
+}
+// Sihirbaz sonucundan hızlı ekleme
+function quickAdd(kind) {
+  const today = todayIso();
+  const co = CROP_OPTS.find(x => x.v === wiz.crop);
+  const crop = co ? co.t : "";
+  if (kind === "analiz") {
+    addTasks([{ title: "Toprak analizi yaptırın", type: "toprak_analizi", date: addDaysIso(today, 7), crop, source: "sihirbaz",
+      note: "Analizde pH, kireç, organik madde ve tuzluluk (EC) değerlerini isteyin." }]);
+    return;
+  }
+  const inp = $("wzHarvest");
+  const hv = inp ? inp.value.trim() : "";
+  if (hv && !parseIso(hv)) { toast("Hasat tartımı için geçerli bir tarih seçin (2000–2100 arası).", null, { err: true }); inp.focus(); return; }
+  addTasks([
+    { title: "Deneme şeritlerini işaretleyin", type: "gozlem", date: addDaysIso(today, 3), crop, source: "sihirbaz", note: TRIAL_PLAN + " Hangi şeridin KB olacağını kura ile seçin." },
+    { title: "KB şeritlerine uygulama (etikete göre)", type: "diger", date: addDaysIso(today, 7), crop, source: "sihirbaz", note: "Doz ve uygulama şekli için ürün etiketine bakın. Kontrol şeritlerine uygulama yapılmaz." },
+    { title: "Hasatta 6 şeridi ayrı ayrı tartın", type: "hasat_tartimi", date: hv || addDaysIso(today, 90), crop, source: "sihirbaz", note: "Her şeridin ortasından aynı büyüklükte alan biçip ayrı tartın; her çifti Denemeler ekranına ayrı ölçüm olarak girin." }
+  ]);
+}
+function taskCorruptDownload() {
+  const keys = taskCorruptKeys();
+  let raw = null, name = "kb-toprak-takvim-bozuk-veri.txt";
+  if (tasksCorruptFail) raw = store.get(TASKS_KEY);
+  else if (keys.length) { const k = keys[keys.length - 1]; raw = store.get(k); name = `kb-toprak-takvim-bozuk-veri-${k.slice(TASKS_CORRUPT_PREFIX.length)}.txt`; }
+  if (raw == null) { toast("İndirilecek bozuk veri bulunamadı."); return; }
+  downloadText(name, raw, "text/plain;charset=utf-8");
+  toast("Bozuk takvim verisinin kopyası indirildi.");
+}
+function taskCorruptDelete() {
+  const keys = taskCorruptKeys();
+  if (!keys.length) return;
+  if (!confirm("Bozuk takvim verisinin bu cihazdaki kopyası silinecek. Önce “Bozuk veriyi indir” ile sakladığınızdan emin olun. Bu işlem geri alınamaz. Devam edilsin mi?")) return;
+  keys.forEach(k => store.del(k));
+  renderTaskCorrupt();
+  toast("Bozuk takvim verisi kopyası silindi.");
+}
+
+// ----- Telefon takvimi (.ics, RFC 5545) -----
+// Saat yoksa tüm gün etkinliği (DTSTART;VALUE=DATE), saat varsa yerel "kayan" saat (TZID yok; telefonun saat dilimi).
+// Hatırlatma (VALARM, tetik başlangıca göre): tüm gün etkinliğinde başlangıç gece 00.00'dır, bu yüzden
+//   aynı gün = PT9H (o gün 09.00), 1 gün önce = -PT15H (önceki gün 09.00), 3 gün önce = -P2DT15H (3 gün önce 09.00).
+// Saatli etkinlikte: aynı gün = -PT1H (1 saat önce; saat 01.00'den önceyse tam saatinde), 1 gün önce = -P1D, 3 gün önce = -P3D.
+function icsText(s) {
+  return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
+}
+// Satır katlama: 75 sekizli (UTF-8 bayt) sınırı; çok baytlı karakter bölünmez, devam satırı tek boşlukla başlar
+function icsFold(line) {
+  let out = "", cur = "", n = 0;
+  for (const ch of line) {
+    const c = ch.codePointAt(0), b = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+    if (n + b > 75) { out += cur + "\r\n"; cur = " "; n = 1; }
+    cur += ch; n += b;
+  }
+  return out + cur;
+}
+function icsStamp(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+function icsLocal(d) { return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`; }
+function icsTrigger(t) {
+  if (t.time) return { same_day: +t.time.slice(0, 2) >= 1 ? "-PT1H" : "PT0S", "1d": "-P1D", "3d": "-P3D" }[t.remind];
+  return { same_day: "PT9H", "1d": "-PT15H", "3d": "-P2DT15H" }[t.remind];
+}
+function buildIcs(tasks) {
+  const stamp = icsStamp(new Date());
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KB TOPRAK//Takvim 1.0//TR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  tasks.forEach(t => {
+    const d = parseIso(t.date);
+    if (!d) return;
+    const ty = typeInfo(t.type);
+    const desc = [`Tür: ${ty.t}`, t.crop ? `Ürün: ${t.crop}` : "", t.parcel ? `Parsel: ${t.parcel}` : "", t.note, "KB TOPRAK uygulamasından aktarıldı."].filter(Boolean).join("\n");
+    L.push("BEGIN:VEVENT", "UID:" + icsText(t.id + "@kbtoprak"), "DTSTAMP:" + stamp);
+    if (t.time) {
+      const s = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +t.time.slice(0, 2), +t.time.slice(3, 5));
+      L.push("DTSTART:" + icsLocal(s), "DTEND:" + icsLocal(new Date(s.getTime() + 3600000)));
+    } else {
+      L.push("DTSTART;VALUE=DATE:" + t.date.replace(/-/g, ""), "DTEND;VALUE=DATE:" + addDaysIso(t.date, 1).replace(/-/g, ""), "TRANSP:TRANSPARENT");
+    }
+    L.push("SUMMARY:" + icsText(t.title), "DESCRIPTION:" + icsText(desc));
+    const trig = t.remind !== "none" && !t.done ? icsTrigger(t) : "";
+    if (trig) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsText(t.title), "TRIGGER:" + trig, "END:VALARM");
+    L.push("END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  return L.map(icsFold).join("\r\n") + "\r\n";
+}
+function downloadIcs(list, name) {
+  downloadText(name, buildIcs(list), "text/calendar;charset=utf-8");
+  toast(list.length > 1 ? `${list.length} iş takvim dosyasına (.ics) aktarıldı. Dosyayı açarak telefonunuzun takvimine ekleyin.` : "Takvim dosyası (.ics) indirildi. Dosyayı açarak işi telefonunuzun takvimine ekleyin.");
+}
+function exportUpcomingIcs() {
+  const today = todayIso();
+  const list = getTasks().filter(t => !t.done && t.date >= today).sort(sortTasks);
+  if (!list.length) { toast("Aktarılacak yaklaşan iş yok."); return; }
+  downloadIcs(list, `kb-toprak-isler-${today}.ics`);
+}
+
+// ----- Tarayıcı bildirimi (isteğe bağlı; izin yalnızca düğmeye basınca istenir) -----
+function notifyPref() {
+  const o = readJson(NOTIFY_KEY, {});
+  const last = o && typeof o.last === "object" && o.last && !Array.isArray(o.last) ? o.last : {};
+  return { on: !!(o && o.on === true), last };
+}
+function setNotifyPref(patch) {
+  const p = Object.assign(notifyPref(), patch);
+  try { localStorage.setItem(NOTIFY_KEY, JSON.stringify({ on: p.on === true, last: p.last })); return true; } catch (e) { return false; }
+}
+function notifState() {
+  if (typeof window.Notification !== "function") return "unsupported";
+  try { const p = Notification.permission; return p === "granted" || p === "denied" ? p : "default"; } catch (e) { return "default"; }
+}
+function renderNotifUi(msg) {
+  const perm = notifState(), on = notifyPref().on && perm === "granted";
+  const status = msg || (perm === "unsupported" ? "Bu tarayıcı bildirimleri desteklemiyor. Hatırlatma için “Telefon takvimine ekle”yi kullanın."
+    : perm === "denied" ? "Bildirim izni bu tarayıcıda kapalı. Açmak için tarayıcı ayarlarından bu siteye bildirim izni verin."
+    : on ? "Açık: uygulamayı açtığınızda bugünkü ve geciken işler için bildirim gösterilir." : "Kapalı.");
+  document.querySelectorAll("[data-notif-ui]").forEach((box, i) => {
+    box.innerHTML = `<p class="tk-rem-note">${esc(NOTIFY_NOTE)}</p>
+      <button type="button" class="tk-switch" role="switch" aria-checked="${on}" data-act="notif-toggle" aria-describedby="tkNotifSt${i}"${perm === "unsupported" ? " disabled" : ""}><span class="tk-track" aria-hidden="true"><span class="tk-knob"></span></span><span>Bildirimleri aç</span></button>
+      <p class="hint" id="tkNotifSt${i}" role="status">${esc(status)}</p>`;
+  });
+}
+function askNotifPermission() {
+  return new Promise(res => {
+    let fin = false;
+    const done = v => { if (!fin) { fin = true; res(v === "granted" || v === "denied" ? v : "default"); } };
+    try {
+      const r = Notification.requestPermission(done); // eski tarayıcılar geri çağırma, yenileri Promise kullanır
+      if (r && typeof r.then === "function") r.then(done, () => done("default"));
+    } catch (e) { done("default"); }
+  });
+}
+async function toggleNotif(el) {
+  const boxes = () => [...document.querySelectorAll("[data-notif-ui]")];
+  const idx = boxes().indexOf(el.closest("[data-notif-ui]"));
+  const refocus = () => { const b = boxes()[idx]; const s = b && b.querySelector('[data-act="notif-toggle"]'); if (s) s.focus(); };
+  const perm0 = notifState();
+  let msg = "";
+  if (perm0 === "unsupported") msg = "Bu tarayıcı bildirimleri desteklemiyor.";
+  else if (notifyPref().on && perm0 === "granted") msg = setNotifyPref({ on: false }) ? "Bildirimler kapatıldı." : SAVE_ERR;
+  else {
+    const perm = perm0 === "default" ? await askNotifPermission() : perm0;
+    if (perm === "granted") {
+      if (setNotifyPref({ on: true })) { msg = "Bildirimler açıldı. " + NOTIFY_NOTE; checkNotify(); } else msg = SAVE_ERR;
+    } else if (perm === "denied") { setNotifyPref({ on: false }); msg = "Bildirim izni verilmedi. İsterseniz tarayıcı ayarlarından bu siteye izin verebilirsiniz."; }
+    else msg = "İzin isteği yanıtlanmadı; bildirimler kapalı.";
+  }
+  renderNotifUi(msg);
+  refocus();
+}
+// Hatırlatma başlangıcı: 1 / 3 gün önce seçildiyse bildirim o günden itibaren gösterilir
+function remindStart(t) { return t.remind === "1d" ? addDaysIso(t.date, -1) : t.remind === "3d" ? addDaysIso(t.date, -3) : t.date; }
+async function showTaskNotification(title, body) {
+  const opts = { body, tag: "kb-toprak-isler", icon: "icons/icon-192.png", lang: "tr", data: { url: "#/takvim" } };
+  try {
+    if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistration) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && typeof reg.showNotification === "function") { await reg.showNotification(title, opts); return true; }
+    }
+  } catch (e) {}
+  try {
+    const n = new Notification(title, opts);
+    n.onclick = () => { try { window.focus(); } catch (e) {} go("takvim"); try { n.close(); } catch (e) {} };
+    return true;
+  } catch (e) { return false; }
+}
+let notifyBusy = false;
+async function checkNotify() {
+  if (notifyBusy || notifState() !== "granted") return;
+  const pref = notifyPref();
+  if (!pref.on) return;
+  notifyBusy = true;
+  try {
+    const today = todayIso(), tasks = getTasks();
+    const seen = id => Object.prototype.hasOwnProperty.call(pref.last, id) && pref.last[id] === today;
+    const due = tasks.filter(t => !t.done && remindStart(t) <= today && !seen(t.id)).sort(sortTasks);
+    if (!due.length) return;
+    // Aynı iş için günde en fazla bir bildirim; silinmiş işlerin kayıtları temizlenir
+    const last = {};
+    tasks.forEach(t => { if (Object.prototype.hasOwnProperty.call(pref.last, t.id) && typeof pref.last[t.id] === "string") last[t.id] = pref.last[t.id]; });
+    due.forEach(t => { last[t.id] = today; });
+    setNotifyPref({ on: true, last });
+    const lab = t => t.date < today ? "Gecikmiş" : t.date === today ? "Bugün" : fmtTaskDay(t.date, false);
+    const title = due.length === 1 ? `KB TOPRAK: ${due[0].title}` : `KB TOPRAK: ${due.length} iş sizi bekliyor`;
+    const body = due.slice(0, 3).map(t => `${lab(t)}: ${t.title}`).join("\n") + (due.length > 3 ? `\n+${due.length - 3} iş daha` : "");
+    await showTaskNotification(title, body);
+  } finally { notifyBusy = false; }
+}
+
+// ----- Saat / gün değişimi ve açılış -----
+let tkDayNow = null;
+function onTaskClock(visible) {
+  const t = todayIso();
+  const changed = t !== tkDayNow;
+  tkDayNow = t;
+  if (changed && (currentRoute === "takvim" || currentRoute === "ozet")) refreshCurrent();
+  updateTaskBadges();
+  if (visible || changed) checkNotify();
+}
+function startTaskWatch() {
+  tkDayNow = todayIso();
+  updateTaskBadges();
+  checkNotify(); // izin daha önce verildiyse; burada asla izin istenmez
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") onTaskClock(true); });
+  setInterval(() => onTaskClock(false), 60000);
+}
+function takvimAct(act, el) {
+  const id = el.dataset.id;
+  switch (act) {
+    case "task-new": openTaskFrom(el, { date: el.dataset.date }, true); break;
+    case "task-edit": openTask(el, { id }); break;
+    case "task-done": toggleTaskDone(id, el); break;
+    case "task-del": deleteTask(id, el); break;
+    case "task-ics": { const t = getTasks().find(x => x.id === id); if (t) downloadIcs([t], `kb-toprak-is-${t.date}.ics`); break; }
+    case "task-ics-all": exportUpcomingIcs(); break;
+    case "task-corrupt-dl": taskCorruptDownload(); break;
+    case "task-corrupt-del": taskCorruptDelete(); break;
+    case "tk-day": selectDay(el.dataset.date, true); break;
+    case "tk-prev": shiftMonth(-1); break;
+    case "tk-next": shiftMonth(1); break;
+    case "tk-today": tkSel = todayIso(); setView(tkSel); renderTakvim(); break;
+    case "tk-quick": quickAdd(el.dataset.quick); break;
+    case "tk-harvest": openTaskFrom(el, { type: "hasat_tartimi", title: "Hasat tartımı", crop: el.dataset.crop || "", date: addDaysIso(todayIso(), 90), source: "deneme" }, false); break;
+    case "notif-toggle": toggleNotif(el); break;
+  }
+}
+
 // ===== OLAYLAR =====
 function handleAct(act, el) {
   switch (act) {
@@ -4049,7 +4981,7 @@ function handleAct(act, el) {
     case "load-samples": loadSamples(); break;
     case "remove-samples": removeSamples(); break;
     case "csv": downloadText("kb-toprak-denemeler.csv", buildCsv(getStoredTrials()), "text/csv;charset=utf-8"); toast("CSV dosyası hazırlandı."); break;
-    case "backup": downloadText(`kb-toprak-yedek-${new Date().toISOString().slice(0, 10)}.json`, buildBackup(getStoredTrials()), "application/json"); toast("JSON yedeği hazırlandı."); break;
+    case "backup": downloadText(`kb-toprak-yedek-${new Date().toISOString().slice(0, 10)}.json`, buildBackup(getStoredTrials(), getTasks()), "application/json"); toast("JSON yedeği hazırlandı (ölçümler ve takvim işleri)."); break;
     case "import": $("importFile").click(); break;
     case "import-merge": importMerge(); break;
     case "import-replace": importReplace(); break;
@@ -4079,7 +5011,9 @@ function handleAct(act, el) {
       if (t) t.focus({ preventScroll: true });
       break;
     }
-    default: if (act.indexOf("ac-") === 0) acctAct(act, el);
+    default:
+      if (act.indexOf("ac-") === 0) acctAct(act, el);
+      else if (/^(task-|tk-|notif-)/.test(act)) takvimAct(act, el);
   }
 }
 document.addEventListener("click", e => {
@@ -4120,6 +5054,7 @@ applyCloudTexts();
 applyOfferUi();
 updateSyncUi();
 onRoute({ initial: true, force: true });
+startTaskWatch(); // rozet, gün değişimi ve (izin verildiyse) açılışta bildirim kontrolü
 if (!store.get(ONB_KEY)) showOnb(null);
 // Bulut yalnızca BULUT doluysa çalışır; boşken hiçbir ağ isteği yapılmaz
 if (cloudCfg()) { loadCloudProducts(); if (cloudReady()) syncNow(); }
