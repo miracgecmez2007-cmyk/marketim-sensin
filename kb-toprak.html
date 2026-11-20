@@ -381,6 +381,69 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 .ci-tick{fill:var(--muted);font-size:14px}
 .ci-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:28px 16px;border:1px dashed var(--border-strong);border-radius:var(--r-md);color:var(--muted);font-size:14px}
 .ci-empty p{margin:0}
+/* ===== Sonuç grafikleri (Denemeler + Özet) ===== */
+.ch-card{padding:18px 20px 20px}
+.ch-tabs{margin:4px 0 12px}
+@media (max-width:520px){.seg.ch-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.seg.ch-tabs button{padding:0 8px}}
+.ch-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 8px;padding:0;list-style:none;font-size:14px;color:var(--ink-2)}
+.ch-legend li{display:inline-flex;align-items:center;gap:6px}
+.ch-key{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.ch-key.k-ctrl{border:2.5px solid var(--chart-ctrl);background:var(--surface)}
+.ch-key.k-kb{background:var(--chart-kb)}
+.ch-key.k-flag{border:2.5px solid var(--warning);background:transparent;width:14px;height:14px}
+.ch-key.k-line{width:18px;height:0;border-radius:0;border-top:2.5px solid var(--ink)}
+.ch-key.k-dash{width:18px;height:0;border-radius:0;border-top:2px dashed var(--ink-2)}
+.ch-key.k-down{background:var(--danger)}
+.ch-key.k-now{background:var(--ink)}
+.ch-key.k-proj{width:18px;height:0;border-radius:0;border-top:3px dashed var(--chart-kb)}
+.ch-key.k-target{width:18px;height:0;border-radius:0;border-top:2px dashed var(--warning)}
+.ch-key.k-bang{width:auto;height:auto;border-radius:0;color:var(--warning);font-weight:700;line-height:1}
+.ch-key.k-bang::before{content:"!"}
+.ch-key.k-band{width:18px;height:10px;border-radius:2px;background:transparent;background:color-mix(in srgb,var(--chart-kb) 20%,transparent);border:1.5px solid var(--chart-kb)}
+.ch-svg{width:100%;height:auto;display:block;font-family:var(--font-ui);overflow:visible}
+.ch-grid{stroke:var(--border);stroke-width:1}
+.ch-axis{stroke:var(--border-strong);stroke-width:1}
+.ch-tick{fill:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.ch-lab{fill:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums}
+.ch-lab-b{fill:var(--ink);font-size:14px;font-weight:600}
+.ch-zero{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:4 3}
+.ch-zero-t{fill:var(--ink-2);font-size:13px;font-weight:600}
+.ch-ctrl{fill:var(--surface);stroke:var(--chart-ctrl);stroke-width:2.5}
+.ch-kb{fill:var(--chart-kb);stroke:var(--surface);stroke-width:1.5}
+.ch-link{stroke-width:3;stroke-linecap:round;opacity:.75}
+.ch-link.up{stroke:var(--chart-kb)}.ch-link.down{stroke:var(--danger)}.ch-link.eq{stroke:var(--muted)}
+.ch-dot{stroke:var(--surface);stroke-width:1.5}
+.ch-dot.up{fill:var(--chart-kb)}.ch-dot.down{fill:var(--danger)}.ch-dot.eq{fill:var(--muted)}
+.ch-flag{fill:none;stroke:var(--warning);stroke-width:2.5}
+.ch-flag-t{fill:var(--warning);font-size:13px;font-weight:700}
+.ch-mean{stroke:var(--ink);stroke-width:2.5}
+.ch-mean-t{fill:var(--ink);font-size:13px;font-weight:600}
+.ch-band{fill:var(--chart-kb);fill-opacity:.14;stroke:var(--chart-kb);stroke-width:1.5}
+.ch-f-pos{--cf:var(--chart-kb)}.ch-f-neg{--cf:var(--danger)}.ch-f-unc{--cf:var(--warning)}.ch-f-na{--cf:var(--muted)}
+.ch-f-line{stroke:var(--cf);stroke-width:2.5;stroke-linecap:round}
+.ch-f-dot{fill:var(--cf);stroke:var(--surface);stroke-width:2}
+.ch-f-na .ch-f-dot{fill:var(--surface);stroke:var(--muted);stroke-width:2.5}
+.ch-proj{fill:none;stroke:var(--chart-kb);stroke-width:3;stroke-dasharray:7 5;stroke-linejoin:round}
+.ch-f-n{fill:var(--muted);font-size:13px}
+.ch-curve{fill:none;stroke:var(--chart-kb);stroke-width:3;stroke-linejoin:round}
+.ch-target{stroke:var(--warning);stroke-width:2;stroke-dasharray:6 4}
+.ch-target-t{fill:var(--warning);font-size:13px;font-weight:700}
+.ch-now{fill:var(--ink);stroke:var(--surface);stroke-width:2}
+.ch-goal{fill:var(--warning);stroke:var(--surface);stroke-width:2}
+.ch-more{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.mg-card{padding:18px 20px}
+.mg-card .mg-big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);margin:2px 0 4px;line-height:1.2}
+.mg-card .mg-big small{font-size:15px;font-weight:500;color:var(--muted)}
+.mg-card p{margin:6px 0 0;color:var(--ink-2);font-size:15px}
+.mg-plan{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+@media (min-width:768px){.mg-plan{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mg-step{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px}
+.mg-step b{display:block;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mg-step span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.flag-badge{background:var(--warning-soft);color:var(--warning-text);border:1px solid var(--warning)}
+.oz-forest{padding:18px 20px 20px}
+.oz-forest .ch-more{margin-top:10px}
+@media (min-width:1100px){.metrics.m4{grid-template-columns:repeat(4,minmax(0,1fr))}.metrics.m4 .metric.wide{grid-column:auto}}
 .disclosure{margin-top:14px;border-top:1px solid var(--border);padding-top:6px}
 .disclosure summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;color:var(--primary);list-style:none}
 .disclosure summary::-webkit-details-marker{display:none}
@@ -693,6 +756,17 @@ a.tk-link{display:inline-flex;align-items:center}
           <div class="card next-card" id="ozNext"></div>
           <div class="stats" id="ozStats"></div>
         </div>
+        <section class="block" id="ozForestSec" aria-labelledby="ozForestH" hidden>
+          <div class="block-head">
+            <h2 class="h2" id="ozForestH">Ürünlere göre sonuçlar</h2>
+            <a href="#/denemeler" class="link-btn" style="display:inline-flex;align-items:center">Ayrıntılar</a>
+          </div>
+          <div class="card oz-forest">
+            <ul class="ch-legend" id="ozForestLegend"></ul>
+            <div id="ozForest" class="ch-box"></div>
+            <p class="caption" id="ozForestCap"></p>
+          </div>
+        </section>
         <section class="block" aria-labelledby="ozRecentH">
           <div class="block-head">
             <h2 class="h2" id="ozRecentH">Son deneme grupları</h2>
@@ -759,8 +833,9 @@ a.tk-link{display:inline-flex;align-items:center}
           <div id="statBand" class="band" aria-live="polite"></div>
           <details class="card disclosure tr-details" id="trDetails">
             <summary><span data-ic="down" data-size="18"></span>Ayrıntılar</summary>
-            <div class="metrics" style="margin-top:8px">
+            <div class="metrics m4" style="margin-top:8px">
               <div class="metric"><span>Ortalama fark</span><b id="mMeanDiff">-</b></div>
+              <div class="metric"><span>Hata payı (%95)</span><b id="mMargin">-</b></div>
               <div class="metric"><span>Tarlalar arası değişkenlik</span><b id="mStdDev">-</b></div>
               <div class="metric wide"><span>Fark büyük olasılıkla şu aralıkta</span><b id="mCiRange">-</b></div>
             </div>
@@ -772,6 +847,23 @@ a.tk-link{display:inline-flex;align-items:center}
               <div id="ciExplain"></div>
             </details>
           </details>
+          <div id="outlierBox" hidden></div>
+          <section class="card mg-card" id="mgCard" aria-labelledby="mgH" hidden>
+            <h2 class="h3" id="mgH">Hata payını küçültmek için</h2>
+            <div id="mgBody"></div>
+          </section>
+          <section class="card ch-card" id="chCard" aria-labelledby="chH" hidden>
+            <div class="card-head"><h2 class="h3" id="chH">Sonuç grafikleri</h2><span class="badge num" id="chBadge"></span></div>
+            <div class="seg ch-tabs" role="group" aria-label="Grafik seçimi">
+              <button type="button" data-act="ch-tab" data-tab="pairs" aria-pressed="true">Parsel çiftleri</button>
+              <button type="button" data-act="ch-tab" data-tab="diffs" aria-pressed="false">Farklar</button>
+              <button type="button" data-act="ch-tab" data-tab="season" aria-pressed="false">Sezonlar</button>
+              <button type="button" data-act="ch-tab" data-tab="margin" aria-pressed="false">Hata payı</button>
+            </div>
+            <ul class="ch-legend" id="chLegend"></ul>
+            <div id="chBox" class="ch-box"></div>
+            <p class="caption" id="chCap"></p>
+          </section>
         </div>
         <section class="block" aria-labelledby="listH">
           <div class="block-head">
@@ -1171,7 +1263,8 @@ const lowerTr = s => String(s).toLocaleLowerCase('tr');
 // Türkçe sayı biçimi (virgüllü ondalık). Artı işareti yalnızca pozitifte.
 function fmtNum(x) {
   const r = (Math.round(x * 10) / 10) || 0;
-  return r.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+  // Eksi için tipografik "−" (aralıktaki "–" ile karışmasın)
+  return r.toLocaleString('tr-TR', { maximumFractionDigits: 1 }).replace(/^-/, "−");
 }
 function fmtSigned(x) {
   const r = (Math.round(x * 10) / 10) || 0;
@@ -1724,7 +1817,68 @@ function computeStats(rows) {
   const tCrit = getTCrit(n - 1);
   const lo = mean - tCrit * se, hi = mean + tCrit * se;
   const state = lo > 0 ? "pos" : hi < 0 ? "neg" : "zero";
-  return { state, n, mean, sd, lo, hi };
+  return { state, n, mean, sd, lo, hi, margin: tCrit * se };
+}
+// Hesaba katılan satırlar (computeStats ile aynı süzgeç)
+function statRows(rows) { return rows.filter(t => t.ctrl >= 0 && t.ctrl <= 100000 && t.kb >= 0 && t.kb <= 100000); }
+// Belirli sayıda parsel çiftiyle beklenen hata payı (değişkenlik aynı kalırsa): t(N−1) · sd / √N
+function projMargin(sd, N) { return N >= 2 ? getTCrit(N - 1) * sd / Math.sqrt(N) : Infinity; }
+// Hedef hata payına inmek için gereken toplam parsel çifti sayısı (tahmini); PAIRS_CAP'i aşarsa null
+const PAIRS_CAP = 200;
+// Arama sınırı: en az 200, çok ölçümlü üründe şimdiki sayının 5 katı (yarıya inmek için ~4 kat gerekir)
+const pairsCap = n => Math.max(PAIRS_CAP, (n || 0) * 5);
+function pairsNeeded(sd, target, cap) {
+  if (!(sd > 0) || !(target > 0)) return null;
+  const max = cap || PAIRS_CAP;
+  for (let N = 3; N <= max; N++) if (projMargin(sd, N) <= target) return N;
+  return null;
+}
+function median(arr) {
+  const s = arr.slice().sort((a, b) => a - b), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+// Şüpheli ölçüm (yalnızca uyarı, veri silinmez): en az 5 çiftte, farkı diğerlerinden çok uzak olanlar.
+// Iglewicz-Hoaglin değiştirilmiş z-puanı: 0,6745·|d − medyan| / MAD > 3,5. MAD = 0 ise ortalama mutlak sapma
+// (1,253314 katsayısıyla) kullanılır; o da 0 ise işaret konmaz. Küçük sapmalar işaretlenmez:
+// sapma ayrıca kontrol veriminin medyanının %5'inden büyük olmalı.
+function findOutliers(rows) {
+  const ok = statRows(rows);
+  if (ok.length < 5) return [];
+  const d = ok.map(t => t.kb - t.ctrl);
+  const m = median(d), floor = 0.05 * median(ok.map(t => t.ctrl));
+  const mad = median(d.map(x => Math.abs(x - m)));
+  let scale;
+  if (mad > 1e-9) scale = 1.4826 * mad;
+  else {
+    const meanAd = d.reduce((a, x) => a + Math.abs(x - m), 0) / d.length;
+    if (!(meanAd > 1e-9)) return [];
+    scale = 1.253314 * meanAd;
+  }
+  return ok.filter((t, i) => Math.abs(d[i] - m) / scale > 3.5 && Math.abs(d[i] - m) > floor);
+}
+// Kayıttan önce olağan dışı girişler için uyarı metni (engellemez; ikinci "Kaydet" ile kaydedilir)
+function entryWarnings(rec, existing) {
+  const out = [];
+  const k = s => lowerTr(String(s || "").trim());
+  const sameCrop = existing.filter(t => k(t.crop) === k(rec.crop));
+  const dup = sameCrop.find(t => k(t.region) === k(rec.region) && k(t.season) === k(rec.season) &&
+    ((t.ctrl === rec.ctrl && t.kb === rec.kb) || (t.ctrl === rec.kb && t.kb === rec.ctrl)));
+  if (dup) out.push(dup.ctrl === rec.ctrl
+    ? "Bu ürün, bölge ve sezon için aynı kontrol ve KB değerleriyle bir ölçüm zaten kayıtlı. Aynı çift iki kez girilirse sonuç yanıltıcı olur."
+    : "Bu ürün, bölge ve sezon için aynı iki değer ters sırayla (kontrol ve KB yer değiştirmiş) zaten kayıtlı. Hangi parselin KB olduğunu kontrol edin.");
+  const lo = Math.min(rec.ctrl, rec.kb), hi = Math.max(rec.ctrl, rec.kb);
+  if (hi === 0) out.push("İki parselin verimi de 0. Hasat yapılmadıysa bu çifti girmeyin.");
+  else if (lo === 0) out.push("Parsellerden birinin verimi 0. Hasat yapılmadıysa ya da tartım eksikse bu çifti girmeyin.");
+  else if (hi / lo > 1.5) out.push("Bir parselin verimi diğerinden %50'den fazla yüksek. Yan yana parsellerde bu kadar fark nadirdir; tartımı ve hangi parselin KB olduğunu kontrol edin.");
+  // Birim kontrolü: bu üründe en az 3 çift varsa, yeni değerler önceki verimlerin medyanından çok uzak mı?
+  const prev = statRows(sameCrop);
+  if (prev.length >= 3 && hi > 0) {
+    const med = median(prev.flatMap(t => [t.ctrl, t.kb]));
+    // 0 değerleri ayrı uyarıyla yakalanır; birim kontrolüne katılmaz
+    if (med > 0 && [rec.ctrl, rec.kb].some(v => v > 0 && (v > med * 3 || v < med / 3)))
+      out.push(`Bu değerler, bu üründe daha önce girdiğiniz verimlerden çok farklı (önceki ölçümlerin ortası yaklaşık ${fmtNum(med)} kg/dönüm). Birimi kontrol edin: kg mı ton mu, dönüm mü hektar mı?`);
+  }
+  return out;
 }
 // Verim girişi: "1250", "1250,5", "1250.5"; nokta + tam 3 rakam (virgülsüz) binlik ayırıcıdır: "1.250" = 1250, "12.500" = 12500;
 // "1.250,5" = 1250,5. Belirsiz yazımlar ("1250.500", "1,250.5", "1.2.3") reddedilir.
@@ -2094,6 +2248,7 @@ function renderOzet() {
     ["Sonuç çıkacak kadar ölçümü olan ürünler", full, "en az 3 parsel çifti"]
   ].map(s => `<div class="stat"><span class="stat-value">${esc(String(s[1]))}</span><span class="stat-label">${esc(s[0])}</span><span class="stat-meta">${esc(s[2])}</span></div>`).join("");
   renderOzContact();
+  renderOzForest(groups);
 
   if (!groups.length) {
     $("ozRecent").innerHTML = `<div class="empty"><span class="ico-box">${icon("chart", 24)}</span><p>Henüz deneme grubu yok. İlk ölçümünüzü girdiğinizde ürün grupları burada görünür.</p><button type="button" class="btn btn-secondary btn-sm" data-act="load-samples">Örnek veri ile dene</button></div>`;
@@ -2347,7 +2502,7 @@ function renderTrials() {
   } else {
     sel.disabled = false;
     sel.innerHTML = groups.map(g =>
-      `<option value="${esc(g.key)}"${g.key === selectedGroup ? " selected" : ""}>${esc(g.label)} (n=${esc(String(g.rows.length))})</option>`
+      `<option value="${esc(g.key)}"${g.key === selectedGroup ? " selected" : ""}>${esc(g.label)} (n=${esc(String(statRows(g.rows).length))})</option>`
     ).join("");
     sel.value = selectedGroup;
   }
@@ -2377,8 +2532,8 @@ function renderStats(group) {
   $("nBadge").textContent = `n = ${st.n} parsel çifti`;
   $("sampleWarn").hidden = !st.sample;
   const range = st.lo !== undefined ? `${fmtNum(st.lo)} – ${fmtNum(st.hi)}` : "";
-  const basis = st.lo !== undefined ? ` (n=${st.n}, %95 aralık ${range}) · Sonuç yalnızca girilen ölçümlere dayanır.` : "";
-  const plain = plainSummary(rows);
+  const basis = st.lo !== undefined ? ` Hata payı ±${fmtNum(st.margin)} kg/dönüm (n=${st.n}, %95 aralık ${range}). Sonuç yalnızca girilen ölçümlere dayanır.` : "";
+  const plain = plainSummary(statRows(rows)); // computeStats ile aynı satırlar: sayı ve ortalama tutarlı
   let title = "", text = "", next = "";
   if (st.state === "few") {
     title = `Sonuç için en az 3 parsel çifti gerekiyor (şu an: ${st.n})`;
@@ -2401,6 +2556,9 @@ function renderStats(group) {
     text = plain + basis;
     next = "Gelecek sezon 3 çift şerit daha ekleyin veya kooperatifteki diğer ölçümlerle birlikte değerlendirin.";
   }
+  // Sınır dışı (100.000 kg/dönüm üstü) kayıtlar hesaba katılmaz; kullanıcıya söylenir
+  const excluded = rows.length - statRows(rows).length;
+  if (excluded > 0) text = (text ? text + " " : "") + `${excluded} kayıt geçersiz verim değeri (100.000 kg/dönüm üstü) içerdiği için hesaba katılmadı; listede kontrol edin.`;
   const b = BAND[st.state];
   const band = $("statBand");
   band.className = "band band-" + b[0];
@@ -2414,6 +2572,10 @@ function renderStats(group) {
   $("mMeanDiff").innerHTML = hasMean ? withUnit(fmtSigned(st.mean)) : "-";
   $("mStdDev").innerHTML = hasMean ? withUnit(fmtNum(st.sd)) : "-";
   $("mCiRange").innerHTML = st.lo !== undefined ? withUnit(range) : "-";
+  $("mMargin").innerHTML = st.margin !== undefined ? withUnit("±" + fmtNum(st.margin)) : "-";
+  renderOutliers(rows);
+  renderMarginCard(st);
+  renderTrCharts(group, st);
 
   const base = "<p>Her parsel çiftinde KB parselinin verimi kontrol parselinden çıkarılır (KB − kontrol). Bu farkların ortalaması “Ortalama fark”tır. Farklar tarladan tarlaya ne kadar değişiyorsa “Tarlalar arası değişkenlik” o kadar büyüktür.</p><p>Aralık, gerçek farkın büyük olasılıkla bulunduğu bölgeyi gösterir. Parsel çifti arttıkça ve farklar birbirine yakın çıktıkça aralık daralır.</p>";
   const spec = {
@@ -2469,11 +2631,314 @@ function renderCiChart(st) {
 let ciResizeT = null;
 window.addEventListener("resize", () => {
   clearTimeout(ciResizeT);
-  ciResizeT = setTimeout(() => { if (currentRoute === "denemeler") renderCiChart(lastChart); }, 150);
+  ciResizeT = setTimeout(() => {
+    if (currentRoute === "denemeler") { renderCiChart(lastChart); if (chStat) renderTrCharts(chGroup, chStat); }
+    else if (currentRoute === "ozet") renderOzForest(groupTrials(getStoredTrials()));
+  }, 150);
 });
 // "Ayrıntılar" masaüstünde açık, mobilde kapalı başlar; açılınca grafik gerçek genişlikle yeniden çizilir
 try { if (window.matchMedia && matchMedia("(min-width:1024px)").matches) $("trDetails").open = true; } catch (e) {}
 $("trDetails").addEventListener("toggle", () => { if ($("trDetails").open) renderCiChart(lastChart); });
+
+// ===== SONUÇ GRAFİKLERİ (satır içi SVG, harici kütüphane yok) =====
+let chTab = "pairs", chGroup = null, chStat = null;
+const CH_MAX_PAIRS = 40, CH_MAX_ROWS = 12;
+const isCiState = st => !!st && (st.state === "pos" || st.state === "neg" || st.state === "zero");
+// Okunur eksen bölmeleri: 1-2-5 adımlı "yuvarlak" değerler
+function niceScale(lo, hi, count) {
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) { lo = 0; hi = 1; }
+  if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+  const raw = (hi - lo) / Math.max(1, count);
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const f = raw / mag;
+  const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+  const a = Math.floor(lo / step + 1e-9) * step, b = Math.ceil(hi / step - 1e-9) * step;
+  const ticks = [];
+  for (let i = 0; i <= 60; i++) { const v = a + i * step; if (v > b + step * 1e-6) break; ticks.push(Math.abs(v) < step * 1e-9 ? 0 : v); }
+  return { lo: a, hi: b, ticks };
+}
+const ticksFor = W => Math.max(3, Math.min(7, Math.floor((W - 60) / 85)));
+const chW = box => Math.max(280, Math.round(box.clientWidth || 600));
+const chEmpty = msg => `<div class="ci-empty">${icon("chart", 24)}<p>${esc(msg)}</p></div>`;
+const chWm = (W, H) => `<text class="ci-wm" x="${W / 2}" y="${H / 2}" text-anchor="middle" dominant-baseline="middle" aria-hidden="true">ÖRNEK</text>`;
+const chLegendHtml = items => items.map(i => `<li><span class="ch-key ${i[0]}" aria-hidden="true"></span>${esc(i[1])}</li>`).join("");
+const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+const dirCls = d => d > 0 ? "up" : d < 0 ? "down" : "eq";
+const cutLabel = (s, max) => s.length > max ? s.slice(0, max - 1) + "…" : s;
+function svgOpen(W, H, label) {
+  return `<svg class="ch-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(label)}">`;
+}
+// Dikey kılavuz çizgileri + alt eksen değerleri
+// W verilirse kenara çok yakın ilk/son değer içeri hizalanır (SVG dışına taşmasın);
+// dar ekranda birbirine değecek değer yazıları atlanır (kılavuz çizgisi kalır)
+function xGrid(sc, x, y1, y2, W) {
+  const anc = px => px < 26 ? "start" : W && px > W - 26 ? "end" : "middle";
+  let lastR = -Infinity;
+  return sc.ticks.map(v => {
+    const px = x(v), s = fmtNum(v), a = anc(px), w = s.length * 7.6;
+    const l = a === "start" ? px : a === "end" ? px - w : px - w / 2;
+    const show = l >= lastR + 6;
+    if (show) lastR = l + w;
+    return `<line class="ch-grid" x1="${px}" y1="${y1}" x2="${px}" y2="${y2}"/>` + (show ? `<text class="ch-tick" x="${px}" y="${y2 + 18}" text-anchor="${a}">${esc(s)}</text>` : "");
+  }).join("") +
+    `<line class="ch-axis" x1="${x(sc.lo)}" y1="${y2}" x2="${x(sc.hi)}" y2="${y2}"/>`;
+}
+
+// 1) Parsel çiftleri: her satırda kontrol (içi boş) ve KB (dolu) verimi, aralarında çizgi
+function chartPairs(rows, W, flagged, sample) {
+  const off = Math.max(0, rows.length - CH_MAX_PAIRS);
+  // Son girilen çiftler; kontrol verimine göre sıralı (numara giriş sırasıdır)
+  const shown = rows.slice(off).map((t, i) => ({ t, no: off + i + 1 })).sort((a, b) => a.t.ctrl - b.t.ctrl || a.no - b.no);
+  const vals = shown.flatMap(s => [s.t.ctrl, s.t.kb]);
+  const sc = niceScale(Math.min(...vals), Math.max(...vals), ticksFor(W));
+  const padL = 44, padR = 28, top = 8, rowH = 28; // padR: son eksen değeri (ör. 8.700) kenardan taşmasın
+  const yAx = top + shown.length * rowH + 4, H = yAx + 28;
+  const x = v => padL + (v - sc.lo) / (sc.hi - sc.lo) * (W - padL - padR);
+  let g = xGrid(sc, x, top, yAx, W);
+  shown.forEach(({ t, no }, i) => {
+    const y = top + i * rowH + rowH / 2, d = t.kb - t.ctrl, f = flagged.has(t);
+    const where = [t.region, t.season].map(s => String(s || "").trim()).filter(Boolean).join(" · ");
+    const tip = `Çift ${no}: kontrol ${fmtNum(t.ctrl)}, KB ${fmtNum(t.kb)}, fark ${fmtSigned(d)} kg/dönüm${where ? " · " + where : ""}${f ? " · şüpheli ölçüm, kontrol edin" : ""}`;
+    g += `<g><title>${esc(tip)}</title>
+      <text class="${f ? "ch-flag-t" : "ch-lab"}" x="${padL - 12}" y="${y + 4}" text-anchor="end">${f ? "! " : ""}${no}</text>
+      <line class="ch-link ${dirCls(d)}" x1="${x(t.ctrl)}" y1="${y}" x2="${x(t.kb)}" y2="${y}"/>
+      <circle class="ch-ctrl" cx="${x(t.ctrl)}" cy="${y}" r="6"/>
+      <circle class="ch-kb" cx="${x(t.kb)}" cy="${y}" r="6"/></g>`;
+  });
+  const up = rows.filter(t => t.kb > t.ctrl).length;
+  const label = `${sample ? "ÖRNEK veri. " : ""}Parsel çiftleri grafiği: ${rows.length} çiftin ${up} tanesinde KB parseli daha yüksek çıktı.`;
+  return {
+    html: svgOpen(W, H, label) + (sample ? chWm(W, H) : "") + g + "</svg>" + (off ? `<p class="ch-more">Son ${CH_MAX_PAIRS} çift gösteriliyor (toplam ${rows.length}).</p>` : ""),
+    legend: [["k-ctrl", "Kontrol parseli"], ["k-kb", "KB parseli"]].concat(flagged.size ? [["k-bang", "Şüpheli ölçüm, kontrol edin"]] : []),
+    cap: "Her satır bir parsel çifti; satırlar kontrol verimine göre sıralı, soldaki numara giriş sırası. Yatay eksen verim (kg/dönüm). Çizgi yeşilse KB parseli daha yüksek, kırmızıysa daha düşük çıkmış. Satırın üstüne gelince ayrıntı görünür."
+  };
+}
+
+// 2) Farkların dağılımı: her nokta bir çiftin farkı; sıfır, ortalama ve %95 aralık işaretli
+function chartDiffs(rows, st, flagged, W, sample) {
+  const d = rows.map(t => t.kb - t.ctrl);
+  let lo = Math.min(0, ...d), hi = Math.max(0, ...d);
+  const ci = isCiState(st);
+  if (ci) { lo = Math.min(lo, st.lo); hi = Math.max(hi, st.hi); }
+  const sc = niceScale(lo, hi, ticksFor(W));
+  const padL = 20, padR = 20, r = 7, gap = 2 * r + 2, top = 30;
+  const x = v => padL + (v - sc.lo) / (sc.hi - sc.lo) * (W - padL - padR);
+  // Üst üste binen noktalar alt alta dizilir (en fazla 14 sıra)
+  const pts = rows.map((t, i) => ({ t, d: d[i], px: x(d[i]) })).sort((a, b) => a.px - b.px);
+  const last = [];
+  pts.forEach(p => { let L = 0; while (last[L] !== undefined && p.px - last[L] < gap) L++; last[L] = p.px; p.L = Math.min(L, 13); });
+  const levels = Math.min(Math.max(last.length, 1), 14);
+  const yAx = top + levels * gap + 12, H = yAx + 28;
+  let g = xGrid(sc, x, top - 6, yAx, W);
+  if (ci) g += `<rect class="ch-band" x="${x(st.lo)}" y="${top - 6}" width="${Math.max(x(st.hi) - x(st.lo), 1)}" height="${yAx - top + 6}"/>`;
+  g += `<line class="ch-zero" x1="${x(0)}" y1="${top - 6}" x2="${x(0)}" y2="${yAx}"/>`;
+  pts.forEach(p => {
+    const cy = top + p.L * gap + r + 2, f = flagged.has(p.t);
+    g += `<g><title>${esc(`Fark ${fmtSigned(p.d)} kg/dönüm (kontrol ${fmtNum(p.t.ctrl)}, KB ${fmtNum(p.t.kb)})${f ? " · şüpheli ölçüm, kontrol edin" : ""}`)}</title>
+      <circle class="ch-dot ${dirCls(p.d)}" cx="${p.px}" cy="${cy}" r="${r}"/>${f ? `<circle class="ch-flag" cx="${p.px}" cy="${cy}" r="${r + 4}"/>` : ""}</g>`;
+  });
+  const mean = d.reduce((a, b) => a + b, 0) / d.length;
+  g += `<line class="ch-mean" x1="${x(mean)}" y1="${top - 8}" x2="${x(mean)}" y2="${yAx}"/>
+    <text class="ch-mean-t" x="${clampN(x(mean), 40, W - 40)}" y="16" text-anchor="middle">ort. ${esc(fmtSigned(mean))}</text>`;
+  const label = `${sample ? "ÖRNEK veri. " : ""}Farkların dağılımı: ${rows.length} çift, ortalama fark ${fmtSigned(mean)} kg/dönüm${ci ? `, %95 aralık ${fmtNum(st.lo)} ile ${fmtNum(st.hi)} arası` : ""}.`;
+  return {
+    html: svgOpen(W, H, label) + (sample ? chWm(W, H) : "") + g + "</svg>",
+    legend: [["k-kb", "Bir parsel çiftinin farkı"]].concat(d.some(v => v < 0) ? [["k-down", "KB parseli daha düşük çıkan çift"]] : [])
+      .concat([["k-line", "Ortalama"], ["k-dash", "Sıfır (fark yok)"]])
+      .concat(ci ? [["k-band", "Ortalamanın %95 aralığı"]] : []).concat(flagged.size ? [["k-flag", "Şüpheli ölçüm"]] : []),
+    cap: "Yatay eksen fark (KB − kontrol, kg/dönüm). Sıfırın sağındaki noktalarda KB parseli daha yüksek, solundakilerde daha düşük çıkmış. Gölgeli alan tek tek tarlaların değil, ortalama farkın büyük olasılıkla bulunduğu aralıktır; tek bir tarladaki fark bu alanın dışına çıkabilir. Noktalar ne kadar dağınıksa hata payı o kadar büyüktür."
+  };
+}
+
+// Ortak "orman" grafiği: her satırda etiket, ortalama nokta ve (varsa) %95 aralık çizgisi
+// perRow: her satırın kendi ölçeği vardır (ürünlerin verim düzeyleri çok farklı olduğundan ortak eksen yanıltır).
+function forestSvg(items, W, sample, label, perRow) {
+  const padL = 16, padR = 16, top = 4, rowH = perRow ? 76 : 54;
+  const xr = sc => v => padL + (v - sc.lo) / (sc.hi - sc.lo) * (W - padL - padR);
+  const scaleOf = list => {
+    const vals = [0];
+    list.forEach(it => { vals.push(it.mean); if (it.lo !== undefined) vals.push(it.lo, it.hi); });
+    return niceScale(Math.min(...vals), Math.max(...vals), perRow ? 2 : ticksFor(W));
+  };
+  const yAx = top + items.length * rowH + 4, H = perRow ? yAx : yAx + 28;
+  const maxLab = W < 420 ? 18 : W < 640 ? 30 : 48;
+  let g = "";
+  if (!perRow) { const sc = scaleOf(items), x = xr(sc); g = xGrid(sc, x, top, yAx, W) + `<line class="ch-zero" x1="${x(0)}" y1="${top}" x2="${x(0)}" y2="${yAx}"/>`; }
+  items.forEach((it, i) => {
+    const y0 = top + i * rowH, y = y0 + 38, has = it.lo !== undefined;
+    let x;
+    if (perRow) {
+      const sc = scaleOf([it]); x = xr(sc);
+      const ay = y + 14, z = x(0);
+      g += `<line class="ch-axis" x1="${x(sc.lo)}" y1="${ay}" x2="${x(sc.hi)}" y2="${ay}"/>
+        <line class="ch-zero" x1="${z}" y1="${y - 14}" x2="${z}" y2="${ay}"/>
+        <text class="ch-tick" x="${x(sc.lo)}" y="${ay + 16}" text-anchor="start">${esc(fmtNum(sc.lo))}</text>
+        <text class="ch-tick" x="${x(sc.hi)}" y="${ay + 16}" text-anchor="end">${esc(fmtNum(sc.hi))}</text>` +
+        (z - x(sc.lo) > 34 && x(sc.hi) - z > 34 ? `<text class="ch-tick" x="${z}" y="${ay + 16}" text-anchor="middle">0</text>` : "");
+    } else x = xr(scaleOf(items));
+    const pct = it.ctrlMean > 0 ? ` (%${fmtNum(it.mean / it.ctrlMean * 100)})` : "";
+    const val = (has ? `${fmtSigned(it.mean)} ±${fmtNum((it.hi - it.lo) / 2)}` : fmtSigned(it.mean)) + (W >= 480 ? pct : "");
+    g += `<g class="ch-f-${it.cls}"><title>${esc(`${it.label}: ortalama fark ${fmtSigned(it.mean)} kg/dönüm${pct ? ", kontrol ortalamasına göre" + pct : ""}${has ? `, %95 aralık ${fmtNum(it.lo)} ile ${fmtNum(it.hi)} arası` : ", aralık için en az 3 çift gerekir"}, n=${it.n}`)}</title>
+      <text class="ch-lab-b" x="${padL}" y="${y0 + 17}">${esc(cutLabel(it.label, Math.min(maxLab, Math.max(6, Math.floor((W - padL - padR - 14 - (val.length + 6) * 7.6) / 8.6)))))}</text>
+      <text class="ch-f-n" x="${W - padR}" y="${y0 + 17}" text-anchor="end">${esc(val)} · n=${it.n}</text>
+      ${has ? `<line class="ch-f-line" x1="${x(it.lo)}" y1="${y}" x2="${x(it.hi)}" y2="${y}"/><line class="ch-f-line" x1="${x(it.lo)}" y1="${y - 7}" x2="${x(it.lo)}" y2="${y + 7}"/><line class="ch-f-line" x1="${x(it.hi)}" y1="${y - 7}" x2="${x(it.hi)}" y2="${y + 7}"/>` : ""}
+      <circle class="ch-f-dot" cx="${x(it.mean)}" cy="${y}" r="7"/></g>`;
+  });
+  return svgOpen(W, H, label) + (sample ? chWm(W, H) : "") + g + "</svg>";
+}
+const ctrlMeanOf = rows => rows.reduce((a, t) => a + t.ctrl, 0) / rows.length;
+const stCls = st => st.state === "pos" ? "pos" : st.state === "neg" ? "neg" : st.state === "zero" ? "unc" : "na";
+
+// 3) Sezonlara göre: aynı ürünün sezonları ayrı satırlarda (sezonda en az 3 çift varsa aralık çizilir)
+function chartSeason(rows, W, sample) {
+  const map = new Map();
+  rows.forEach(t => {
+    const lab = String(t.season || "").trim() || "(sezon yok)", k = lowerTr(lab);
+    if (!map.has(k)) map.set(k, { label: lab, rows: [] });
+    map.get(k).rows.push(t);
+  });
+  const legend = [["k-kb", "Sezonun ortalama farkı"], ["k-dash", "Sıfır (fark yok)"]];
+  if (map.size < 2) return { html: chEmpty("Sezon karşılaştırması için bu üründe en az 2 farklı sezonun ölçümü gerekir. Ölçüm girerken “Sezon / yıl” alanını doldurun."), legend: [], cap: "" };
+  const all = [...map.values()].sort((a, b) => a.label.localeCompare(b.label, "tr", { numeric: true }));
+  const shown = all.slice(-CH_MAX_ROWS);
+  const items = shown.map(s => {
+    const st = computeStats(s.rows);
+    const mean = s.rows.reduce((a, t) => a + (t.kb - t.ctrl), 0) / s.rows.length;
+    const ctrlMean = ctrlMeanOf(s.rows);
+    return isCiState(st) ? { label: s.label, mean: st.mean, lo: st.lo, hi: st.hi, n: st.n, cls: stCls(st), ctrlMean } : { label: s.label, mean, n: s.rows.length, cls: "na", ctrlMean };
+  });
+  const label = `${sample ? "ÖRNEK veri. " : ""}Sezonlara göre ortalama fark: ${items.map(i => `${i.label} ${fmtSigned(i.mean)} kg/dönüm (n=${i.n})`).join("; ")}.`;
+  return {
+    html: forestSvg(items, W, sample, label) + (all.length > shown.length ? `<p class="ch-more">Son ${CH_MAX_ROWS} sezon gösteriliyor.</p>` : ""),
+    legend,
+    cap: "Her satır bir sezon: nokta o sezondaki ortalama fark (KB − kontrol, kg/dönüm). Sezonda en az 3 çift varsa çizgi %95 aralığı gösterir; içi boş gri nokta, aralık için yeterli ölçüm olmadığını ve sonucun çok belirsiz olduğunu gösterir. Çizgi yeşilse sıfırın tamamen sağında, kırmızıysa tamamen solunda, sarıysa sıfırı kesiyor (fark henüz net değil). Sezonlar arasındaki fark yalnızca hava koşullarından değil, tarla ve bölge farkından da gelebilir."
+  };
+}
+
+// 4) Hata payı nasıl daralır: değişkenlik aynı kalırsa parsel çifti sayısına göre beklenen hata payı
+function chartMargin(st, W, sample) {
+  if (!isCiState(st)) return { html: chEmpty("Bu grafik için bu üründe en az 3 parsel çifti ve birbirinden farklı farklar gerekir."), legend: [], cap: "" };
+  const cap = pairsCap(st.n), target = st.margin / 2, need = pairsNeeded(st.sd, target, cap);
+  let Nmax = Math.min(cap, Math.max(30, st.n * 2, need ? need + 4 : 0));
+  if (Nmax <= st.n) Nmax = st.n + 10;
+  // Eğri yalnızca şimdiki çift sayısından ileriye çizilir (kesikli: tahmin)
+  const ys = niceScale(0, st.margin * 1.08, 4), xs = niceScale(st.n, Nmax, ticksFor(W));
+  // Sol boşluk en uzun eksen değerine göre (büyük değerlerde "±150.000" kesilmesin)
+  const yLabMax = Math.max(...ys.ticks.map(v => ("±" + fmtNum(v)).length));
+  const padL = Math.max(56, 16 + yLabMax * 8), padR = 20, top = 16, H = 252, yB = H - 50; // altta: eksen değerleri + ayrı satırda eksen adı
+  const x = N => padL + (N - xs.lo) / (xs.hi - xs.lo) * (W - padL - padR);
+  const y = v => yB - (v - ys.lo) / (ys.hi - ys.lo) * (yB - top);
+  let g = ys.ticks.map(v => `<line class="ch-grid" x1="${padL}" y1="${y(v)}" x2="${W - padR}" y2="${y(v)}"/><text class="ch-tick" x="${padL - 8}" y="${y(v) + 4}" text-anchor="end">±${esc(fmtNum(v))}</text>`).join("");
+  g += xs.ticks.map(v => `<text class="ch-tick" x="${x(v)}" y="${yB + 21}" text-anchor="middle">${esc(fmtNum(v))}</text>`).join("");
+  g += `<line class="ch-axis" x1="${padL}" y1="${yB}" x2="${W - padR}" y2="${yB}"/>`;
+  const pts = [];
+  for (let N = st.n; N <= Math.min(Nmax, xs.hi); N++) pts.push(`${x(N).toFixed(1)},${y(projMargin(st.sd, N)).toFixed(1)}`);
+  g += `<polyline class="ch-proj" points="${pts.join(" ")}"/>`;
+  // Hedef değeri lejantta yazılır (çizginin üstüne yazılınca dar ekranda eğriyle çakışıyordu)
+  g += `<line class="ch-target" x1="${padL}" y1="${y(target)}" x2="${W - padR}" y2="${y(target)}"/>`;
+  const nx = x(st.n), ny = y(st.margin);
+  g += `<circle class="ch-now" cx="${nx}" cy="${ny}" r="7"/>
+    <text class="ch-mean-t" x="${clampN(nx + 12, padL + 4, W - 150)}" y="${clampN(ny - 10, top + 12, yB - 8)}">şimdi ±${esc(fmtNum(st.margin))} (n=${st.n})</text>`;
+  if (need) {
+    const gx = x(need), gy = y(projMargin(st.sd, need));
+    // Eğri bu noktanın solunda hedefin üstünde, sağında altındadır: etiket sağ üste (yer yoksa sol alta) yazılır
+    const gTxt = `≈${need} çift`, gRight = gx + 12 + gTxt.length * 8 <= W - padR;
+    g += `<circle class="ch-goal" cx="${gx}" cy="${gy}" r="7"/>
+      <text class="ch-target-t" x="${gRight ? gx + 10 : gx - 10}" y="${gRight ? gy - 10 : Math.min(gy + 22, yB - 6)}" text-anchor="${gRight ? "start" : "end"}">${esc(gTxt)}</text>`;
+  }
+  g += `<text class="ch-tick" x="${W - padR}" y="${H - 4}" text-anchor="end">parsel çifti sayısı →</text>`;
+  const label = `${sample ? "ÖRNEK veri. " : ""}Hata payı grafiği: şu an ${st.n} çiftle ±${fmtNum(st.margin)} kg/dönüm. ${need ? `Değişkenlik aynı kalırsa yaklaşık ${need} çiftte ±${fmtNum(target)} kg/dönüme iner.` : `${cap} çiftte bile ±${fmtNum(target)} kg/dönüme inmesi beklenmiyor.`}`;
+  return {
+    html: svgOpen(W, H, label) + (sample ? chWm(W, H) : "") + g + "</svg>",
+    legend: [["k-proj", "Tahmini hata payı (değişkenlik aynı kalırsa)"], ["k-now", "Şimdiki hata payı"], ["k-target", `Hedef: ±${fmtNum(target)} (şimdikinin yarısı)`]],
+    cap: "Yatay eksen parsel çifti sayısı, dikey eksen hata payı (± kg/dönüm). Kesikli eğri, tarlalar arası değişkenliğin aynı kalacağı varsayımıyla kaba bir tahmindir; özellikle az ölçümle gerçek değer epey farklı çıkabilir. Hata payı, çift sayısının kareköküyle küçülür: yarıya indirmek için yaklaşık 4 kat çift gerekir."
+  };
+}
+
+function renderTrCharts(group, st) {
+  chGroup = group; chStat = st;
+  const card = $("chCard");
+  const rows = group ? statRows(group.rows) : [];
+  card.hidden = !rows.length;
+  if (!rows.length) return;
+  $("chBadge").textContent = `n = ${rows.length} parsel çifti`;
+  document.querySelectorAll("#chCard [data-tab]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === chTab)));
+  const box = $("chBox"), W = chW(box);
+  const flagged = new Set(findOutliers(rows));
+  const sample = rows.some(r => r.sample);
+  const out = chTab === "diffs" ? chartDiffs(rows, st, flagged, W, sample)
+    : chTab === "season" ? chartSeason(rows, W, sample)
+    : chTab === "margin" ? chartMargin(st, W, sample)
+    : chartPairs(rows, W, flagged, sample);
+  $("chLegend").innerHTML = chLegendHtml(out.legend);
+  $("chLegend").hidden = !out.legend.length;
+  box.innerHTML = out.html;
+  $("chCap").textContent = out.cap;
+  $("chCap").hidden = !out.cap;
+}
+
+// Şüpheli ölçüm uyarısı (yalnızca uyarır; hiçbir ölçüm kendiliğinden çıkarılmaz)
+function renderOutliers(rows) {
+  const box = $("outlierBox"), fl = findOutliers(rows);
+  if (!fl.length) { box.hidden = true; box.innerHTML = ""; return; }
+  const li = fl.map(t => {
+    const where = [t.region, t.season].map(s => String(s || "").trim()).filter(Boolean).join(" · ");
+    return `<li class="u-text">Kontrol ${esc(fmtNum(t.ctrl))} / KB ${esc(fmtNum(t.kb))} kg/dönüm (fark ${esc(fmtSigned(t.kb - t.ctrl))})${where ? " · " + esc(where) : ""}</li>`;
+  }).join("");
+  box.innerHTML = `<div class="band band-warning slim" role="status"><span class="band-ico">${icon("alert", 20)}</span><div>
+    <p class="band-text"><b>${fl.length > 1 ? `${fl.length} ölçüm` : "Bir ölçüm"} diğerlerinden çok farklı çıktı.</b> Tartım, birim ya da yazım hatası olabilir; kayıtlarınızı kontrol edin. Ölçüm doğruysa olduğu gibi bırakın. Uygulama hiçbir ölçümü kendiliğinden çıkarmaz.</p>
+    <ul class="band-text" style="margin:6px 0 0;padding-left:20px">${li}</ul></div></div>`;
+  box.hidden = false;
+}
+
+// Hata payı kartı: şimdiki hata payı ve küçültmek için gereken tahmini çift sayısı
+function renderMarginCard(st) {
+  const card = $("mgCard"), body = $("mgBody");
+  if (st.state === "few" && st.n > 0) {
+    card.hidden = false;
+    body.innerHTML = `<p>Hata payı en az 3 parsel çiftiyle hesaplanır. Bu üründe şu an ${esc(String(st.n))} çift var; ${esc(String(3 - st.n))} çift daha girin.</p>`;
+    return;
+  }
+  if (!isCiState(st)) { card.hidden = true; body.innerHTML = ""; return; }
+  card.hidden = false;
+  const cap = pairsCap(st.n), half = st.margin / 2, needHalf = pairsNeeded(st.sd, half, cap);
+  const dbl = Math.max(st.n * 2, 6), dblM = projMargin(st.sd, dbl);
+  const steps = [
+    needHalf
+      ? [`≈ ${needHalf} çift`, `Hata payını yarıya (±${fmtNum(half)}) indirmek için toplam; ${Math.max(0, needHalf - st.n)} çift daha`]
+      : [`${cap}+ çift`, `Hata payını yarıya (±${fmtNum(half)}) indirmek için ${cap} çift bile yetmeyebilir`],
+    [`±${fmtNum(dblM)}`, `${dbl} çifte çıkarsanız beklenen hata payı`]
+  ];
+  const rough = st.n < 5 ? " Şu an çok az ölçüm olduğu için bu tahmin özellikle kabadır." : "";
+  body.innerHTML = `
+    <p class="mg-big">±${esc(fmtNum(st.margin))} <small>kg/dönüm · şu anki hata payı (n=${esc(String(st.n))})</small></p>
+    <p>Gerçek fark büyük olasılıkla ortalama farkın (${esc(fmtSigned(st.mean))}) bu kadar altında ya da üstündedir. Hata payı hesapla küçültülemez; iki yolu var: <b>daha çok parsel çifti</b> ve <b>daha temiz ölçüm</b> (yan yana parseller, aynı ekim ve hasat günü, aynı terazi, aynı birim).</p>
+    <div class="mg-plan">${steps.map(s => `<div class="mg-step"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("")}</div>
+    <p class="hint" style="margin-top:10px">Tahminler kabadır: tarlalar arası değişkenliğin aynı kalacağı varsayımına dayanır ve her yeni ölçümle yeniden hesaplanır. Daha çok çift sonucu kesinleştirir, ürünün etkisini değiştirmez.${esc(rough)}</p>`;
+}
+
+// Özet: ürünlere göre sonuçlar (yalnızca aralığı hesaplanabilen ürünler)
+function renderOzForest(groups) {
+  const sec = $("ozForestSec");
+  const items = [], few = [];
+  groups.forEach(g => {
+    const st = computeStats(g.rows);
+    if (isCiState(st)) items.push({ label: g.label, mean: st.mean, lo: st.lo, hi: st.hi, n: st.n, cls: stCls(st), sample: g.rows.some(r => r.sample), ctrlMean: ctrlMeanOf(statRows(g.rows)) });
+    else few.push(`${g.label} (n=${st.n})`);
+  });
+  sec.hidden = !items.length;
+  if (!items.length) { $("ozForest").innerHTML = ""; return; }
+  const shown = items.slice(0, CH_MAX_ROWS);
+  const sample = shown.some(i => i.sample);
+  const box = $("ozForest"), W = chW(box);
+  const label = `${sample ? "ÖRNEK veri içerir. " : ""}Ürünlere göre ortalama fark ve %95 aralık: ${shown.map(i => `${i.label} ${fmtSigned(i.mean)} kg/dönüm (${fmtNum(i.lo)} ile ${fmtNum(i.hi)} arası, n=${i.n})`).join("; ")}.`;
+  box.innerHTML = forestSvg(shown, W, sample, label, true);
+  $("ozForestLegend").innerHTML = chLegendHtml([["k-kb", "Ortalama fark"], ["k-line", "%95 aralık (rengi sonuca göre: yeşil, kırmızı, sarı)"], ["k-dash", "Sıfır (fark yok)"]]);
+  $("ozForestCap").textContent = "Her satır bir ürün ve kendi ölçeğiyle çizilir; değerler KB − kontrol farkı (kg/dönüm), parantezde kontrol ortalamasına göre yüzdesi. Çizgi sıfırın tamamen sağındaysa (yeşil) KB parseli bu ölçümlerde daha yüksek, solundaysa (kırmızı) daha düşük çıkmış; sıfırı kesiyorsa (sarı) fark henüz net değil. Ürünler birbiriyle karşılaştırılmaz, her biri kendi ölçümlerine dayanır." +
+    (shown.length >= 3 ? " Ürün sayısı arttıkça bazı sonuçların şans eseri net görünme olasılığı da artar; tek sezonluk sonuçları başka tarlalarda tekrarlayın." : "") +
+    (items.length > shown.length ? ` İlk ${CH_MAX_ROWS} ürün gösteriliyor.` : "") +
+    (few.length ? ` Henüz yetersiz ölçüm: ${few.join(", ")}.` : "");
+}
 
 function renderList(trials, readOnly) {
   const box = $("trialList");
@@ -2494,7 +2959,10 @@ function renderList(trials, readOnly) {
       : t.sync === "pending" ? ` <span class="badge b-warning">bekliyor</span>`
       : ` <span class="badge">yalnızca bu cihazda</span>`;
   };
-  const sampleB = t => (t.sample ? ` <span class="badge b-sample">ÖRNEK</span>` : "") + syncB(t);
+  // Şüpheli ölçümler (ürün bazında) listede "kontrol edin" etiketiyle işaretlenir
+  const flaggedIds = new Set(groupTrials(trials).flatMap(g => findOutliers(g.rows)).map(t => t.id));
+  const flagB = t => flaggedIds.has(t.id) ? ` <span class="badge flag-badge" title="Bu ölçüm aynı üründeki diğerlerinden çok farklı; tartımı ve girişi kontrol edin">kontrol edin</span>` : "";
+  const sampleB = t => (t.sample ? ` <span class="badge b-sample">ÖRNEK</span>` : "") + flagB(t) + syncB(t);
   const delBtn = t => readOnly ? "" : `<button type="button" class="icon-btn" data-act="del" data-id="${esc(t.id)}" aria-label="Ölçümü sil: ${esc(t.crop)}, kontrol ${esc(fmtNum(t.ctrl))}, KB ${esc(fmtNum(t.kb))}" title="Ölçümü sil">${icon("trash", 20)}</button>`;
   const table = `<div class="tbl-wrap"><table class="tbl">
     <caption class="sr-only">Girilen parsel çiftleri; seçili ürün en üstte</caption>
@@ -2592,6 +3060,7 @@ function removeSamples() {
 
 // Yeni ölçüm formu
 const ENTRY_FIELDS = ["fCrop", "fVariety", "fRegion", "fSeason", "fCtrl", "fKb"];
+let entryAck = ""; // uyarısı gösterilmiş ve kullanıcının yeniden onayladığı giriş (değerlerin imzası)
 function clearEntryErrors() {
   ENTRY_FIELDS.forEach(id => { $(id).removeAttribute("aria-invalid"); const e = $(id + "Err"); e.hidden = true; e.textContent = ""; });
 }
@@ -2608,8 +3077,8 @@ function updateYieldPreview(id) {
 function showEntryMsg(kind, text) {
   const m = $("entryMsg");
   m.className = "band band-" + kind + " slim";
-  m.setAttribute("role", kind === "danger" ? "alert" : "status");
-  m.innerHTML = `<span class="band-ico">${icon(kind === "danger" ? "alert" : "check", 20)}</span><div><p class="band-text u-text">${esc(text)}</p></div>`;
+  m.setAttribute("role", kind === "success" ? "status" : "alert");
+  m.innerHTML = `<span class="band-ico">${icon(kind === "success" ? "check" : "alert", 20)}</span><div><p class="band-text u-text">${esc(text)}</p></div>`;
   m.hidden = false;
 }
 // Ürün önerileri (ölçüm ve takvim formunda ortak datalist): önce kendi ürünleriniz, sonra yaygın ürünler
@@ -2631,6 +3100,7 @@ function openEntry(opener, crop) {
   updateYieldPreview("fCtrl"); updateYieldPreview("fKb");
   clearEntryErrors();
   $("entryMsg").hidden = true;
+  entryAck = "";
   fillCropList();
   const firstEmpty = ["fCrop", "fRegion", "fSeason"].map($).find(el => !el.value.trim()) || $("fCtrl");
   openLayer("entryLayer", opener, firstEmpty);
@@ -2650,9 +3120,19 @@ $("entryForm").addEventListener("submit", e => {
   const pc = parseYield($("fCtrl").value), pk = parseYield($("fKb").value);
   if (pc.err) setErr("fCtrl", YIELD_MSGS[pc.err]);
   if (pk.err) setErr("fKb", YIELD_MSGS[pk.err]);
-  if (errs.length) { $(errs[0]).focus(); return; }
+  if (errs.length) { $(errs[0]).focus(); entryAck = ""; return; }
 
   const trials = getStoredTrials();
+  // Olağan dışı giriş: önce uyarılır; aynı değerlerle ikinci kez "Kaydet"e basılırsa kaydedilir
+  const warns = entryWarnings({ crop, region, season, ctrl: pc.val, kb: pk.val }, trials);
+  const sig = JSON.stringify([lowerTr(crop), lowerTr(region), lowerTr(season), pc.val, pk.val]);
+  if (warns.length && entryAck !== sig) {
+    entryAck = sig;
+    showEntryMsg("warning", warns.join(" ") + " Değerler doğruysa kaydetmek için düğmeye yeniden basın.");
+    (e.submitter || $("fCtrl")).focus();
+    return;
+  }
+  entryAck = "";
   trials.push({ id: newId(), crop, variety, region, season, ctrl: pc.val, kb: pk.val, sample: false, updatedAt: Date.now(), sync: newSyncState() });
   // Kaydedilemezse form ve girilen değerler olduğu gibi kalır; başarı bildirilmez
   if (!saveTrials(trials)) { showEntryMsg("danger", SAVE_ERR); $("fCtrl").focus(); return; }
@@ -5008,6 +5488,7 @@ function handleAct(act, el) {
     case "onb-show": showOnb(el); break;
     case "install": promptInstall(); break;
     case "scope": trialScope = el.dataset.scope === "org" ? "org" : "mine"; selectedGroup = null; renderTrials(); break;
+    case "ch-tab": if (["pairs", "diffs", "season", "margin"].includes(el.dataset.tab)) { chTab = el.dataset.tab; renderTrCharts(chGroup, chStat); } break;
     case "cloud-signin": {
       closeAllLayers();
       go("ayarlar", { noFocus: true });
