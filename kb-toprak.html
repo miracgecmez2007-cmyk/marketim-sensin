@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Özet · KB TOPRAK</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231F5E3B'/%3E%3Cpath d='M6.5 17.5c0-6.5 4-11 11-11 0 7.5-4.5 11.5-10.5 11.5M6.5 17.5l5.5-5.5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2304170C'/%3E%3Cpath d='M6 18c0-7 4.5-12 13-12 0 8.5-5 13-12 13z' fill='%23A3E635' stroke='%23A3E635' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M7 17.6L4.6 20' stroke='%23A3E635' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M7.8 16.6l7-7.2' stroke='%2304170C' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <!-- Telefona kurulum (PWA): manifest, simgeler ve tema rengi. Dosya tek başına açılırsa bu bağlantılar yoksayılır. -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1778,10 +1778,15 @@ function getStoredTrials() {
   try {
     const used = new Set();
     const out = arr.filter(isValidTrial).map(t => normalizeTrial(t, used));
-    // Eksik / tekrar eden kimlik yeniden üretildiyse kalıcı yap (silme kimliğe göre çalışır)
-    if (out.length !== arr.length || out.some((t, i) => idOf(arr[i]) !== t.id)) saveTrials(out);
+    if (out.length !== arr.length) {
+      // Okunamayan satırlar sessizce silinmez: önce verinin ham kopyası ayrıca saklanır (uyarı bandı çıkar).
+      // Kopya alınamazsa (corruptFail) temizlenmiş liste yazılmaz; asıl veri olduğu gibi kalır.
+      handleCorrupt(raw);
+      if (!corruptFail) saveTrials(out);
+    } else if (out.some((t, i) => idOf(arr[i]) !== t.id)) saveTrials(out); // eksik / tekrar eden kimlik kalıcı yapılır (silme kimliğe göre çalışır)
     return out;
   } catch (e) {
+    handleCorrupt(raw); // beklenmeyen hata: veri sonraki kayıtta ezilmesin diye yedeklenir
     return [];
   }
 }
@@ -2452,8 +2457,8 @@ function corruptBannerHtml() {
   const keys = corruptKeys();
   if (!keys.length && !corruptFail) return "";
   const txt = corruptFail
-    ? "Kayıtlı ölçüm verisi okunamadı (bozuk) ve cihazda yer olmadığı için ayrıca yedeklenemedi. Üzerine yazılmaması için yeni kayıt şimdilik kapalı. Bozuk veriyi indirip saklayın; ardından Ayarlar'daki “Tüm verileri sıfırla” ile yeniden başlayabilirsiniz."
-    : "Daha önce kayıtlı ölçüm verisi okunamadı (bozuk). Verinin ham kopyası bu cihazda ayrıca saklandı; yeni ölçümler normal şekilde kaydedilir. Kopyayı indirip saklayın.";
+    ? "Kayıtlı ölçüm verisinin bir kısmı ya da tamamı okunamadı (bozuk) ve cihazda yer olmadığı için ayrıca yedeklenemedi. Üzerine yazılmaması için yeni kayıt şimdilik kapalı. Bozuk veriyi indirip saklayın; ardından Ayarlar'daki “Tüm verileri sıfırla” ile yeniden başlayabilirsiniz."
+    : "Daha önce kayıtlı ölçüm verisinin bir kısmı ya da tamamı okunamadı (bozuk); okunabilen ölçümler gösteriliyor. Verinin ham kopyası bu cihazda ayrıca saklandı; yeni ölçümler normal şekilde kaydedilir. Kopyayı indirip saklayın.";
   return `<div class="band band-warning slim"><span class="band-ico">${icon("alert", 20)}</span><div>
     <p class="band-text">${esc(txt)}</p>
     <div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-secondary btn-sm" data-act="corrupt-dl">${icon("download", 18)}Bozuk veriyi indir</button>${corruptFail ? "" : `<button type="button" class="btn btn-ghost btn-sm" data-act="corrupt-del">Kopyayı sil</button>`}</div></div></div>`;
@@ -4853,19 +4858,23 @@ function getTasks() {
   if (raw === null) { tasksCorruptFail = false; return []; }
   let arr;
   try { arr = JSON.parse(raw); } catch (e) { arr = undefined; }
-  if (!Array.isArray(arr)) {
-    // Ölçümlerdeki gibi: ham metin bir kez ayrı anahtara kopyalanır; kopyalanamazsa yeni kayıt yazılmaz
+  // Ölçümlerdeki gibi: ham metin bir kez ayrı anahtara kopyalanır; kopyalanamazsa yeni kayıt yazılmaz
+  const backupRaw = () => {
     if (taskCorruptKeys().some(k => store.get(k) === raw)) tasksCorruptFail = false;
     else { try { localStorage.setItem(TASKS_CORRUPT_PREFIX + Date.now(), raw); tasksCorruptFail = false; } catch (e) { tasksCorruptFail = true; } }
-    return [];
-  }
+  };
+  if (!Array.isArray(arr)) { backupRaw(); return []; }
   tasksCorruptFail = false;
   try {
     const used = new Set(), out = [];
     for (const t of arr) { if (out.length >= TASK_LIMIT) break; const n = normalizeTask(t, used); if (n) out.push(n); }
-    if (out.length !== arr.length || out.some((t, i) => idOf(arr[i]) !== t.id)) saveTasks(out);
+    if (out.length !== arr.length) {
+      // Okunamayan (veya sınırı aşan) işler sessizce silinmez: önce ham kopya saklanır
+      backupRaw();
+      if (!tasksCorruptFail) saveTasks(out);
+    } else if (out.some((t, i) => idOf(arr[i]) !== t.id)) saveTasks(out);
     return out;
-  } catch (e) { return []; }
+  } catch (e) { backupRaw(); return []; }
 }
 const TASKS_CORRUPT_ERR = "Kaydedilemedi: kayıtlı takvim verisi bozuk ve cihazda yedeklenemedi. Önce Takvim'deki uyarıdan “Bozuk veriyi indir” ile saklayın, ardından Ayarlar'daki “Tüm verileri sıfırla” ile yeniden başlayın.";
 // true: kaydedildi · false: kaydedilemedi (depolama dolu / kapalı ya da bozuk veri yedeklenemedi)
@@ -4925,8 +4934,8 @@ function renderTaskCorrupt() {
   const keys = taskCorruptKeys();
   if (!keys.length && !tasksCorruptFail) { box.hidden = true; box.innerHTML = ""; return; }
   const txt = tasksCorruptFail
-    ? "Kayıtlı takvim verisi okunamadı (bozuk) ve cihazda yer olmadığı için ayrıca yedeklenemedi. Üzerine yazılmaması için yeni iş kaydı şimdilik kapalı. Bozuk veriyi indirip saklayın; ardından Ayarlar'daki “Tüm verileri sıfırla” ile yeniden başlayabilirsiniz."
-    : "Daha önce kayıtlı takvim verisi okunamadı (bozuk). Verinin ham kopyası bu cihazda ayrıca saklandı; yeni işler normal şekilde kaydedilir. Kopyayı indirip saklayın.";
+    ? "Kayıtlı takvim verisinin bir kısmı ya da tamamı okunamadı (bozuk) ve cihazda yer olmadığı için ayrıca yedeklenemedi. Üzerine yazılmaması için yeni iş kaydı şimdilik kapalı. Bozuk veriyi indirip saklayın; ardından Ayarlar'daki “Tüm verileri sıfırla” ile yeniden başlayabilirsiniz."
+    : "Daha önce kayıtlı takvim verisinin bir kısmı ya da tamamı okunamadı (bozuk); okunabilen işler gösteriliyor. Verinin ham kopyası bu cihazda ayrıca saklandı; yeni işler normal şekilde kaydedilir. Kopyayı indirip saklayın.";
   box.innerHTML = `<div class="band band-warning slim"><span class="band-ico">${icon("alert", 20)}</span><div>
     <p class="band-text">${esc(txt)}</p>
     <div class="btn-row" style="margin-top:8px"><button type="button" class="btn btn-secondary btn-sm" data-act="task-corrupt-dl">${icon("download", 18)}Bozuk veriyi indir</button>${tasksCorruptFail ? "" : `<button type="button" class="btn btn-ghost btn-sm" data-act="task-corrupt-del">Kopyayı sil</button>`}</div></div></div>`;
