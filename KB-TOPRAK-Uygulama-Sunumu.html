@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KB TOPRAK – Uygulama Sunumu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2304170C'/%3E%3Cpath d='M6 18c0-7 4.5-12 13-12 0 8.5-5 13-12 13z' fill='%23A3E635' stroke='%23A3E635' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M7 17.6L4.6 20' stroke='%23A3E635' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M7.8 16.6l7-7.2' stroke='%2304170C' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E">
+<!-- Inter yazı tipi isteğe bağlı: internet yoksa Arial kullanılır. Görseller: sunum-gorselleri/ klasörü (uygulamanın ÖRNEK veriyle ekran görüntüleri). -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0a0f0c;overflow:hidden;font-family:Inter,Arial,sans-serif}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:none!important}
+#stage>section.on{display:flex!important;animation:fade .35s ease}
+#stage section p,#stage section h1,#stage section h2,#stage section h3,#stage section ul{margin:0}
+#stage section aside{display:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* ---- Slayt bileşenleri ---- */
+.s{flex-direction:column;padding:136px 128px 120px;gap:44px;font-family:Inter,Arial,sans-serif}
+.dark{background:#04170c;color:#f4f7ef}
+.dark2{background:#0b2a17;color:#f4f7ef}
+.light{background:#f4f7ef;color:#14301e}
+.lime{background:#a3e635;color:#04170c}
+.brand{position:absolute;left:128px;top:44px;display:flex;align-items:center;gap:16px}
+.brand svg{width:48px;height:48px;display:block}
+.brand p{font-size:24px;font-weight:700}
+.pg{position:absolute;right:128px;top:56px;font-size:22px;font-weight:600;opacity:.6}
+.eyebrow{font-size:26px;font-weight:700;letter-spacing:.06em;color:#a3e635}
+.light .eyebrow{color:#15803d}
+h1.big{font-size:104px;font-weight:800;line-height:1.04;letter-spacing:-.01em}
+h2.t{font-size:68px;font-weight:800;line-height:1.08;letter-spacing:-.01em}
+.lead{font-size:34px;line-height:1.4;color:#9db5a4}
+.light .lead{color:#4b5d52}
+.hl{color:#a3e635}
+.row{display:flex;gap:32px}
+.card{flex:1;display:flex;flex-direction:column;gap:14px;padding:40px;border-radius:18px}
+.dark .card,.dark2 .card{background:#12391f;border:1px solid #1f4a2c}
+.light .card{background:#fff;border:1px solid #d9e2d3}
+.card .k{font-size:22px;font-weight:700;letter-spacing:.05em;color:#a3e635}
+.light .card .k{color:#15803d}
+.card h3{font-size:38px;font-weight:700;line-height:1.15}
+.card p{font-size:27px;line-height:1.42;color:#9db5a4}
+.light .card p{color:#4b5d52}
+.card .num{font-size:72px;font-weight:800;line-height:1;color:#a3e635}
+.light .card .num{color:#15803d}
+.s.mid{justify-content:center;gap:64px}
+.s.mid .split{flex:none;align-items:center}
+.band{display:flex;flex-direction:column;gap:8px;padding:30px 40px;border-radius:18px}
+.band.dk{background:#14301e;color:#f4f7ef}
+.band.lm{background:#a3e635;color:#04170c}
+.band .bk{font-size:24px;font-weight:700;letter-spacing:.05em}
+.band.dk .bk{color:#a3e635}
+.band .bt{font-size:36px;font-weight:800;line-height:1.22}
+.foot{position:absolute;left:128px;bottom:52px;width:1664px;font-size:22px;color:#9db5a4}
+.light .foot{color:#4b5d52}
+/* Ekran görüntüsü yerleşimi: solda metin, sağda görsel */
+.split{display:flex;gap:64px;align-items:flex-start;flex:1;min-height:0}
+.split .txt{width:640px;flex:none;display:flex;flex-direction:column;gap:28px}
+.split .vis{flex:1;min-width:0;position:relative}
+.pts{list-style:none;padding:0;display:flex;flex-direction:column;gap:22px}
+.pts li{position:relative;padding-left:44px;font-size:29px;line-height:1.38;color:#cfe0d3}
+.pts li b{color:#f4f7ef}
+.pts li::before{content:"";position:absolute;left:4px;top:13px;width:16px;height:16px;border-radius:50%;background:#a3e635}
+.light .pts li{color:#4b5d52}.light .pts li b{color:#14301e}.light .pts li::before{background:#15803d}
+.shot{display:block;width:100%;border-radius:18px;border:2px solid #1f4a2c;box-shadow:0 40px 90px -30px rgba(0,0,0,.8)}
+.phone{position:absolute;width:250px;border-radius:40px;border:10px solid #0b2a17;outline:2px solid #2c5a3a;box-shadow:0 40px 80px -20px rgba(0,0,0,.85);background:#04170c}
+.phone img{display:block;width:100%;border-radius:30px}
+.cap{font-size:20px;color:#9db5a4;margin-top:14px}
+.tag{display:inline-block;font-size:20px;font-weight:700;letter-spacing:.04em;padding:6px 14px;border-radius:999px;background:rgba(251,191,36,.14);color:#fbbf24;border:1px solid rgba(251,191,36,.5)}
+.two{display:flex;gap:36px;flex:1;min-height:0}
+.two>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:18px}
+.two h3{font-size:34px;font-weight:700}
+.two p{font-size:25px;line-height:1.4;color:#9db5a4}
+
+.bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;
+  background:rgba(10,15,12,.82);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:6px;z-index:5;
+  font:600 14px system-ui,sans-serif;color:#e5efe7;transition:opacity .3s}
+.bar button{min-width:44px;min-height:44px;border:0;border-radius:999px;background:transparent;color:#e5efe7;font:inherit;font-size:18px;cursor:pointer;padding:0 12px}
+.bar button:hover{background:rgba(255,255,255,.12)}
+.bar button:focus-visible{outline:3px solid #a3e635}
+.bar .txt{font-size:13px;white-space:nowrap}
+@media (max-width:420px){.bar{gap:2px}.bar button{padding:0 8px}}
+#count{min-width:58px;text-align:center}
+.idle .bar{opacity:0}
+#notes{position:fixed;left:16px;right:16px;top:16px;max-width:720px;margin:0 auto;background:#fffbe6;color:#3b3300;border-radius:12px;
+  padding:12px 16px;font:15px/1.45 system-ui,sans-serif;z-index:6;display:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#notes b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;color:#7a6a00}
+#help{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:7;padding:16px}
+#help div{background:#fff;color:#14301e;border-radius:14px;padding:20px 24px;max-width:420px;font:15px/1.6 system-ui,sans-serif}
+#help h2{margin:0 0 8px;font-size:18px}
+#help kbd{background:#eef2ee;border:1px solid #cfd8d1;border-radius:6px;padding:1px 7px;font-family:inherit}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{overflow:visible;height:auto;background:#fff}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #viewport{position:static;overflow:visible}
+  #stage{position:static;transform:none!important;width:auto;height:auto}
+  #stage>section{display:flex!important;position:relative;page-break-after:always;break-after:page;animation:none}
+  .bar,#notes,#help{display:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#04170C"/><path d="M6 18c0-7 4.5-12 13-12 0 8.5-5 13-12 13z" fill="#A3E635" stroke="#A3E635" stroke-width="1.2" stroke-linejoin="round"/><path d="M7 17.6L4.6 20" stroke="#A3E635" stroke-width="1.6" stroke-linecap="round"/><path d="M7.8 16.6l7-7.2" stroke="#04170C" stroke-width="1.1" stroke-linecap="round"/></symbol>
+</svg>
+
+<div id="viewport">
+<div id="stage">
+
+<!-- 1 · KAPAK -->
+<section class="s dark" style="justify-content:center">
+  <div class="brand"><svg><use href="#logo"/></svg><p>KB TOPRAK</p></div>
+  <div style="display:flex;flex-direction:column;gap:36px;width:1120px">
+    <p class="eyebrow">KOOPERATİF BİLGİ BANKASI VE SAHA DENEMESİ ARACI</p>
+    <h1 class="big">Tarladaki kararı <span class="hl">kendi ölçümünüze</span> dayandırın</h1>
+    <p class="lead" style="width:980px">Saha sihirbazı, yan yana parsel denemesi, sonuç grafikleri ve iş takvimi tek uygulamada. Telefonda ve bilgisayarda, internetsiz çalışır.</p>
+    <p><span class="tag">Uygulama tanıtımı · Önizleme sürümü</span></p>
+  </div>
+  <div class="phone" style="right:180px;top:150px;width:330px"><img src="sunum-gorselleri/m-ozet.jpg" alt="KB TOPRAK Özet ekranı, telefonda"></div>
+  <p class="foot">KB TOPRAK · KB AgTech · keybrotherstech</p>
+  <aside>Açılış: KB TOPRAK bir ürün vaadi değil, ölçüm aracıdır. Çiftçi kendi tarlasında yan yana parsellerle dener, sonucu kendi verisiyle görür.</aside>
+</section>
+
+<!-- 2 · SORUN -->
+<section class="s light mid">
+  <div class="brand"><svg><use href="#logo"/></svg><p>KB TOPRAK</p></div><p class="pg">2</p>
+  <h2 class="t">Kararlar çoğu zaman ölçülmeden veriliyor</h2>
+  <div class="row">
+    <div class="card"><p class="k">TEK TARLA, TEK YIL</p><h3>Tek sonuç her yere genellenir</h3><p>Komşunun tarlasında ya da tek bir yılda görülen fark, her tarlada aynı çıkmayabilir.</p></div>
+    <div class="card"><p class="k">DAĞINIK KAYIT</p><h3>Ölçümler kaybolur</h3><p>Tartım sonuçları defterde, telefonda ya da akılda kalır; yan yana karşılaştırılamaz.</p></div>
+    <div class="card"><p class="k">FARK MI, ŞANS MI?</p><h3>Küçük farklar yanıltır</h3><p>Tarlalar arası doğal değişkenlik, gerçekte olmayan bir farkı varmış gibi gösterebilir.</p></div>
+  </div>
+  <div class="band dk"><p class="bk">KB TOPRAK’IN YAKLAŞIMI</p><p class="bt">Aynı tarlada yan yana kontrol ve KB parseli, aynı bakım, hasatta ayrı tartım; sonuç açık bir hesapla ve hata payıyla gösterilir.</p></div>
+  <aside>Sorunu ürün üzerinden değil, karar verme yöntemi üzerinden anlatın: ölçüm, kayıt ve doğru yorum.</aside>
+</section>
+
+<!-- 3 · NASIL ÇALIŞIR -->
+<section class="s dark2 mid">
+  <div class="brand"><svg><use href="#logo"/></svg><p>KB TOPRAK</p></div><p class="pg">3</p>
+  <h2 class="t">Üç adımda çalışır</h2>
+  <div class="row">
+    <div class="card"><p class="num">1</p><h3>Saha sihirbazı</h3><p>Beş kısa soru: bölge, ürün, toprak ve pH, sulama, ana sorun. Önceden yazılmış kurallarla teşhis adımları ve deneme planı hazırlanır.</p></div>
+    <div class="card"><p class="num">2</p><h3>Parsel çifti denemesi</h3><p>Yan yana kontrol ve KB parseli kurulur. Şerit işaretleme, KB uygulaması ve hasat tartımı tek dokunuşla takvime eklenir.</p></div>
+    <div class="card"><p class="num">3</p><h3>Sonuç</h3><p>Her ürün için ortalama fark, hata payı ve grafikler. Sonuç yalnızca girilen ölçümlerden hesaplanır.</p></div>
+  </div>
+  <p class="foot">Sihirbaz kural tabanlıdır; toprak analizi ve ziraat mühendisi görüşünün yerini tutmaz. Doz için ürün etiketi esastır.</p>
+  <aside>Akışı anlatın: önce teşhis, sonra küçük ve kontrollü deneme, en son ölçüme dayalı sonuç.</aside>
+</section>
+
+<!-- 4 · ÖZET -->
+<section class="s dark mid">
+  <div class="brand"><svg><use href="#logo"/></svg><p>KB TOPRAK</p></div><p class="pg">4</p>
+  <div class="split">
+    <div class="txt">
+      <p class="eyebrow">ÖZET EKRANI</p>
+      <h2 class="t">Her şey tek bakışta</h2>
+      <ul class="pts">
+        <li><b>Bugün ve geciken işler</b> en üstte</li>
+        <li><b>Sıradaki adım</b>: ne yapılacağı sade bir cümleyle</li>
+        <li><b>Ürünlere göre sonuçlar</b> grafiği</li>
+        <li>Menüde bekleyen iş sayısı</li>
+      </ul>
+    </div>
+    <div class="vis"><img class="shot" src="sunum-gorselleri/ozet.jpg" alt="Özet ekranı"><p class="cap">Ekran görüntüsü ÖRNEK veriyle alınmıştır.</p></div>
+  </div>
+  <aside>Kullanıcı uygulamayı açtığında ilk gördüğü ekran. Takvimdeki işler ve sonuç durumu burada toplanır.</aside>
+</section>
+
+<!-- 5 · SİHİRBAZ -->
+<section class="s dark mid">
+  <div class="brand"><svg><use href="#logo"/></svg><p>KB TOPRAK</p></div><p class="pg">5</p>
+  <div class="split">
+    <div class="txt">
+      <p class="eyebrow">SAHA SİHİRBAZI</p>
+      <h2 class="t">Önce teşhis, sonra küçük bir deneme</h2>
+      <ul class="pts">
+        <li>Beş kısa soru, büyük ve dokunması kolay seçenekler</li>
+        <li><b>Önce teşhis</b>: toprak analizi, ekim ve gübre kayıtları, uzman görüşü</li>
+        <li>Haritadan seçilen il ile bölge, ürün, toprak ve pH kendiliğinden dolar</li>
+        <li>Toprak analizi ve deneme işleri <b>tek dokunuşla takvime</b> eklenir</li>
+      </ul>
+    </div>
+    <div class="vis"><img class="shot" src="sunum-gorselleri/sihirbaz.jpg" alt="Saha sihirbazı sonuç ekranı"><p class="cap">Kural tabanlı genel bilgidir; teşhis ve karar için uzman görüşü alın.</p></div>
+  </div>
+  <aside>Sihirbaz yapay zekâ değildir; önceden yazılmış kurallarla çalışır. Bitki stresi ve don gibi nedeni belirsiz sorunlarda ürün önermez, teşhise yönlendirir.</aside>
+</section>
+
+<!-- 6 · DENEMELER VE HATA PAYI -->
+<section class="s dark mid">
+  <div class="brand"><svg><use href="#logo"/></svg><p>KB TOPRAK</p></div><p class="pg">6</p>
+  <div class="split">
+    <div class="txt">
+      <p class="eyebrow">DENEMELER</p>
+      <h2 class="t">Sonuç ve hata payı, sade dille</h2>
+      <ul class="pts">
+        <li>Her ürün ayrı: <b>ortalama fark</b> ve <b>%95 aralık</b></li>
+        <li><b>Hata payı</b> ve “kaç çift daha gerekir?” tahmini</li>
+        <li><b>Şüpheli ölçüm</b> uyarısı; veri silinmez</li>
+        <li>Kayıt öncesi kontrol: tekrar, ters giriş, birim hatası</li>
+      </ul>
+    </div>
+    <div class="vis">
+      <img class="shot" src="sunum-gorselleri/deneme.jpg" alt="Denemeler ekranı: ortalama fark, hata payı ve aralık" style="width:88%">
+      <div class="phone" style="right:0;top:120px"><img src="sunum-gorselleri/m-deneme.jpg" alt="Farklar grafiği, telefonda"></div>
+    </div>
+  </div>
+  <p class="foot">Aralık sıfırı kapsıyorsa uygulama “henüz net fark yok” der. Hata payı hesapla değil, daha çok parsel çifti ve temiz ölçümle küçülür.</p>
+  <aside>Örnek veride Buğday sonucu bilerek belirsizdir: aralık sıfırı kapsar. Bunu göstererek uygulamanın abartılı sonuç vermediğini anlatın.</aside>
+</section>
+
+<!-- 7 · GRAFİKLER -->
+<section class="s dark2">
+  <div class="brand"><svg><use href="#logo"/></svg><p>KB TOPRAK</p></div><p class="pg">7</p>
+  <h2 class="t">Sonuçlar grafikle</h2>
+  <div class="two">
+    <div><img class="shot" src="sunum-gorselleri/deneme3.jpg" alt="Hata payı grafiği"><h3>Hata payı nasıl daralır</h3><p>Değişkenlik aynı kalırsa, çift sayısı arttıkça hata payının ne kadar daralabileceğini gösterir. Kaba bir tahmin olduğu ekranda yazar.</p></div>
+    <div><img class="shot" src="sunum-gorselleri/ozet2.jpg" alt="Ürünlere göre sonuçlar grafiği"><h3>Ürünlere göre sonuçlar</h3><p>Her ürün kendi ölçeğiyle çizilir; ürünler birbiriyle karşılaştırılmaz. Yeşil: KB parseli daha yüksek, kırmızı: daha düşük, sarı: henüz net fark yok.</p></div>
+  </div>
+  <p class="foot">Denemeler ekranında dört grafik: parsel çiftleri, farklar, sezonlar, hata payı. Görüntüler ÖRNEK veriyle alınmıştır.</p>
+  <aside>Grafiklerdeki ÖRNEK filigranını gösterin: örnek veri gerçek sonuç gibi kullanılamaz.</aside>
+</section>
+
+<!-- 8 · TAKVİM -->
+<section class="s dark mid">
+  <div class="brand"><svg><use href="#logo"/></svg><p>KB TOPRAK</p></div><p class="pg">8</p>
+  <div class="split">
+    <div class="txt">
+      <p class="eyebrow">TAKVİM VE HATIRLATICI</p>
+      <h2 class="t">Tarla işleri unutulmasın</h2>
+      <ul class="pts">
+        <li>Ekim, gübreleme, sulama, hasat tartımı: <b>tarihli işler</b></li>
+        <li>Geciken, bugünkü ve yaklaşan işler ayrı gösterilir</li>
+        <li><b>Telefon takvimine ekle</b>: hatırlatmayı telefonun takvimi verir (bazı takvimlerde elle eklenir)</li>
+        <li>Hasat tartımı tamamlanınca ölçüm girişi önerilir</li>
+      </ul>
+    </div>
+    <div class="vis"><img class="shot" src="sunum-gorselleri/takvim.jpg" alt="Takvim ekranı"><p class="cap">Tarayıcı bildirimi isteğe bağlıdır ve yalnızca uygulama açıkken kontrol edilir.</p></div>
+  </div>
+  <aside>En güvenilir hatırlatma yolu “Telefon takvimine ekle”dir; işin gününde veya 1 ya da 3 gün önce telefonun takvimi hatırlatır; bazı takvim uygulamaları hatırlatmayı almaz, o zaman elle eklenir.</aside>
+</section>
+
+<!-- 9 · HARİTA VE BİLGİ BANKASI -->
+<section class="s dark2">
+  <div class="brand"><svg><use href="#logo"/></svg><p>KB TOPRAK</p></div><p class="pg">9</p>
+  <h2 class="t">Harita ve Bilgi Bankası</h2>
+  <div class="two">
+    <div><img class="shot" src="sunum-gorselleri/harita.jpg" alt="Türkiye toprak ve ürün haritası"><h3>Toprak ve ürün haritası</h3><p>81 ilin genel toprak yapısı, iklimi ve yaygın ürünleri. İl seçilince sihirbaza aktarılır. Yaklaşık şemadır.</p></div>
+    <div><img class="shot" src="sunum-gorselleri/bilgi.jpg" alt="Bilgi Bankası"><h3>Bilgi Bankası</h3><p>Deneme yöntemi, hasat tartımı, sonuç okuma ve mevzuat rehberleri; arama ve konu filtresiyle.</p></div>
+  </div>
+  <p class="foot">Bilgiler geneldir; karar vermeden önce toprak analizi yaptırın ve ziraat mühendisinin görüşünü alın.</p>
+  <aside>Harita il merkezlerinden türetilmiş yaklaşık bir şemadır; gerçek il sınırı değildir.</aside>
+</section>
+
+<!-- 10 · VERİ VE GÜVENLİK -->
+<section class="s light mid">
+  <div class="brand"><svg><use href="#logo"/></svg><p>KB TOPRAK</p></div><p class="pg">10</p>
+  <h2 class="t">Veriniz sizde kalır</h2>
+  <div class="row">
+    <div class="card"><p class="k">CİHAZDA</p><h3>Hesap gerekmez</h3><p>Ölçümler ve işler yalnızca bu cihazın tarayıcısında saklanır; siz paylaşmadıkça hiçbir yere gönderilmez.</p></div>
+    <div class="card"><p class="k">İNTERNETSİZ</p><h3>Tarlada da çalışır</h3><p>Bir kez açıldıktan sonra internetsiz çalışır; telefonun ana ekranına uygulama gibi eklenebilir.</p></div>
+    <div class="card"><p class="k">YEDEK</p><h3>Yedekle, kayıt kaybetme</h3><p>JSON ve CSV yedeği alınır. Bozuk kayıt silinmez; ham kopyası saklanır ve uyarı gösterilir.</p></div>
+  </div>
+  <div class="band dk"><p class="bk">PLANLANAN (HENÜZ YOK)</p><p class="bt">Kooperatif için ortak veri (bulut eşitleme) ve yapay zekâ destekli soru-cevap yardımcısı. Gizlilik metni ve hukuki inceleme sonrası eklenmesi planlanıyor.</p></div>
+  <aside>Bugünkü sürümde veri, kullanıcı paylaşmadıkça cihazdan çıkmaz. Bulut ve yardımcı özellikleri yalnızca plan olarak anlatın; tarih vermeyin.</aside>
+</section>
+
+<!-- 11 · KAPANIŞ -->
+<section class="s lime" style="justify-content:space-between">
+  <div class="brand"><svg><use href="#logo"/></svg><p>KB TOPRAK</p></div>
+  <p style="font-size:28px;font-weight:700;letter-spacing:.06em">DENEYİN</p>
+  <div style="display:flex;flex-direction:column;gap:32px">
+    <h1 class="big">Kendi tarlanızda ölçün</h1>
+    <p style="font-size:38px;line-height:1.35;width:1400px">Uygulamayı “Örnek veri yükle” ile hemen deneyin; ardından ilk parsel çiftinizi kurun ve hasatta ayrı tartın.</p>
+  </div>
+  <div class="row" style="gap:28px">
+    <div style="flex:1;border:3px solid #04170c;border-radius:18px;padding:28px 32px"><p style="font-size:24px;font-weight:700">BİLGİSAYARDA</p><p style="font-size:30px;margin-top:8px">Paketteki <b>uygulama</b> klasöründe <b>index.html</b> dosyasına çift tıklayın.</p></div>
+    <div style="flex:1;border:3px solid #04170c;border-radius:18px;padding:28px 32px"><p style="font-size:24px;font-weight:700">TELEFONDA</p><p style="font-size:30px;margin-top:8px">Site yayına alınınca adresi açıp <b>“Ana ekrana ekle”</b> deyin.</p></div>
+    <div style="flex:1;border:3px dashed #04170c;border-radius:18px;padding:28px 32px"><p style="font-size:24px;font-weight:700">İLETİŞİM</p><p style="font-size:30px;margin-top:8px">Yayın öncesi eklenecek.</p></div>
+  </div>
+  <aside>Önizleme sürümüdür: iletişim bilgileri ve gizlilik metnindeki şirket bilgileri doldurulmadan müşteriye göndermeyin.</aside>
+</section>
+
+</div>
+</div>
+
+<div id="notes" role="note"><b>Konuşmacı notu</b><span id="notesText"></span></div>
+
+<div class="bar" role="toolbar" aria-label="Sunum kontrolleri">
+  <button id="prev" aria-label="Önceki slayt">‹</button>
+  <span id="count" aria-live="polite">1 / 11</span>
+  <button id="next" aria-label="Sonraki slayt">›</button>
+  <button id="notesBtn" class="txt" aria-pressed="false" title="Konuşmacı notları (N)">Not</button>
+  <button id="fsBtn" class="txt" title="Tam ekran (F)">Tam ekran</button>
+  <button id="helpBtn" class="txt" aria-label="Yardım" title="Yardım (?)">?</button>
+</div>
+
+<div id="help" role="dialog" aria-modal="true" aria-label="Sunum yardımı"><div>
+  <h2>Sunumu kullanma</h2>
+  <kbd>→</kbd> <kbd>Boşluk</kbd> sonraki · <kbd>←</kbd> önceki<br>
+  <kbd>Home</kbd> ilk slayt · <kbd>End</kbd> son slayt<br>
+  <kbd>F</kbd> tam ekran · <kbd>N</kbd> konuşmacı notları<br>
+  Ekranın sağına tıklayın: ileri, soluna: geri. Telefonda kaydırın.<br>
+  PDF için: <kbd>Ctrl</kbd>+<kbd>P</kbd> → "PDF olarak kaydet".
+</div></div>
+
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var slides = [].slice.call(stage.children);
+  var i = 0, notesOn = false;
+  var $ = function(id){ return document.getElementById(id); };
+  function fit(){
+    var w = window.innerWidth, h = window.innerHeight;
+    var k = Math.min(w / 1920, h / 1080);
+    stage.style.transform = 'translate(' + ((w - 1920 * k) / 2) + 'px,' + ((h - 1080 * k) / 2) + 'px) scale(' + k + ')';
+  }
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, j){ s.classList.toggle('on', j === i); });
+    $('count').textContent = (i + 1) + ' / ' + slides.length;
+    var a = slides[i].querySelector('aside');
+    $('notesText').textContent = a ? a.textContent : '';
+    $('notes').style.display = notesOn && a ? 'block' : 'none';
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+  }
+  function toggleNotes(){ notesOn = !notesOn; $('notesBtn').setAttribute('aria-pressed', String(notesOn)); show(i); }
+  function toggleFs(){
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  }
+  function toggleHelp(on){ $('help').style.display = on ? 'flex' : 'none'; }
+  $('prev').onclick = function(e){ e.stopPropagation(); show(i - 1); };
+  $('next').onclick = function(e){ e.stopPropagation(); show(i + 1); };
+  $('notesBtn').onclick = function(e){ e.stopPropagation(); toggleNotes(); };
+  $('fsBtn').onclick = function(e){ e.stopPropagation(); toggleFs(); };
+  $('helpBtn').onclick = function(e){ e.stopPropagation(); toggleHelp(true); };
+  $('help').onclick = function(){ toggleHelp(false); };
+  document.addEventListener('keydown', function(e){
+    if ($('help').style.display === 'flex'){ toggleHelp(false); return; }
+    var k = e.key;
+    if ((k === 'Enter' || k === ' ') && e.target.closest && e.target.closest('button')) return;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter'){ e.preventDefault(); show(i + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace'){ e.preventDefault(); show(i - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F') toggleFs();
+    else if (k === 'n' || k === 'N') toggleNotes();
+    else if (k === '?') toggleHelp(true);
+  });
+  document.addEventListener('click', function(e){
+    if (e.target.closest('.bar, #notes, #help')) return;
+    show(e.clientX > window.innerWidth / 2 ? i + 1 : i - 1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 40) show(dx < 0 ? i + 1 : i - 1);
+  });
+  var idle;
+  function wake(){ document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(function(){ document.body.classList.add('idle'); }, 2500); }
+  document.addEventListener('mousemove', wake); document.addEventListener('touchstart', wake, {passive:true});
+  function fromHash(){
+    var n = parseInt((location.hash || '').slice(1), 10);
+    if (!isNaN(n) && n - 1 !== i) show(n - 1);
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', fromHash);
+  fit();
+  var startN = parseInt((location.hash || '').slice(1), 10);
+  show(isNaN(startN) ? 0 : startN - 1);
+  wake();
+})();
+</script>
+</body>
+</html>
