@@ -80,14 +80,28 @@ def test_ilk_model_onaylanir_ve_olaylar_kaydedilir(ortam):
             onayla(s, "v1", "Test Uzmanı", ayarlar)
 
 
-def test_esik_dolmadan_egitim_baslamaz(ortam):
+def _gercek_oneriler(oturum, ayarlar, adet):
+    """Aktif modelden 'gercek' kaynaklı öneriler üretir (geri bildirim sayacını sınamak için)."""
+    from app.semalar import ToprakOrnegiGirdi
+    from app.servis import oneri_uret
+
+    analiz = dict(kaynak="gercek", bolge="Ege", urun="Pamuk", ph=7.4, organik_madde_yuzde=1.8, toplam_azot_yuzde=0.1,
+                  fosfor_mg_kg=14, potasyum_mg_kg=300, nem_yuzde=17, ec_ds_m=0.5, kirec_yuzde=8)
+    return [oneri_uret(oturum, ToprakOrnegiGirdi(**analiz), ayarlar)["oneri_id"] for _ in range(adet)]
+
+
+def test_esik_dolmadan_egitim_baslamaz_ve_yalniz_gercek_sayilir(ortam):
     fabrika, ayarlar = ortam
     with fabrika() as s:
         onayla(s, dongu_kontrol(s, ayarlar, zorla=True).surum, "Test Uzmanı", ayarlar)
-        _geri_bildirim_ver(s, 29)
+        # Sentetik geri bildirimler sayaca girmez
+        _geri_bildirim_ver(s, 40)
         assert dongu_kontrol(s, ayarlar) is None
-        s.add(GeriBildirim(oneri_id=s.scalar(select(func.max(Oneri.id))), kaynak="sentetik", sonuc="ise_yaradi"))
-        s.commit()
+        gercek = _gercek_oneriler(s, ayarlar, 30)
+        for i in gercek[:29]:
+            geri_bildirim_ekle(s, GeriBildirimGirdi(oneri_id=i, kaynak="gercek", sonuc="ise_yaradi"))
+        assert dongu_kontrol(s, ayarlar) is None
+        geri_bildirim_ekle(s, GeriBildirimGirdi(oneri_id=gercek[29], kaynak="gercek", sonuc="yaramadi"))
         yeni = dongu_kontrol(s, ayarlar)
         assert yeni is not None and yeni.surum == "v2"
         # Daha iyi değilse kendiliğinden reddedilir, daha iyiyse onay bekler; hiçbir durumda kendiliğinden aktif olmaz
@@ -201,13 +215,13 @@ def test_api_geri_bildirim_esikte_arka_planda_egitir(test_ayarlari):
     with fabrika() as s:
         veritabanina_yaz(s, sentetik_veri_uret(SentetikAyarlar(adet=800, tohum=5)))
         onayla(s, dongu_kontrol(s, ayarlar, zorla=True).surum, "Test Uzmanı", ayarlar)
-        oneri_idleri = s.scalars(select(Oneri.id).limit(5)).all()
-    assert istemci.post("/geri-bildirimler", json={"oneri_id": 999999, "kaynak": "sentetik", "sonuc": "ise_yaradi"}).status_code == 422
+        oneri_idleri = _gercek_oneriler(s, ayarlar, 5)
+    assert istemci.post("/geri-bildirimler", json={"oneri_id": 999999, "kaynak": "gercek", "sonuc": "ise_yaradi"}).status_code == 422
     assert istemci.post("/geri-bildirimler", json={"oneri_id": oneri_idleri[0], "sonuc": "harika"}).status_code == 422
     for i in oneri_idleri[:4]:
-        assert istemci.post("/geri-bildirimler", json={"oneri_id": i, "kaynak": "sentetik", "sonuc": "ise_yaradi"}).status_code == 201
+        assert istemci.post("/geri-bildirimler", json={"oneri_id": i, "kaynak": "gercek", "sonuc": "ise_yaradi"}).status_code == 201
     assert len(istemci.get("/model/durum").json()["surumler"]) == 1  # eşik dolmadı
-    istemci.post("/geri-bildirimler", json={"oneri_id": oneri_idleri[4], "kaynak": "sentetik", "sonuc": "yaramadi"})
+    istemci.post("/geri-bildirimler", json={"oneri_id": oneri_idleri[4], "kaynak": "gercek", "sonuc": "yaramadi"})
     durum = istemci.get("/model/durum").json()
     assert [s["surum"] for s in durum["surumler"]] == ["v1", "v2"]
     assert durum["aktif_surum"] == "v1"  # yeni sürüm onaysız devreye girmez

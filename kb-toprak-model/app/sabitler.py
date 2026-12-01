@@ -4,8 +4,11 @@ Veritabanında metin olarak saklanır ve kısıtlarla (CHECK) korunur; böylece 
 SQLite ve PostgreSQL'de çalışır.
 """
 
-# Verinin kaynağı: sentetik veriler hiçbir zaman gerçek veriyle karıştırılmaz
-KAYNAKLAR = ("gercek", "sentetik")
+# Verinin kaynağı: sentetik ve test kayıtları hiçbir zaman gerçek veriyle karıştırılmaz.
+#   gercek   : sahadan gelen gerçek kayıt
+#   sentetik : sistemi sınamak için üretilmiş veri
+#   test     : elle yapılan deneme/gösterim kaydı; eğitime ve yeniden eğitim sayacına girmez
+KAYNAKLAR = ("gercek", "sentetik", "test")
 
 # Türkiye'nin 7 coğrafi bölgesi
 BOLGELER = ("Akdeniz", "Ege", "Marmara", "İç Anadolu", "Karadeniz", "Doğu Anadolu", "Güneydoğu Anadolu")

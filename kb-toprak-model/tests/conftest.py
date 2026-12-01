@@ -15,9 +15,11 @@ from app.main import uygulama_olustur
 @pytest.fixture()
 def test_ayarlari(tmp_path) -> Ayarlar:
     """Gerçek veritabanına dokunmayan geçici ayarlar."""
+    # gercek_test_min=0: eski testler sentetik karşılaştırmayla çalışır; 50 kuralı ayrı testlerde sınanır
     return Ayarlar(
         database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}",
         model_klasoru=tmp_path / "modeller",
+        gercek_test_min=0,
     )
 
 

@@ -18,7 +18,9 @@ def _calistir(args, ortam):
 
 
 def test_komutla_egitilen_model_baska_surecte_yuklenir(tmp_path):
-    ortam = {**os.environ, "PYTHONIOENCODING": "utf-8",
+    # KBT_GERCEK_TEST_MIN=0: bu test yalnızca model dosyasının başka süreçte yüklenmesini sınar;
+    # "gerçek test setinde en az 50 örnek" kuralı test_kaynak_ve_gercek_test.py içinde sınanır.
+    ortam = {**os.environ, "PYTHONIOENCODING": "utf-8", "KBT_GERCEK_TEST_MIN": "0",
              "KBT_DATABASE_URL": f"sqlite:///{(tmp_path / 'k.db').as_posix()}", "KBT_MODEL_KLASORU": str(tmp_path / "m")}
     assert _calistir(["-m", "ml.sentetik_veri", "--adet", "600", "--tohum", "8"], ortam).returncode == 0
     egitim = _calistir(["-m", "ml.egitim"], ortam)

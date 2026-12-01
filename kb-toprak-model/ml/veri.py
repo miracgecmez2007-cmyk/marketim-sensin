@@ -28,16 +28,43 @@ OZELLIKLER = KATEGORIK_OZELLIKLER + SAYISAL_OZELLIKLER
 HEDEFLER = ["azot_ihtiyaci", "fosfor_ihtiyaci", "potasyum_ihtiyaci"]
 SINIFLAR = ["dusuk", "orta", "yuksek"]
 
-TEST_SETI_DOSYASI = "test_seti.json"
+TEST_SETI_DOSYASI = "test_seti.json"  # SENTETİK test seti (yalnızca sentetik kayıtlar)
+
+# GERÇEK test seti: kimliğe göre sabit bir kuralla gerçek kayıtların ~%25'i bu kovaya düşer.
+# Kovadaki gerçek kayıtlar HİÇBİR ZAMAN eğitime girmez (hasadı henüz bilinmese bile; sızıntı olmasın).
+# Kovadaki kayıt, uzman etiketi VE en az bir hasat sonucu olunca gerçek test setinde sayılır.
+GERCEK_TEST_KOVA_SAYISI = 4  # 1/4 ≈ %25
+
+
+def gercek_test_kovasinda(ornek_id: int) -> bool:
+    """Kimliğe göre sabit (her çalıştırmada aynı) seçim."""
+    import hashlib
+
+    ozet = hashlib.sha256(f"kbtoprak-gercek-test-{ornek_id}".encode()).digest()
+    return ozet[0] % GERCEK_TEST_KOVA_SAYISI == 0
+
+
+def gercek_test_verisi(oturum) -> pd.DataFrame:
+    """Gerçek test seti: kovadaki, uzman etiketli ve hasat sonucu bilinen gerçek kayıtlar."""
+    from app.tablolar import HasatSonucu
+
+    df = etiketli_veri_yukle(oturum, kaynak="gercek")
+    if df.empty:
+        return df
+    hasatli = set(oturum.scalars(select(HasatSonucu.ornek_id).where(HasatSonucu.kaynak == "gercek")).all())
+    maske = df["ornek_id"].map(lambda i: gercek_test_kovasinda(int(i)) and int(i) in hasatli)
+    return df[maske].reset_index(drop=True)
 
 
 def etiketli_veri_yukle(oturum, kaynak: str | None = None) -> pd.DataFrame:
     """Etiketi olan toprak örneklerini tek tabloda döndürür.
 
-    kaynak: "sentetik", "gercek" veya None (hepsi). Gerçek ve sentetik veri aynı modelde
-    birleştirilecekse bu bilinçli bir karar olmalıdır (README > Varsayımlar).
+    kaynak: "sentetik", "gercek" veya None (gerçek + sentetik). "test" kayıtları HİÇBİR ZAMAN
+    eğitime girmez. Gerçek ve sentetik veri aynı modelde birleştirilecekse bu bilinçli bir karar
+    olmalıdır (README > Varsayımlar).
     """
-    sorgu = select(ToprakOrnegi, Etiket).join(Etiket, Etiket.ornek_id == ToprakOrnegi.id)
+    sorgu = (select(ToprakOrnegi, Etiket).join(Etiket, Etiket.ornek_id == ToprakOrnegi.id)
+             .where(ToprakOrnegi.kaynak != "test"))
     if kaynak:
         sorgu = sorgu.where(ToprakOrnegi.kaynak == kaynak)
     satirlar = []
@@ -64,7 +91,8 @@ def zayif_etiketli_veri_yukle(oturum, agirlik: float, kaynak: str | None = None)
     from app.tablolar import GeriBildirim, Oneri
 
     sorgu = (select(Oneri, ToprakOrnegi).join(ToprakOrnegi, Oneri.ornek_id == ToprakOrnegi.id)
-             .outerjoin(Etiket, Etiket.ornek_id == ToprakOrnegi.id).where(Etiket.id.is_(None)))
+             .outerjoin(Etiket, Etiket.ornek_id == ToprakOrnegi.id).where(Etiket.id.is_(None))
+             .where(ToprakOrnegi.kaynak != "test"))
     if kaynak:
         sorgu = sorgu.where(ToprakOrnegi.kaynak == kaynak)
     sonuclar: dict[int, dict] = {}
@@ -110,9 +138,12 @@ def sabit_test_seti(df: pd.DataFrame, klasor: Path, oran: float = 0.2, tohum: in
     dosya = klasor / TEST_SETI_DOSYASI
     if dosya.exists():
         return set(json.loads(dosya.read_text(encoding="utf-8"))["ornek_idleri"])
-    # Test setine yalnızca uzman etiketli örnekler girer (zayıf etiketler sınav için güvenilir değildir)
+    # Sentetik test setine yalnızca sentetik ve uzman etiketli örnekler girer
+    # (gerçek kayıtların kendi test seti vardır; zayıf etiketler sınav için güvenilir değildir)
     if "etiket_turu" in df.columns:
         df = df[df["etiket_turu"] == "uzman"]
+    if "kaynak" in df.columns:
+        df = df[df["kaynak"] == "sentetik"]
     rng = np.random.default_rng(tohum)
     secilen: list[int] = []
     for _, grup in df.groupby("bolge"):

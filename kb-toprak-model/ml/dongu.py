@@ -59,8 +59,12 @@ def son_egitim_zamani(oturum) -> datetime | None:
 
 
 def yeni_geri_bildirim_sayisi(oturum) -> int:
-    """Son eğitimden bu yana gelen geri bildirim sayısı (hiç eğitim yoksa tümü)."""
-    sorgu = select(func.count()).select_from(GeriBildirim)
+    """Son eğitimden bu yana gelen GERÇEK geri bildirim sayısı (hiç eğitim yoksa tümü).
+
+    Sentetik ve test geri bildirimleri sayılmaz: otomatik yeniden eğitimi yalnızca sahadan gelen
+    gerçek geri bildirimler tetikler. (Sentetik veriyle sınamak için: "kontrol --zorla".)
+    """
+    sorgu = select(func.count()).select_from(GeriBildirim).where(GeriBildirim.kaynak == "gercek")
     son = son_egitim_zamani(oturum)
     if son is not None:
         sorgu = sorgu.where(GeriBildirim.olusturma > son)
@@ -72,11 +76,36 @@ def _puan(x: float) -> str:
     return f"{x * 100:+.1f} puan".replace(".", ",")
 
 
-def karsilastir(aday: dict, aktif: dict | None, ayarlar: Ayarlar) -> dict:
+def karsilastir(aday: dict, aktif: dict | None, ayarlar: Ayarlar, aktif_gercek: dict | None = None) -> dict:
     """Aday sürüm, aktif sürümden 'daha iyi' mi? Saf işlev: yalnızca ölçü sözlüklerine bakar.
 
+    Kural sırası:
+      1. Gerçek test setinde en az `gercek_test_min` örnek yoksa → hiçbir sürüm "daha iyi" sayılmaz.
+      2. Gerçek test setinde örnek varsa → karşılaştırma GERÇEK test setinde yapılır
+         (aktif sürümün aynı setteki ölçüleri `aktif_gercek` ile verilir).
+      3. Yalnızca gercek_test_min = 0 ve gerçek set boşsa (geliştirme/test) → sentetik test setine bakılır.
     Aktif sürüm yoksa aday, 'hep en sık sınıf' yönteminden her besinde belirgin iyi olmalıdır.
     """
+    gercek = aday.get("gercek_test") or {"test_adedi": 0}
+    n = gercek.get("test_adedi", 0)
+    if n < ayarlar.gercek_test_min:
+        return {"daha_iyi": False, "kiyaslanan": "gercek_test_yetersiz", "gercek_test_adedi": n, "farklar": {},
+                "nedenler": [f"Gerçek test setinde {n} örnek var; en az {ayarlar.gercek_test_min} gerçek ve hasadı bilinen "
+                             "örnek olmadan hiçbir yeni sürüm daha iyi sayılmaz."]}
+    if n > 0:
+        if aktif is not None and not aktif_gercek:
+            return {"daha_iyi": False, "kiyaslanan": "gercek_test", "gercek_test_adedi": n, "farklar": {},
+                    "nedenler": ["Aktif sürüm gerçek test setinde değerlendirilemedi; karşılaştırma yapılamadı."]}
+        sonuc = _kural(gercek, aktif_gercek if aktif is not None else None, ayarlar)
+        return {**sonuc, "kiyaslanan": "gercek_test" if aktif is not None else "gercek_test_en_sik_sinif", "gercek_test_adedi": n}
+    if not aday.get("test_adedi"):
+        return {"daha_iyi": False, "kiyaslanan": "yok", "farklar": {}, "gercek_test_adedi": 0,
+                "nedenler": ["Değerlendirme için test verisi yok."]}
+    return {**_kural(aday, aktif, ayarlar), "gercek_test_adedi": 0}
+
+
+def _kural(aday: dict, aktif: dict | None, ayarlar: Ayarlar) -> dict:
+    """'Daha iyi' kuralı, aynı test setindeki iki ölçü bloğu için."""
     nedenler: list[str] = []
     if aktif is None:
         for h in HEDEFLER:
@@ -108,6 +137,36 @@ def karsilastir(aday: dict, aktif: dict | None, ayarlar: Ayarlar) -> dict:
     return {"daha_iyi": not nedenler, "kiyaslanan": "aktif", "nedenler": nedenler, "farklar": farklar}
 
 
+def aktif_gercek_olcu(oturum, aktif: ModelSurumu | None) -> dict | None:
+    """Aktif sürümü BUGÜNKÜ gerçek test setinde yeniden değerlendirir (adayla aynı sınav için)."""
+    import joblib
+
+    from ml.egitim import test_seti_olc
+    from ml.veri import etiketli_veri_yukle, gercek_test_verisi
+
+    if aktif is None or not Path(aktif.dosya_yolu).exists():
+        return None
+    gercek_df = gercek_test_verisi(oturum)
+    if gercek_df.empty:
+        return None
+    paket = joblib.load(aktif.dosya_yolu)
+    egitim_df = etiketli_veri_yukle(oturum)  # yalnızca "en sık sınıf" kıyası için
+    return test_seti_olc(paket, egitim_df, gercek_df)
+
+
+def _rapora_karar_ekle(kayit: ModelSurumu, karar: dict) -> None:
+    """Karşılaştırma kararını sürümün rapor dosyasının sonuna ekler."""
+    dosya = Path(kayit.dosya_yolu).with_name("rapor.md")
+    if not dosya.exists():
+        return
+    sonuc = "**Daha iyi** – onay bekliyor." if karar["daha_iyi"] else "**Daha iyi değil** – kendiliğinden reddedildi."
+    satirlar = ["", "## Karşılaştırma kararı", "",
+                f"- Karşılaştırılan: {karar.get('aktif_surum') or 'aktif sürüm yok (temel yöntem)'}",
+                f"- Gerçek test seti: {karar.get('gercek_test_adedi', 0)} örnek", f"- Sonuç: {sonuc}"]
+    satirlar += [f"- Gerekçe: {n}" for n in karar.get("nedenler", [])]
+    dosya.write_text(dosya.read_text(encoding="utf-8") + "\n".join(satirlar) + "\n", encoding="utf-8")
+
+
 def egit_ve_karsilastir(oturum, ayarlar: Ayarlar, neden: str) -> ModelSurumu:
     """Yeni sürüm eğitir, aktif sürümle karşılaştırır ve kararı yazar."""
     from ml.egitim import egit_ve_kaydet
@@ -115,16 +174,19 @@ def egit_ve_karsilastir(oturum, ayarlar: Ayarlar, neden: str) -> ModelSurumu:
     if not _egitim_kilidi.acquire(blocking=False):
         raise DonguHatasi("Şu an başka bir eğitim sürüyor; bitince yeniden deneyin.")
     try:
-        # Üretimde yalnızca gerçek veriyle eğitilir; geliştirmede tüm veri
+        # Üretimde yalnızca gerçek veriyle eğitilir; geliştirmede gerçek + sentetik (test kayıtları asla)
         kaynak = "gercek" if ayarlar.uretimde else None
-        paket, _, _ = egit_ve_kaydet(oturum, ayarlar.model_klasoru, kaynak=kaynak, zayif_agirlik=ayarlar.zayif_etiket_agirligi)
+        paket, _, _ = egit_ve_kaydet(oturum, ayarlar.model_klasoru, kaynak=kaynak,
+                                     zayif_agirlik=ayarlar.zayif_etiket_agirligi, gercek_min=ayarlar.gercek_test_min)
         yeni = surum_bul(oturum, paket.surum)
         olay_yaz(oturum, "egitim", f"{yeni.surum} eğitildi ({neden}).", yeni.surum,
                  ayrinti={"egitim_veri_sayisi": yeni.egitim_veri_sayisi, "zayif_etiket": paket.zayif_etiket_sayisi})
         aktif = aktif_surum(oturum)
-        karar = karsilastir(yeni.metrikler, aktif.metrikler if aktif else None, ayarlar)
+        aktif_gercek = aktif_gercek_olcu(oturum, aktif) if (yeni.metrikler.get("gercek_test") or {}).get("test_adedi") else None
+        karar = karsilastir(yeni.metrikler, aktif.metrikler if aktif else None, ayarlar, aktif_gercek)
         karar["aktif_surum"] = aktif.surum if aktif else None
         yeni.metrikler = {**yeni.metrikler, "karar": karar}
+        _rapora_karar_ekle(yeni, karar)
         if karar["daha_iyi"]:
             olay_yaz(oturum, "karsilastirma", f"{yeni.surum} {karar['aktif_surum'] or 'temel yöntem'} karşısında daha iyi; onay bekliyor.",
                      yeni.surum, ayrinti=karar)
@@ -174,9 +236,11 @@ def onayla(oturum, surum: str, kisi: str, ayarlar: Ayarlar) -> ModelSurumu:
     if not karar:
         # Döngü dışında eğitilmiş aday (ör. ilk model): şimdi karşılaştır
         aktif = aktif_surum(oturum)
-        karar = karsilastir(kayit.metrikler, aktif.metrikler if aktif else None, ayarlar)
+        aktif_gercek = aktif_gercek_olcu(oturum, aktif) if (kayit.metrikler.get("gercek_test") or {}).get("test_adedi") else None
+        karar = karsilastir(kayit.metrikler, aktif.metrikler if aktif else None, ayarlar, aktif_gercek)
         karar["aktif_surum"] = aktif.surum if aktif else None
         kayit.metrikler = {**kayit.metrikler, "karar": karar}
+        _rapora_karar_ekle(kayit, karar)
     if not karar["daha_iyi"]:
         raise DonguHatasi(f"{surum} aktif sürümden daha iyi değil: " + "; ".join(karar["nedenler"]))
     aktif = aktif_surum(oturum)

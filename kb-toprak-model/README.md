@@ -20,7 +20,24 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
 | 7 | API, testler, README | Tamam |
 
-Otomatik testler: **64 test**, hepsi geçiyor (`.venv\Scripts\python -m pytest`).
+Otomatik testler: **73 test**, hepsi geçiyor (`.venv\Scripts\python -m pytest`).
+
+### v1 düzeltmeleri (1 Aralık 2026)
+
+- **Kaynak alanı üç değerli:** `gercek` / `sentetik` / `test`. **Test** kayıtları (elle deneme, gösterim) eğitime
+  hiç girmez. **Yeniden eğitim sayacı (200) yalnızca gerçek geri bildirimleri sayar**; sentetik ve test sayılmaz.
+  Bugünkü Adana pamuk deneme kaydı (toprak örneği 5001, öneri 3036) `test` olarak işaretlendi.
+- **İki test seti:**
+  - **Sentetik test seti:** sabit dosyadaki sentetik kayıtlar (`model_kayitlari/test_seti.json`).
+  - **Gerçek test seti:** yalnızca **gerçek, uzman etiketli ve hasat sonucu bilinen** kayıtlar. Gerçek kayıtların
+    ~%25'i kimliğe göre sabit bir kuralla bu sete ayrılır ve (hasadı henüz bilinmese de) eğitime hiç girmez.
+    Şu an **boş**.
+  - **Gerçek test setinde en az 50 örnek olana kadar hiçbir yeni sürüm "daha iyi" sayılmaz** (`KBT_GERCEK_TEST_MIN`,
+    varsayılan 50). Rapor ve karar gerekçesi bunu açıkça yazar. 50'ye ulaşınca aday ve aktif sürüm **aynı gerçek
+    test setinde** karşılaştırılır.
+- **Uzman şablonu:** `sablonlar/uzman_doz_ve_guvenli_sinir_tablosu.csv` ve `sablonlar/OKUBENI.txt`.
+- **Geçiş aracı:** `python -m araclar.sqlite_sema_yenile [--test-ornek N …]` geliştirme SQLite veritabanını yedek alıp
+  yeni şemaya taşır (kimlikler korunur) ve istenen kayıtları `test` yapar.
 
 ## Nasıl kullanılır? (adım adım)
 
@@ -380,6 +397,7 @@ Ayarlar ortam değişkenlerinden veya `kb-toprak-model/.env` dosyasından okunur
 | `KBT_KARSILASTIRMA_MIN_ARTIS` | `0.005` | Yeni sürümün ortalama doğrulukta en az bu kadar önde olması (0,5 puan) |
 | `KBT_KARSILASTIRMA_MAX_BESIN_GERILEME` | `0.01` | Bir besinde izin verilen en fazla gerileme (1 puan) |
 | `KBT_KARSILASTIRMA_MAX_BOLGE_GERILEME` | `0.02` | Bir bölgede izin verilen en fazla gerileme (2 puan) |
+| `KBT_GERCEK_TEST_MIN` | `50` | Gerçek test setinde bu kadar örnek olana kadar hiçbir sürüm "daha iyi" sayılmaz (0 yalnızca geliştirme/test için) |
 | `KBT_ILK_MODEL_MIN_USTUNLUK` | `0.10` | İlk model, "en sık sınıf" yönteminden her besinde en az bu kadar iyi olmalı |
 | `KBT_ZAYIF_ETIKET_AGIRLIGI` | `0.5` | "İşe yaradı" geri bildiriminden türetilen etiketlerin eğitim ağırlığı |
 | `KBT_YONETICI_ANAHTARI` | (yok) | Yönetici uçlarının anahtarı (en az 16 karakter); yoksa yönetici uçları kapalı |
@@ -405,6 +423,11 @@ kb-toprak-model/
     veri.py          eğitim verisinin okunması ve sabit test seti
     egitim.py        eğitim, değerlendirme, karşılaştırma, sürüm kaydı ve rapor
     dongu.py         kendini geliştirme döngüsü: eşik, karşılaştırma, onay, red, geri dönüş
+  araclar/
+    sqlite_sema_yenile.py  geliştirme veritabanını yeni şemaya taşıma, kayıtları "test" yapma
+  sablonlar/
+    uzman_doz_ve_guvenli_sinir_tablosu.csv  ziraat mühendisinin dolduracağı şablon
+    OKUBENI.txt                             şablonun nasıl doldurulacağı
   tests/             otomatik testler
   veri/              yerel SQLite dosyası (Git'e girmez)
   model_kayitlari/   eğitilmiş model sürümleri
@@ -480,6 +503,10 @@ Bu servis şu an **geliştirme** aşamasındadır. Çiftçiye gerçek öneri ver
 
 - [ ] **Gerçek veri:** gerçek toprak analizleri ve ziraat mühendisi etiketleri (`etiketler`, `etiketleyen` = uzman adı).
       Sentetik veriyle eğitilmiş hiçbir model kullanılmaz (`KBT_ORTAM=uretim` bunu zorlar).
+- [ ] **Gerçek test seti:** en az 50 gerçek, uzman etiketli ve hasadı bilinen kayıt (bu olmadan yeni sürüm devreye alınamaz).
+- [ ] **Şablon → sistem aktarımı:** `sablonlar/` şablonunda **bölge** ve **alt sınır** var; sistemdeki `guvenli_sinirlar`
+      tablosu şimdilik ürün + besin başına yalnızca üst sınır tutuyor ve `doz_onerileri` ihtiyaç sınıfı başına miktar istiyor.
+      Doldurulmuş şablon gelince tabloya bölge ve alt sınır eklenip bir aktarma aracı yazılmalı.
 - [ ] **Uzman tabloları:** `guvenli_sinirlar` ve `doz_onerileri` ziraat mühendisince doldurulmalı; güvenlik
       eşikleri (EC 4, pH 5,0 / 8,5, iyileştirme tetikleyicileri) ve etiket eşikleri onaylanmalı.
 - [ ] **KVKK:** veri sunucuda toplanacağı için gizlilik metni, aydınlatma ve açık rıza; hukukçu onayı.

@@ -143,6 +143,14 @@ def degerlendir(paket: ModelPaketi, test_df: pd.DataFrame) -> dict:
     return sonuc
 
 
+def test_seti_olc(paket: ModelPaketi, egitim_df: pd.DataFrame, test_df: pd.DataFrame) -> dict:
+    """Bir test setindeki ölçüler + basit yöntemlerle karşılaştırma; set boşsa yalnızca {'test_adedi': 0}."""
+    if test_df is None or test_df.empty:
+        return {"test_adedi": 0}
+    test_df = test_df.reset_index(drop=True)
+    return {**degerlendir(paket, test_df), "karsilastirma": karsilastirma_yontemleri(egitim_df, test_df)}
+
+
 def karsilastirma_yontemleri(egitim_df: pd.DataFrame, test_df: pd.DataFrame) -> dict:
     """Modelin anlamlı olup olmadığını görmek için iki basit yöntem.
 
@@ -165,28 +173,55 @@ def _y(x: float | None) -> str:
     return "-" if x is None else "%" + f"{x * 100:.1f}".replace(".", ",")
 
 
-def _rapor_metni(paket: ModelPaketi, olc: dict, kiyas: dict) -> str:
-    """Türkçe değerlendirme raporu (Markdown)."""
-    adlar = {"azot_ihtiyaci": "Azot", "fosfor_ihtiyaci": "Fosfor", "potasyum_ihtiyaci": "Potasyum"}
+ADLAR = {"azot_ihtiyaci": "Azot", "fosfor_ihtiyaci": "Fosfor", "potasyum_ihtiyaci": "Potasyum"}
+
+
+def _gercek_bolumu(gercek: dict, gercek_min: int) -> list[str]:
+    """Rapordaki 'Gerçek test seti' bölümü."""
+    n = gercek.get("test_adedi", 0)
+    satirlar = ["", "## Gerçek test seti", "",
+                "Yalnızca **gerçek**, uzman etiketli ve **hasat sonucu bilinen** kayıtlar girer; bu kayıtlar eğitime hiç girmez."]
+    if n < gercek_min:
+        satirlar += ["", f"> **Gerçek test setinde {n} örnek var; en az {gercek_min} gerekir.** Bu sayıya ulaşılana kadar",
+                     "> hiçbir yeni sürüm “daha iyi” sayılmaz ve otomatik karşılaştırma devreye alma önermez."]
+    if n == 0:
+        return satirlar
+    satirlar += ["", "| Besin | Doğruluk | Hata oranı | Makro F1 | En sık sınıf |", "|---|---|---|---|---|"]
+    for h in HEDEFLER:
+        v, k = gercek["hedefler"][h], gercek["karsilastirma"][h]
+        satirlar.append(f"| {ADLAR[h]} | {_y(v['dogruluk'])} | {_y(v['hata_orani'])} | {v['makro_f1']:.3f} | {_y(k['en_sik_sinif'])} |")
+    satirlar += ["", f"Ortalama doğruluk (gerçek): **{_y(gercek['ortalama_dogruluk'])}** – {n} örnek"]
+    return satirlar
+
+
+def _rapor_metni(paket: ModelPaketi, olc: dict, kiyas: dict, gercek_min: int = 50) -> str:
+    """Türkçe değerlendirme raporu (Markdown): sentetik test seti ve gerçek test seti ayrı ayrı."""
+    adlar = ADLAR
+    gercek = olc.get("gercek_test", {"test_adedi": 0})
     satirlar = [
         f"# Model {paket.surum} – değerlendirme raporu", "",
         f"- Eğitim tarihi: {paket.egitim_tarihi} (UTC)",
-        f"- Eğitim verisi: {paket.egitim_veri_sayisi} örnek; sabit test seti: {olc['test_adedi']} örnek",
+        f"- Eğitim verisi: {paket.egitim_veri_sayisi} örnek",
+        f"- Sentetik test seti: {olc['test_adedi']} örnek · Gerçek test seti: {gercek.get('test_adedi', 0)} örnek",
         f"- Güven eşiği: {paket.guven_esigi} (altında 'belirsiz – uzmana danışın')",
     ]
     if paket.sentetik_veriyle:
         satirlar += ["", "> **SENTETİK veriyle eğitildi.** Bu ölçüler modelin sentetik kuralı ne kadar öğrendiğini",
                      "> gösterir; gerçek tarlada işe yaradığını göstermez. Çiftçiye öneri için kullanılmaz."]
-    satirlar += ["", "## Genel sonuç", "", "| Besin | Doğruluk | Hata oranı | Makro F1 | Kapsama | Kapsananlarda doğruluk | En sık sınıf | Etiket kuralı |",
+    satirlar += _gercek_bolumu(gercek, gercek_min)
+    if not olc.get("test_adedi"):
+        return "\n".join(satirlar + ["", "## Sentetik test seti", "", "Sentetik test seti boş."]) + "\n"
+    satirlar += ["", "## Sentetik test seti", "",
+                 "| Besin | Doğruluk | Hata oranı | Makro F1 | Kapsama | Kapsananlarda doğruluk | En sık sınıf | Etiket kuralı |",
                  "|---|---|---|---|---|---|---|---|"]
     for h in HEDEFLER:
         v, k = olc["hedefler"][h], kiyas[h]
         satirlar.append(f"| {adlar[h]} | {_y(v['dogruluk'])} | {_y(v['hata_orani'])} | {v['makro_f1']:.3f} | {_y(v['kapsama'])} | "
                         f"{_y(v['kapsanan_dogruluk'])} | {_y(k['en_sik_sinif'])} | {_y(k['etiket_kurali'])} |")
-    satirlar += ["", f"Ortalama doğruluk: **{_y(olc['ortalama_dogruluk'])}**, ortalama makro F1: **{olc['ortalama_makro_f1']:.3f}**", "",
-                 "## Bölge bazında doğruluk (üç besinin ortalaması)", "", "| Bölge | Doğruluk |", "|---|---|"]
+    satirlar += ["", f"Ortalama doğruluk (sentetik): **{_y(olc['ortalama_dogruluk'])}**, ortalama makro F1: **{olc['ortalama_makro_f1']:.3f}**", "",
+                 "## Bölge bazında doğruluk (sentetik test seti, üç besinin ortalaması)", "", "| Bölge | Doğruluk |", "|---|---|"]
     satirlar += [f"| {b} | {_y(d)} |" for b, d in olc["bolge_ortalama_dogruluk"].items()]
-    satirlar += ["", "## Karışıklık tabloları (satır: doğru sınıf, sütun: tahmin)", ""]
+    satirlar += ["", "## Karışıklık tabloları (sentetik test seti; satır: doğru sınıf, sütun: tahmin)", ""]
     for h in HEDEFLER:
         m = olc["hedefler"][h]["karisiklik"]["matris"]
         satirlar += [f"**{adlar[h]}**", "", "| | düşük | orta | yüksek |", "|---|---|---|---|"]
@@ -200,7 +235,7 @@ def _rapor_metni(paket: ModelPaketi, olc: dict, kiyas: dict) -> str:
     return "\n".join(satirlar) + "\n"
 
 
-def surum_kaydet(oturum, paket: ModelPaketi, olc: dict, kiyas: dict, klasor: Path) -> Path:
+def surum_kaydet(oturum, paket: ModelPaketi, olc: dict, kiyas: dict, klasor: Path, gercek_min: int = 50) -> Path:
     """Modeli diske ve sürüm tablosuna 'aday' olarak yazar."""
     from app.tablolar import ModelSurumu
 
@@ -210,7 +245,7 @@ def surum_kaydet(oturum, paket: ModelPaketi, olc: dict, kiyas: dict, klasor: Pat
     joblib.dump(paket, dosya)
     metrikler = {**olc, "karsilastirma": kiyas}
     (hedef_klasor / "metrikler.json").write_text(json.dumps(metrikler, ensure_ascii=False, indent=1), encoding="utf-8")
-    (hedef_klasor / "rapor.md").write_text(_rapor_metni(paket, olc, kiyas), encoding="utf-8")
+    (hedef_klasor / "rapor.md").write_text(_rapor_metni(paket, olc, kiyas, gercek_min), encoding="utf-8")
     oturum.add(ModelSurumu(
         surum=paket.surum, durum="aday", sentetik_veriyle=paket.sentetik_veriyle,
         egitim_veri_sayisi=paket.egitim_veri_sayisi, metrikler=metrikler, dosya_yolu=str(dosya),
@@ -233,30 +268,38 @@ def sonraki_surum_adi(oturum) -> str:
 
 def egit_ve_kaydet(oturum, klasor: Path, kaynak: str | None = "sentetik",
                    guven_esigi: float = VARSAYILAN_GUVEN_ESIGI,
-                   zayif_agirlik: float | None = None) -> tuple[ModelPaketi, dict, dict]:
-    """Uçtan uca: veriyi oku, sabit test setini ayır, eğit, değerlendir, aday olarak kaydet.
+                   zayif_agirlik: float | None = None, gercek_min: int = 50) -> tuple[ModelPaketi, dict, dict]:
+    """Uçtan uca: veriyi oku, iki test setini ayır, eğit, değerlendir, aday olarak kaydet.
 
+    - Sentetik test seti: sabit dosyadaki sentetik kayıtlar.
+    - Gerçek test seti: kovadaki, uzman etiketli ve hasadı bilinen gerçek kayıtlar. Kovadaki gerçek
+      kayıtlar (hasadı henüz bilinmese de) eğitime hiç girmez.
     zayif_agirlik verilirse 'işe yaradı' geri bildirimlerinden türetilen zayıf etiketler de
-    bu ağırlıkla eğitime katılır (test setine asla girmezler).
+    bu ağırlıkla eğitime katılır (test setlerine asla girmezler).
     """
-    from ml.veri import zayif_etiketli_veri_yukle
+    from ml.veri import gercek_test_kovasinda, gercek_test_verisi, zayif_etiketli_veri_yukle
 
     df = etiketli_veri_yukle(oturum, kaynak=kaynak)
     if len(df) < 100:
         raise ValueError(f"Eğitim için en az 100 etiketli örnek gerekir (şu an {len(df)}).")
-    test_idleri = sabit_test_seti(df, klasor)
-    test_maske = df["ornek_id"].isin(test_idleri)
-    egitim_df, test_df = df[~test_maske], df[test_maske].reset_index(drop=True)
+    sentetik_test_idleri = sabit_test_seti(df, klasor)
+    gercek_kovada = (df["kaynak"] == "gercek") & df["ornek_id"].map(lambda i: gercek_test_kovasinda(int(i)))
+    sentetik_test_maske = df["ornek_id"].isin(sentetik_test_idleri)
+    egitim_df = df[~sentetik_test_maske & ~gercek_kovada]
+    sentetik_test_df = df[sentetik_test_maske].reset_index(drop=True)
+    gercek_test_df = gercek_test_verisi(oturum) if kaynak in (None, "gercek") else None
     zayif = zayif_etiketli_veri_yukle(oturum, zayif_agirlik, kaynak=kaynak) if zayif_agirlik else None
     if zayif is not None and len(zayif):
+        zayif = zayif[~((zayif["kaynak"] == "gercek") & zayif["ornek_id"].map(lambda i: gercek_test_kovasinda(int(i))))]
         egitim_df = pd.concat([egitim_df, zayif], ignore_index=True)
     egitim_df = egitim_df.reset_index(drop=True)
     paket = egit(egitim_df, sonraki_surum_adi(oturum), guven_esigi)
     paket.zayif_etiket_sayisi = int(0 if zayif is None else len(zayif))
-    olc = degerlendir(paket, test_df)
-    olc["zayif_etiket_sayisi"] = paket.zayif_etiket_sayisi
-    kiyas = karsilastirma_yontemleri(egitim_df, test_df)
-    surum_kaydet(oturum, paket, olc, kiyas, klasor)
+    sentetik = test_seti_olc(paket, egitim_df, sentetik_test_df)
+    kiyas = sentetik.pop("karsilastirma", {})
+    olc = {**sentetik, "gercek_test": test_seti_olc(paket, egitim_df, gercek_test_df),
+           "zayif_etiket_sayisi": paket.zayif_etiket_sayisi}
+    surum_kaydet(oturum, paket, olc, kiyas, klasor, gercek_min)
     return paket, olc, kiyas
 
 
@@ -278,8 +321,10 @@ def main() -> None:
 
     with oturum_fabrikasi(motor)() as oturum:
         paket, olc, _ = _egit_ve_kaydet(oturum, ayarlar.model_klasoru,
-                                       None if arg.kaynak == "hepsi" else arg.kaynak, arg.esik)
-    print(f"Model {paket.surum} 'aday' olarak kaydedildi. Ortalama doğruluk: {_y(olc['ortalama_dogruluk'])}")
+                                       None if arg.kaynak == "hepsi" else arg.kaynak, arg.esik,
+                                       gercek_min=ayarlar.gercek_test_min)
+    print(f"Model {paket.surum} 'aday' olarak kaydedildi. Ortalama doğruluk (sentetik test): {_y(olc.get('ortalama_dogruluk'))}; "
+          f"gerçek test seti: {olc['gercek_test']['test_adedi']} örnek")
     print(f"Rapor: {ayarlar.model_klasoru / paket.surum / 'rapor.md'}")
 
 

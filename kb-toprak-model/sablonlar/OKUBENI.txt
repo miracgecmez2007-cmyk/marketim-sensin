@@ -1,0 +1,33 @@
+﻿KB TOPRAK – Uzman doz ve güvenli sınır tablosu: nasıl doldurulur?
+================================================================
+
+Bu tabloyu ziraat mühendisi doldurur. Sistem, bu tablo doldurulup onaylanana kadar
+HİÇBİR gübre miktarı önermez. Doldurulan üst sınırlar sistemin asla aşmayacağı değerlerdir.
+
+DOSYA
+- uzman_doz_ve_guvenli_sinir_tablosu.csv dosyasını Excel ile açın.
+- Sütunlar noktalı virgülle (;) ayrılmıştır; Türkçe harfler doğru görünür.
+- Kaydederken aynı biçimi koruyun (CSV, noktalı virgül ayraçlı).
+
+SÜTUNLAR
+- ürün        : Ürün adı (örn. Pamuk, Buğday, Mısır). Pamukta kütlü pamuk esas alınır.
+- bölge       : Akdeniz, Ege, Marmara, İç Anadolu, Karadeniz, Doğu Anadolu, Güneydoğu Anadolu
+                ya da bölgeden bağımsızsa "Tümü".
+- besin       : N (azot), P2O5 (fosfor) veya K2O (potasyum). Değerler SAF BESİN olarak yazılır.
+- alt sınır   : Bu ürün ve bölgede önerilebilecek en düşük miktar.
+- üst sınır   : Bu ürün ve bölgede ASLA aşılmaması gereken miktar (güvenli üst sınır).
+- birim       : kg/dönüm (saf besin). Lütfen değiştirmeyin; başka birim kullandıysanız "kaynak / not"
+                sütununda belirtin.
+- kaynak / not: Dayanak (kılavuz, yayın, il/ilçe müdürlüğü tavsiyesi, deneme sonucu), varsa koşullar
+                (sulu/kuru, toprak analizine göre vb.), adınız ve tarih.
+
+YAZIM
+- Ondalık için virgül kullanın (örn. 7,5). Binlik ayırıcı kullanmayın.
+- Bilmediğiniz ya da önermediğiniz satırları BOŞ bırakın; sistem boş satır için miktar vermez.
+- İhtiyacınız olan ürün/bölge satırı yoksa yeni satır ekleyin; gereksiz satırları silebilirsiniz.
+
+ÖNEMLİ
+- Bu tablodaki değerler toprak analizine dayalı öneriyle birlikte kullanılır; çiftçiye her zaman
+  "doz için ürün etiketi ve ziraat mühendisi görüşü esastır" notu gösterilir.
+- Doldurulan dosyayı imzalı/tarihli bir yazıyla birlikte iletin; sisteme girişte kaynak ve
+  onaylayan olarak kayda geçer.

@@ -39,6 +39,9 @@ class Ayarlar(BaseSettings):
     karsilastirma_max_bolge_gerileme: float = 0.02
     # … hiçbir besinde bundan fazla gerilememeli.
     karsilastirma_max_besin_gerileme: float = 0.01
+    # Gerçek test setinde (gerçek, uzman etiketli, hasadı bilinen kayıtlar) bu kadar örnek olana kadar
+    # HİÇBİR yeni sürüm "daha iyi" sayılmaz. 0 yalnızca geliştirme/test içindir (sentetik karşılaştırmaya düşer).
+    gercek_test_min: int = 50
     # Henüz aktif model yokken ilk model, "hep en sık sınıf" yönteminden her besinde en az bu kadar iyi olmalı
     ilk_model_min_ustunluk: float = 0.10
 
