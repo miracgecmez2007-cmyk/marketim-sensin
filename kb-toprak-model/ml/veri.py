@@ -42,11 +42,53 @@ def etiketli_veri_yukle(oturum, kaynak: str | None = None) -> pd.DataFrame:
         sorgu = sorgu.where(ToprakOrnegi.kaynak == kaynak)
     satirlar = []
     for ornek, etiket in oturum.execute(sorgu):
-        satir = {"ornek_id": ornek.id, "kaynak": ornek.kaynak}
+        satir = {"ornek_id": ornek.id, "kaynak": ornek.kaynak, "agirlik": 1.0, "etiket_turu": "uzman"}
         satir.update({k: getattr(ornek, k) for k in OZELLIKLER})
         satir.update({h: getattr(etiket, h) for h in HEDEFLER})
         satirlar.append(satir)
-    return pd.DataFrame(satirlar, columns=["ornek_id", "kaynak", *OZELLIKLER, *HEDEFLER])
+    return pd.DataFrame(satirlar, columns=SUTUNLAR)
+
+
+SUTUNLAR = ["ornek_id", "kaynak", "agirlik", "etiket_turu", *OZELLIKLER, *HEDEFLER]
+
+
+def zayif_etiketli_veri_yukle(oturum, agirlik: float, kaynak: str | None = None) -> pd.DataFrame:
+    """'İşe yaradı' geri bildirimi alan önerilerden ZAYIF etiketler.
+
+    Kurallar (varsayım, README > Kendini geliştirme döngüsü):
+    - Örneğin uzman etiketi varsa zayıf etiket kullanılmaz (uzman önce gelir).
+    - Öneride 'belirsiz' sınıf varsa kullanılmaz.
+    - Aynı öneriye en az bir 'işe yaradı' gelmiş ve hiç 'yaramadı' gelmemiş olmalı.
+    - Aynı örneğe birden çok uygun öneri varsa en yenisi alınır.
+    """
+    from app.tablolar import GeriBildirim, Oneri
+
+    sorgu = (select(Oneri, ToprakOrnegi).join(ToprakOrnegi, Oneri.ornek_id == ToprakOrnegi.id)
+             .outerjoin(Etiket, Etiket.ornek_id == ToprakOrnegi.id).where(Etiket.id.is_(None)))
+    if kaynak:
+        sorgu = sorgu.where(ToprakOrnegi.kaynak == kaynak)
+    sonuclar: dict[int, dict] = {}
+    for oneri, ornek in oturum.execute(sorgu.order_by(Oneri.olusturma)):
+        if any(getattr(oneri, h) == "belirsiz" for h in HEDEFLER):
+            continue
+        sonuc_listesi = oturum.scalars(select(GeriBildirim.sonuc).where(GeriBildirim.oneri_id == oneri.id)).all()
+        if "ise_yaradi" not in sonuc_listesi or "yaramadi" in sonuc_listesi:
+            continue
+        satir = {"ornek_id": ornek.id, "kaynak": ornek.kaynak, "agirlik": agirlik, "etiket_turu": "geri_bildirim"}
+        satir.update({k: getattr(ornek, k) for k in OZELLIKLER})
+        satir.update({h: getattr(oneri, h) for h in HEDEFLER})
+        sonuclar[ornek.id] = satir  # en yenisi kalır
+    return pd.DataFrame(list(sonuclar.values()), columns=SUTUNLAR)
+
+
+def inceleme_listesi(oturum) -> list[dict]:
+    """'Yaramadı' geri bildirimi alan öneriler: eğitime girmez, uzmanın bakması gerekir."""
+    from app.tablolar import GeriBildirim, Oneri
+
+    sorgu = (select(Oneri.id, Oneri.ornek_id, GeriBildirim.olusturma, GeriBildirim.notlar)
+             .join(GeriBildirim, GeriBildirim.oneri_id == Oneri.id).where(GeriBildirim.sonuc == "yaramadi")
+             .order_by(GeriBildirim.olusturma.desc()))
+    return [{"oneri_id": r[0], "ornek_id": r[1], "tarih": r[2], "notlar": r[3]} for r in oturum.execute(sorgu)]
 
 
 def ozellik_tablosu(df: pd.DataFrame, urun_kategorileri: list[str]) -> pd.DataFrame:
@@ -68,6 +110,9 @@ def sabit_test_seti(df: pd.DataFrame, klasor: Path, oran: float = 0.2, tohum: in
     dosya = klasor / TEST_SETI_DOSYASI
     if dosya.exists():
         return set(json.loads(dosya.read_text(encoding="utf-8"))["ornek_idleri"])
+    # Test setine yalnızca uzman etiketli örnekler girer (zayıf etiketler sınav için güvenilir değildir)
+    if "etiket_turu" in df.columns:
+        df = df[df["etiket_turu"] == "uzman"]
     rng = np.random.default_rng(tohum)
     secilen: list[int] = []
     for _, grup in df.groupby("bolge"):

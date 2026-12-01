@@ -16,7 +16,7 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 2 | Veri şeması (toprak örneği, öneri, geri bildirim, hasat) | Tamam |
 | 3 | Sentetik başlangıç verisi (açıkça "SENTETİK" etiketli) | Tamam |
 | 4 | Başlangıç modeli: eğitim ve değerlendirme | Tamam |
-| 5 | Kendini geliştirme döngüsü (eşik, karşılaştırma, onaylı devreye alma, sürüm kaydı, geri dönüş) | Bekliyor |
+| 5 | Kendini geliştirme döngüsü (eşik, karşılaştırma, onaylı devreye alma, sürüm kaydı, geri dönüş) | Tamam |
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Bekliyor |
 | 7 | API, testler, README | Kısmen (her adımda güncellenir) |
 
@@ -204,6 +204,74 @@ Daha büyük model ve olasılık kalibrasyonu (sigmoid, isotonic) denendi, fark 
 Asıl "emin değilim" koruması 6. adımda eklenecek: alışılmadık girdiler (bilinmeyen ürün, eğitimde
 görülmemiş uç değerler, eksik ölçüm) ve güvenli sınır kontrolü.
 
+## Kendini geliştirme döngüsü
+
+```
+geri bildirim ──► eşik doldu mu? ──hayır──► bekle
+                      │ evet
+                      ▼
+            yeni sürüm eğit (uzman etiketleri + "işe yaradı" zayıf etiketleri)
+                      ▼
+       aktif sürümle AYNI sabit test setinde karşılaştır
+              │                          │
+        daha iyi değil              daha iyi
+              ▼                          ▼
+   kendiliğinden "reddedildi"     "aday" – insan onayı bekler
+                                         ▼ onay (kişi adı kaydedilir)
+                               aktif ◄── eski aktif "arşiv"e gider
+                                         ▲
+                     geri dönüş: arşivdeki herhangi bir sürüm yeniden aktif yapılabilir
+```
+
+### Komutlar
+
+```bash
+.venv\Scripts\python -m ml.dongu durum                         # sürümler, aktif sürüm, eşik, son olaylar
+.venv\Scripts\python -m ml.dongu kontrol                       # eşik dolduysa yeniden eğit
+.venv\Scripts\python -m ml.dongu kontrol --zorla               # eşik dolmasa da yeniden eğit
+.venv\Scripts\python -m ml.dongu onayla v2 --kisi "Ad Soyad"   # daha iyi bulunmuş adayı devreye al
+.venv\Scripts\python -m ml.dongu geri-don v1 --kisi "Ad Soyad" # arşivdeki sürüme geri dön
+.venv\Scripts\python -m ml.dongu reddet v3 --kisi "Ad Soyad" --neden "..."
+```
+
+API'de `POST /geri-bildirimler` her kayıttan sonra eşiği **arka planda** kontrol eder; `GET /model/durum`
+döngünün durumunu gösterir. Yeni sürüm hiçbir zaman kendiliğinden devreye girmez.
+
+### Kurallar ve varsayımlar
+
+- **Eşik:** son eğitimden bu yana gelen geri bildirim sayısı `KBT_YENIDEN_EGITIM_ESIGI` (varsayılan 200) olunca.
+- **Eğitim verisi:**
+  - Uzman etiketleri (ağırlık 1).
+  - "İşe yaradı" geri bildirimi alan öneriler **zayıf etiket** olur (ağırlık `KBT_ZAYIF_ETIKET_AGIRLIGI`, varsayılan 0,5):
+    yalnızca örneğin uzman etiketi yoksa, öneride "belirsiz" yoksa ve aynı öneriye hiç "yaramadı" gelmemişse.
+  - "Yaramadı" alan öneriler eğitime **girmez**; uzman incelemesi listesine düşer (`ml.veri.inceleme_listesi`).
+  - Zayıf etiketler test setine asla girmez.
+- **"Daha iyi" kuralı** (hepsi sağlanmalı): ortalama doğruluk en az **+0,5 puan**; hiçbir besinde
+  **1 puandan**, hiçbir bölgede **2 puandan** fazla gerileme yok; test seti aynı. Aktif model yoksa
+  ilk model "hep en sık sınıf" yönteminden her besinde en az **10 puan** iyi olmalıdır.
+  Eşikler `KBT_KARSILASTIRMA_*` ayarlarıyla değiştirilebilir.
+- **Onay:** yalnızca "aday" durumundaki ve "daha iyi" kararı almış sürüm onaylanır. Aday, onaylandığı
+  anda aktif olan sürüme göre karşılaştırılmış olmalıdır; arada aktif sürüm değiştiyse yeniden eğitim gerekir.
+- **Ortam:** `KBT_ORTAM=uretim` iken eğitim yalnızca **gerçek** veriyle yapılır ve **sentetik** veriyle
+  eğitilmiş bir sürüm devreye alınamaz. Geliştirmede (`gelistirme`) sınama amacıyla izin verilir.
+- **Olay kaydı:** eşik, eğitim, karşılaştırma, onay, red ve geri dönüş `model_olaylari` tablosuna kişi ve
+  tarihle yazılır.
+- **Sınır:** sabit test seti değişmezse sonradan eklenen yeni ürün/bölgedeki gelişme ölçülemez. Test seti
+  yalnızca bilinçli bir kararla, yeni bir test seti sürümü olarak genişletilmelidir (henüz yapılmadı).
+- **Eşzamanlılık:** aynı anda tek eğitim (işlem içi kilit). Birden çok sunucuda çalıştırılırsa veritabanı
+  kilidi gerekecek.
+
+### Gösterim (geliştirme veritabanının kopyasında, 1 Aralık 2026)
+
+1. v1 onaylandı ve aktif oldu (kopyada; asıl veritabanında v1 **onayınızı bekliyor**).
+2. 1.000 yeni sentetik örnek ve 424 geri bildirim eklendi → eşik (200) doldu → v2 kendiliğinden eğitildi.
+3. v2 ortalama doğruluk %90,97, v1 %90,87: fark **+0,1 puan**, gereken +0,5 puan →
+   v2 **kendiliğinden reddedildi**, v1 aktif kaldı.
+
+Bu beklenen sonuçtur: model sentetik kuralın tavanına zaten ulaştığı için daha çok sentetik veri onu
+belirgin iyileştiremez. Testlerde ayrıca eğitim etiketlerinin %60'ı bozulunca yeni sürümün daha kötü
+çıkıp kendiliğinden reddedildiği doğrulanır.
+
 ## Kurulum (Windows)
 
 Python 3.12 gerekir.
@@ -238,7 +306,13 @@ Ayarlar ortam değişkenlerinden veya `kb-toprak-model/.env` dosyasından okunur
 |---|---|---|
 | `KBT_DATABASE_URL` | `sqlite:///.../veri/kbtoprak.db` | PostgreSQL örneği: `postgresql+psycopg://kullanici:sifre@sunucu:5432/kbtoprak` |
 | `KBT_MODEL_KLASORU` | `model_kayitlari/` | Model sürümlerinin saklandığı klasör |
-| `KBT_YENIDEN_EGITIM_ESIGI` | `200` | Kaç yeni geri bildirimde yeniden eğitim başlar (5. adımda kullanılacak) |
+| `KBT_ORTAM` | `gelistirme` | `uretim`: yalnızca gerçek veriyle eğitim, sentetik model devreye alınamaz |
+| `KBT_YENIDEN_EGITIM_ESIGI` | `200` | Son eğitimden bu yana kaç geri bildirimde yeniden eğitim başlar |
+| `KBT_KARSILASTIRMA_MIN_ARTIS` | `0.005` | Yeni sürümün ortalama doğrulukta en az bu kadar önde olması (0,5 puan) |
+| `KBT_KARSILASTIRMA_MAX_BESIN_GERILEME` | `0.01` | Bir besinde izin verilen en fazla gerileme (1 puan) |
+| `KBT_KARSILASTIRMA_MAX_BOLGE_GERILEME` | `0.02` | Bir bölgede izin verilen en fazla gerileme (2 puan) |
+| `KBT_ILK_MODEL_MIN_USTUNLUK` | `0.10` | İlk model, "en sık sınıf" yönteminden her besinde en az bu kadar iyi olmalı |
+| `KBT_ZAYIF_ETIKET_AGIRLIGI` | `0.5` | "İşe yaradı" geri bildiriminden türetilen etiketlerin eğitim ağırlığı |
 
 ## Klasör yapısı
 
@@ -251,12 +325,14 @@ kb-toprak-model/
     sabitler.py      bölge, ihtiyaç sınıfı, kaynak gibi sabit listeler
     tablolar.py      veritabanı tabloları ve kısıtları
     semalar.py       API girişlerinin doğrulanması
+    servis.py        iş kuralları (geri bildirim kaydı, eşik kontrolü)
     main.py          FastAPI uygulaması ve uçlar
   ml/
     etiket_kurali.py sentetik veri için etiket ve iyileştirme kuralları (varsayımsal eşikler)
     sentetik_veri.py SENTETİK veri üreteci ve komut satırı aracı
     veri.py          eğitim verisinin okunması ve sabit test seti
     egitim.py        eğitim, değerlendirme, karşılaştırma, sürüm kaydı ve rapor
+    dongu.py         kendini geliştirme döngüsü: eşik, karşılaştırma, onay, red, geri dönüş
   tests/             otomatik testler
   veri/              yerel SQLite dosyası (Git'e girmez)
   model_kayitlari/   eğitilmiş model sürümleri
@@ -267,6 +343,8 @@ kb-toprak-model/
 
 | Uç | Yöntem | Açıklama |
 |---|---|---|
-| `/saglik` | GET | Servis, sürüm, veritabanı bağlantısı ve aktif model bilgisi |
+| `/saglik` | GET | Servis, ortam, veritabanı bağlantısı ve aktif model bilgisi |
+| `/geri-bildirimler` | POST | Öneri geri bildirimi (`oneri_id`, `sonuc`: `ise_yaradi` / `yaramadi` / `emin_degilim`); eşik dolarsa arka planda yeniden eğitim |
+| `/model/durum` | GET | Sürümler, aktif sürüm, eşik durumu, son 10 olay |
 
-Öneri, geri bildirim, hasat ve model yönetimi uçları sonraki adımlarda eklenecek.
+Öneri, hasat ve model yönetimi (onay / geri dönüş) uçları 7. adımda eklenecek.

@@ -46,6 +46,7 @@ class ModelPaketi:
     sentetik_veriyle: bool
     egitim_tarihi: str
     egitim_veri_sayisi: int
+    zayif_etiket_sayisi: int = 0
 
     def olasiliklar(self, df: pd.DataFrame) -> dict[str, np.ndarray]:
         """Her hedef için (satır × [dusuk, orta, yuksek]) olasılık matrisi."""
@@ -76,7 +77,9 @@ def egit(egitim_df: pd.DataFrame, surum: str, guven_esigi: float = VARSAYILAN_GU
     modeller = {}
     for hedef in HEDEFLER:
         model = LGBMClassifier(**MODEL_AYARLARI)
-        model.fit(x, egitim_df[hedef])
+        # Zayıf (geri bildirimden türetilen) etiketler daha düşük ağırlıkla öğrenilir
+        agirlik = egitim_df["agirlik"].to_numpy() if "agirlik" in egitim_df.columns else None
+        model.fit(x, egitim_df[hedef], sample_weight=agirlik)
         modeller[hedef] = model
     return ModelPaketi(
         surum=surum, modeller=modeller, urun_kategorileri=urunler, guven_esigi=guven_esigi,
@@ -213,16 +216,29 @@ def sonraki_surum_adi(oturum) -> str:
 
 
 def egit_ve_kaydet(oturum, klasor: Path, kaynak: str | None = "sentetik",
-                   guven_esigi: float = VARSAYILAN_GUVEN_ESIGI) -> tuple[ModelPaketi, dict, dict]:
-    """Uçtan uca: veriyi oku, sabit test setini ayır, eğit, değerlendir, aday olarak kaydet."""
+                   guven_esigi: float = VARSAYILAN_GUVEN_ESIGI,
+                   zayif_agirlik: float | None = None) -> tuple[ModelPaketi, dict, dict]:
+    """Uçtan uca: veriyi oku, sabit test setini ayır, eğit, değerlendir, aday olarak kaydet.
+
+    zayif_agirlik verilirse 'işe yaradı' geri bildirimlerinden türetilen zayıf etiketler de
+    bu ağırlıkla eğitime katılır (test setine asla girmezler).
+    """
+    from ml.veri import zayif_etiketli_veri_yukle
+
     df = etiketli_veri_yukle(oturum, kaynak=kaynak)
     if len(df) < 100:
         raise ValueError(f"Eğitim için en az 100 etiketli örnek gerekir (şu an {len(df)}).")
     test_idleri = sabit_test_seti(df, klasor)
     test_maske = df["ornek_id"].isin(test_idleri)
-    egitim_df, test_df = df[~test_maske].reset_index(drop=True), df[test_maske].reset_index(drop=True)
+    egitim_df, test_df = df[~test_maske], df[test_maske].reset_index(drop=True)
+    zayif = zayif_etiketli_veri_yukle(oturum, zayif_agirlik, kaynak=kaynak) if zayif_agirlik else None
+    if zayif is not None and len(zayif):
+        egitim_df = pd.concat([egitim_df, zayif], ignore_index=True)
+    egitim_df = egitim_df.reset_index(drop=True)
     paket = egit(egitim_df, sonraki_surum_adi(oturum), guven_esigi)
+    paket.zayif_etiket_sayisi = int(0 if zayif is None else len(zayif))
     olc = degerlendir(paket, test_df)
+    olc["zayif_etiket_sayisi"] = paket.zayif_etiket_sayisi
     kiyas = karsilastirma_yontemleri(egitim_df, test_df)
     surum_kaydet(oturum, paket, olc, kiyas, klasor)
     return paket, olc, kiyas

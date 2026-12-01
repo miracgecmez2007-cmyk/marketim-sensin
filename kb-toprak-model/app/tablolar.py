@@ -8,6 +8,7 @@ Tablolar:
   geri_bildirimler   öneri işe yaradı mı?
   hasat_sonuclari    hasat verimi (öneri uygulanan ve varsa kontrol parseli)
   guvenli_sinirlar   uzman onaylı gübre üst sınırları (uzman doldurana kadar boş)
+  model_olaylari     eğitim, karşılaştırma, onay, red, geri dönüş kaydı (5. adımda eklendi)
 
 Değer aralıkları ölçüm hatalarını yakalamak içindir (ör. pH 70 yazılması); tarımsal
 eşik değildir. Varsayılan birimler README'deki veri sözlüğünde açıklanmıştır.
@@ -235,6 +236,29 @@ class HasatSonucu(Taban):
         CheckConstraint(check_ifadesi("kaynak", KAYNAKLAR), name="ck_hasat_kaynak"),
         CheckConstraint("verim_kg_da BETWEEN 0 AND 100000", name="ck_hasat_verim"),
         CheckConstraint("kontrol_verim_kg_da IS NULL OR kontrol_verim_kg_da BETWEEN 0 AND 100000", name="ck_hasat_kontrol"),
+    )
+
+
+class ModelOlayi(Taban):
+    """Model yaşam döngüsü olay kaydı (5. adımda eklendi): kim, ne zaman, ne yaptı.
+
+    olay: esik_tetikledi, egitim, karsilastirma, onay, red, geri_donus
+    """
+
+    __tablename__ = "model_olaylari"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    tarih: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=simdi)
+    olay: Mapped[str] = mapped_column(String(20))
+    surum: Mapped[str | None] = mapped_column(String(40))
+    kisi: Mapped[str] = mapped_column(String(80))  # "sistem" veya onaylayan kişinin adı
+    aciklama: Mapped[str] = mapped_column(Text)
+    ayrinti: Mapped[dict] = mapped_column(JSON, default=dict)
+
+    __table_args__ = (
+        CheckConstraint(check_ifadesi("olay", ("esik_tetikledi", "egitim", "karsilastirma", "onay", "red", "geri_donus")),
+                        name="ck_olay_turu"),
+        Index("ix_olay_tarih", "tarih"),
     )
 
 
