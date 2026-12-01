@@ -1,0 +1,12 @@
+# Python sanal ortamı ve önbellekler
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Yerel veritabanı dosyaları (geliştirme)
+veri/*.db
+veri/*.db-journal
+
+# Ortam ayarları (gizli bilgiler buraya yazılır, Git'e girmez)
+.env

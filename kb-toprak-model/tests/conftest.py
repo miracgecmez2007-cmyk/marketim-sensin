@@ -1,0 +1,22 @@
+"""Testler için ortak hazırlık: her test geçici bir veritabanı ve model klasörüyle çalışır."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import Ayarlar
+from app.main import uygulama_olustur
+
+
+@pytest.fixture()
+def test_ayarlari(tmp_path) -> Ayarlar:
+    """Gerçek veritabanına dokunmayan geçici ayarlar."""
+    return Ayarlar(
+        database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}",
+        model_klasoru=tmp_path / "modeller",
+    )
+
+
+@pytest.fixture()
+def istemci(test_ayarlari) -> TestClient:
+    """API'ye istek atan test istemcisi."""
+    return TestClient(uygulama_olustur(test_ayarlari))

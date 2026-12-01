@@ -1,0 +1,23 @@
+# KB TOPRAK model servisi - bağımlılıklar
+# Sürümler sabitlenmiştir; yükseltme bilinçli yapılmalı ve testler yeniden çalıştırılmalıdır.
+
+# Web API
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+
+# Veritabanı (geliştirmede SQLite, sunucuda PostgreSQL)
+SQLAlchemy==2.0.36
+psycopg[binary]==3.2.3
+
+# Makine öğrenmesi
+numpy==2.2.1
+pandas==2.2.3
+scikit-learn==1.6.0
+lightgbm==4.5.0
+joblib==1.4.2
+
+# Test
+pytest==8.3.4
+httpx==0.28.1
