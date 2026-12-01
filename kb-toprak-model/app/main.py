@@ -2,6 +2,7 @@
 
 Uçlar (şimdilik):
   GET  /saglik              servis ve veritabanı durumu, aktif model
+  POST /oneriler            toprak analizi → güvenlik katmanından geçmiş öneri
   POST /geri-bildirimler    öneri geri bildirimi; eşik dolarsa arka planda yeniden eğitim
   GET  /model/durum         sürümler, aktif sürüm, eşik durumu, son olaylar
 Öneri, hasat ve model yönetimi (onay / geri dönüş) uçları 7. adımda eklenecek.
@@ -12,7 +13,7 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException
 from app import __version__
 from app.config import Ayarlar, ayarlari_al
 from app.db import motor_olustur, oturum_fabrikasi, tablolari_olustur, veritabani_calisiyor_mu
-from app.semalar import GeriBildirimGirdi
+from app.semalar import GeriBildirimGirdi, ToprakOrnegiGirdi
 
 
 def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
@@ -54,6 +55,20 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
             "aktif_model": aktif.surum if aktif else None,
             "aktif_model_sentetik": bool(aktif.sentetik_veriyle) if aktif else None,
         }
+
+    @uygulama.post("/oneriler", tags=["öneri"], status_code=201)
+    def oneri(girdi: ToprakOrnegiGirdi) -> dict:
+        """Toprak analizine göre öneri: ihtiyaç sınıfları, iyileştirme önerileri, (varsa) güvenli miktarlar.
+
+        Her öneri güvenlik katmanından geçer ve "uzmana danışın" gerekçeleriyle döner.
+        """
+        from app.servis import ModelYokHatasi, oneri_uret
+
+        with fabrika() as oturum:
+            try:
+                return oneri_uret(oturum, girdi, ayarlar)
+            except ModelYokHatasi as hata:
+                raise HTTPException(status_code=503, detail=str(hata)) from hata
 
     @uygulama.post("/geri-bildirimler", tags=["geri bildirim"], status_code=201)
     def geri_bildirim(girdi: GeriBildirimGirdi, arka_plan: BackgroundTasks) -> dict:

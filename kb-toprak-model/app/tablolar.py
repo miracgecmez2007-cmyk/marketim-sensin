@@ -8,6 +8,7 @@ Tablolar:
   geri_bildirimler   öneri işe yaradı mı?
   hasat_sonuclari    hasat verimi (öneri uygulanan ve varsa kontrol parseli)
   guvenli_sinirlar   uzman onaylı gübre üst sınırları (uzman doldurana kadar boş)
+  doz_onerileri      uzman onaylı sınıf → miktar tablosu (6. adımda eklendi; uzman doldurana kadar boş)
   model_olaylari     eğitim, karşılaştırma, onay, red, geri dönüş kaydı (5. adımda eklendi)
 
 Değer aralıkları ölçüm hatalarını yakalamak içindir (ör. pH 70 yazılması); tarımsal
@@ -259,6 +260,33 @@ class ModelOlayi(Taban):
         CheckConstraint(check_ifadesi("olay", ("esik_tetikledi", "egitim", "karsilastirma", "onay", "red", "geri_donus")),
                         name="ck_olay_turu"),
         Index("ix_olay_tarih", "tarih"),
+    )
+
+
+class DozOnerisi(Taban):
+    """Uzman onaylı 'ihtiyaç sınıfı → miktar' tablosu (6. adımda eklendi; kg/dönüm, saf besin).
+
+    Miktar yalnızca bu tablo VE guvenli_sinirlar aynı ürün ve besin için doluysa verilir;
+    sonuç her zaman güvenli sınıra kırpılır.
+    """
+
+    __tablename__ = "doz_onerileri"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    urun: Mapped[str] = mapped_column(String(60))
+    besin: Mapped[str] = mapped_column(String(5))
+    sinif: Mapped[str] = mapped_column(String(10))
+    kg_da: Mapped[float] = mapped_column(Float)
+    kaynak_belge: Mapped[str] = mapped_column(Text)
+    onaylayan: Mapped[str] = mapped_column(String(80))
+    onay_tarihi: Mapped[date] = mapped_column(Date)
+
+    __table_args__ = (
+        CheckConstraint(check_ifadesi("besin", BESINLER), name="ck_doz_besin"),
+        CheckConstraint(check_ifadesi("sinif", IHTIYAC_SINIFLARI[:3]), name="ck_doz_sinif"),
+        CheckConstraint("kg_da >= 0 AND kg_da <= 100", name="ck_doz_deger"),
+        CheckConstraint("length(trim(kaynak_belge)) > 0 AND length(trim(onaylayan)) > 0", name="ck_doz_zorunlu"),
+        UniqueConstraint("urun", "besin", "sinif", name="uq_doz_urun_besin_sinif"),
     )
 
 

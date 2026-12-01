@@ -80,6 +80,20 @@ class HasatSonucuGirdi(BaseModel):
     kontrol_verim_kg_da: float | None = Field(default=None, ge=0, le=100000)
 
 
+class DozOnerisiGirdi(BaseModel):
+    """Uzman onaylı 'ihtiyaç sınıfı → miktar' satırı. Kaynak belge ve onaylayan zorunludur."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    urun: str = Field(min_length=1, max_length=60)
+    besin: Besin
+    sinif: Literal["dusuk", "orta", "yuksek"]
+    kg_da: float = Field(ge=0, le=100, description="Saf besin olarak kg/dönüm")
+    kaynak_belge: str = Field(min_length=3, max_length=500)
+    onaylayan: str = Field(min_length=3, max_length=80)
+    onay_tarihi: date
+
+
 class GuvenliSinirGirdi(BaseModel):
     """Uzman onaylı gübre üst sınırı. Kaynak belge ve onaylayan zorunludur."""
 

@@ -17,7 +17,7 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 3 | Sentetik başlangıç verisi (açıkça "SENTETİK" etiketli) | Tamam |
 | 4 | Başlangıç modeli: eğitim ve değerlendirme | Tamam |
 | 5 | Kendini geliştirme döngüsü (eşik, karşılaştırma, onaylı devreye alma, sürüm kaydı, geri dönüş) | Tamam |
-| 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Bekliyor |
+| 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
 | 7 | API, testler, README | Kısmen (her adımda güncellenir) |
 
 ## Varsayımlar ve kararlar
@@ -272,6 +272,52 @@ Bu beklenen sonuçtur: model sentetik kuralın tavanına zaten ulaştığı içi
 belirgin iyileştiremez. Testlerde ayrıca eğitim etiketlerinin %60'ı bozulunca yeni sürümün daha kötü
 çıkıp kendiliğinden reddedildiği doğrulanır.
 
+## Güvenlik katmanı
+
+Her öneri (`POST /oneriler`) modelden sonra `app/guvenlik.py` katmanından geçer:
+
+1. **Aktif model yoksa öneri verilmez** (yanıt 503: "Henüz onaylanmış bir model yok … uzmana danışın").
+2. **Alışılmadık girdi → bütün sınıflar "belirsiz":**
+   - Ürün eğitim verisinde yok (ör. "Kivi").
+   - Bölge–ürün eşleşmesi eğitimde en az 10 örnekle görülmemiş (ör. Karadeniz'de pamuk).
+   - Sayısal bir değer eğitimde görülen aralığın (%0,5–%99,5 dilimi) dışında. Bu aralıklar eğitim sırasında
+     modelle birlikte kaydedilir; aralık bilgisi olmayan eski bir modelde de bütün sınıflar "belirsiz" sayılır.
+3. **Düşük güven → o besin "belirsiz"** (model güveni eşiğin altında).
+4. **Miktar yalnızca iki uzman tablosuyla:** `doz_onerileri` (ürün + besin + sınıf → kg/dönüm) **ve**
+   `guvenli_sinirlar` (ürün + besin → üst sınır). İkisi birden yoksa veya sınıf "belirsiz" ise miktar
+   **verilmez** ve nedeni yazılır. Tablodaki miktar sınırı aşarsa **sınıra indirilir** ve bu açıkça belirtilir.
+   Son kapı `guvenli_miktar()`: sınır yoksa ya da değerler geçersizse (eksi, sonsuz, tanımsız) miktar vermez;
+   5.000 rastgele denemeyle hiçbir miktarın sınırı aşmadığı test edilir.
+5. **"Uzmana danışın" her öneride vardır** (geliştirme aşaması varsayımı) ve gerekçeleri listelenir:
+   alışılmadık girdi, düşük güven, tuzlu toprak (EC > 4 dS/m), pH < 5,0 veya > 8,5, eksik tuzluluk/kireç ölçümü,
+   sentetik model.
+6. **Sentetik model** önerileri "SENTETİK … karar için kullanmayın" uyarısı taşır; üretimde böyle bir model
+   devreye alınamaz.
+7. Her öneri, hangi model sürümünün verdiğiyle birlikte `oneriler` tablosuna yazılır.
+
+Varsayımlar (uzman onayı bekler): EC 4 dS/m, pH 5,0 / 8,5 sınırları, %0,5–%99,5 aralık dilimi, bölge–ürün için
+en az 10 örnek, toprak iyileştirme tetikleyicileri (organik madde < %2, pH > 8 veya kireç > %15, pH < 5,5,
+EC > 4, nem < %8 veya > %40). İyileştirme metinleri talimat değil, "uzmanınızla değerlendirin" önerisidir.
+
+### Örnek yanıt (sentetik v1, Adana pamuk, olağan analiz)
+
+```json
+{
+  "model_surumu": "v1",
+  "ihtiyac": {"azot_ihtiyaci": "yuksek", "fosfor_ihtiyaci": "orta", "potasyum_ihtiyaci": "dusuk"},
+  "guven": {"azot_ihtiyaci": 0.934, "fosfor_ihtiyaci": 0.892, "potasyum_ihtiyaci": 0.774},
+  "iyilestirmeler": [{"kod": "organik_madde_artir", "metin": "Organik madde düşük görünüyor: …"}],
+  "miktarlar_kg_da": null,
+  "miktar_aciklamalari": ["azot (N): Pamuk için uzman onaylı doz tablosu ve güvenli sınır yok; miktar verilmedi.", "…"],
+  "uzmana_danisin": true,
+  "uzmana_danisma_nedenleri": ["Model sentetik veriyle eğitildi."],
+  "uyarilar": ["SENTETİK veriyle eğitilmiş model: bu öneri yalnızca sistemi sınamak içindir, karar için kullanmayın."],
+  "not": "Doz ve uygulama için her zaman ürün etiketi ve ziraat mühendisi görüşü esastır."
+}
+```
+
+Aynı analizde ürün "Kivi" yapılınca veya EC 6 dS/m girilince bütün sınıflar "belirsiz" olur ve gerekçe yazılır.
+
 ## Kurulum (Windows)
 
 Python 3.12 gerekir.
@@ -325,7 +371,8 @@ kb-toprak-model/
     sabitler.py      bölge, ihtiyaç sınıfı, kaynak gibi sabit listeler
     tablolar.py      veritabanı tabloları ve kısıtları
     semalar.py       API girişlerinin doğrulanması
-    servis.py        iş kuralları (geri bildirim kaydı, eşik kontrolü)
+    servis.py        iş kuralları (öneri üretimi, geri bildirim kaydı, eşik kontrolü)
+    guvenlik.py      güvenlik katmanı (alışılmadık girdi, uyarılar, güvenli miktar)
     main.py          FastAPI uygulaması ve uçlar
   ml/
     etiket_kurali.py sentetik veri için etiket ve iyileştirme kuralları (varsayımsal eşikler)
@@ -344,6 +391,7 @@ kb-toprak-model/
 | Uç | Yöntem | Açıklama |
 |---|---|---|
 | `/saglik` | GET | Servis, ortam, veritabanı bağlantısı ve aktif model bilgisi |
+| `/oneriler` | POST | Toprak analizi → güvenlik katmanından geçmiş öneri (aktif model yoksa 503) |
 | `/geri-bildirimler` | POST | Öneri geri bildirimi (`oneri_id`, `sonuc`: `ise_yaradi` / `yaramadi` / `emin_degilim`); eşik dolarsa arka planda yeniden eğitim |
 | `/model/durum` | GET | Sürümler, aktif sürüm, eşik durumu, son 10 olay |
 

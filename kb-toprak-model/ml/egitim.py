@@ -24,7 +24,10 @@ from lightgbm import LGBMClassifier
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 
 from ml.etiket_kurali import ihtiyac_siniflari
-from ml.veri import HEDEFLER, SINIFLAR, etiketli_veri_yukle, ozellik_tablosu, sabit_test_seti
+from ml.veri import HEDEFLER, SAYISAL_OZELLIKLER, SINIFLAR, etiketli_veri_yukle, ozellik_tablosu, sabit_test_seti
+
+# Bir bölge–ürün eşleşmesinin "görülmüş" sayılması için eğitimdeki en az örnek sayısı (varsayım)
+GORULEN_ESLESME_MIN = 10
 
 # Varsayım: en olası sınıfın olasılığı bu değerin altındaysa model "belirsiz" der ve uzmana yönlendirir
 VARSAYILAN_GUVEN_ESIGI = 0.60
@@ -47,6 +50,10 @@ class ModelPaketi:
     egitim_tarihi: str
     egitim_veri_sayisi: int
     zayif_etiket_sayisi: int = 0
+    # Güvenlik katmanı için (6. adım): eğitimde görülen değer aralıkları (%0,5–%99,5 dilim) ve
+    # en az GORULEN_ESLESME_MIN örnekle görülen bölge–ürün eşleşmeleri. Eski paketlerde None olabilir.
+    ozellik_araliklari: dict[str, tuple[float, float]] | None = None
+    gorulen_bolge_urun: list[tuple[str, str]] | None = None
 
     def olasiliklar(self, df: pd.DataFrame) -> dict[str, np.ndarray]:
         """Her hedef için (satır × [dusuk, orta, yuksek]) olasılık matrisi."""
@@ -81,10 +88,19 @@ def egit(egitim_df: pd.DataFrame, surum: str, guven_esigi: float = VARSAYILAN_GU
         agirlik = egitim_df["agirlik"].to_numpy() if "agirlik" in egitim_df.columns else None
         model.fit(x, egitim_df[hedef], sample_weight=agirlik)
         modeller[hedef] = model
+    # Eğitimde görülen aralıklar: bunların dışındaki girdiye model güvenle cevap veremez
+    araliklar = {}
+    for s in SAYISAL_OZELLIKLER:
+        deger = pd.to_numeric(egitim_df[s], errors="coerce").dropna()
+        if len(deger):
+            araliklar[s] = (float(deger.quantile(0.005)), float(deger.quantile(0.995)))
+    sayim = egitim_df.groupby(["bolge", "urun"]).size()
+    eslesmeler = sorted((str(b), str(u)) for (b, u), n in sayim.items() if n >= GORULEN_ESLESME_MIN)
     return ModelPaketi(
         surum=surum, modeller=modeller, urun_kategorileri=urunler, guven_esigi=guven_esigi,
         sentetik_veriyle=bool((egitim_df["kaynak"] == "sentetik").any()),
         egitim_tarihi=datetime.now(timezone.utc).isoformat(timespec="seconds"), egitim_veri_sayisi=len(egitim_df),
+        ozellik_araliklari=araliklar, gorulen_bolge_urun=eslesmeler,
     )
 
 
@@ -256,8 +272,12 @@ def main() -> None:
     ayarlar = ayarlari_al()
     motor = motor_olustur(ayarlar.database_url)
     tablolari_olustur(motor)
+    # ÖNEMLİ: "python -m ml.egitim" ile çalışınca bu dosya "__main__" modülüdür. Model paketi buradaki
+    # sınıfla kaydedilirse uygulama onu yükleyemez. Bu yüzden işlev "ml.egitim" modülünden çağrılır.
+    from ml.egitim import egit_ve_kaydet as _egit_ve_kaydet
+
     with oturum_fabrikasi(motor)() as oturum:
-        paket, olc, _ = egit_ve_kaydet(oturum, ayarlar.model_klasoru,
+        paket, olc, _ = _egit_ve_kaydet(oturum, ayarlar.model_klasoru,
                                        None if arg.kaynak == "hepsi" else arg.kaynak, arg.esik)
     print(f"Model {paket.surum} 'aday' olarak kaydedildi. Ortalama doğruluk: {_y(olc['ortalama_dogruluk'])}")
     print(f"Rapor: {ayarlar.model_klasoru / paket.surum / 'rapor.md'}")
