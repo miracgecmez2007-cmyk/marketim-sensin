@@ -94,6 +94,23 @@ class DozOnerisiGirdi(BaseModel):
     onay_tarihi: date
 
 
+class KisiGirdi(BaseModel):
+    """Model yönetimi işlemleri: işlemi yapan kişinin adı kayda geçer."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    surum: str = Field(min_length=2, max_length=40)
+    kisi: str = Field(min_length=3, max_length=80)
+
+
+class RedGirdi(KisiGirdi):
+    neden: str = Field(min_length=3, max_length=500)
+
+
+class KontrolGirdi(BaseModel):
+    zorla: bool = False
+
+
 class GuvenliSinirGirdi(BaseModel):
     """Uzman onaylı gübre üst sınırı. Kaynak belge ve onaylayan zorunludur."""
 

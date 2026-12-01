@@ -45,6 +45,10 @@ class Ayarlar(BaseSettings):
     # "İşe yaradı" geri bildirimi alan önerilerden türetilen zayıf etiketlerin eğitim ağırlığı (uzman etiketi = 1)
     zayif_etiket_agirligi: float = 0.5
 
+    # Yönetici uçları (uzman tabloları, model onayı / geri dönüş) için anahtar.
+    # Varsayım: ayarlanmamışsa yönetici uçları TAMAMEN KAPALIDIR. En az 16 karakter olmalı.
+    yonetici_anahtari: str | None = None
+
     @property
     def uretimde(self) -> bool:
         return self.ortam == "uretim"

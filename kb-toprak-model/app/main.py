@@ -1,19 +1,47 @@
-"""FastAPI uygulaması.
+"""FastAPI uygulaması: KB TOPRAK model servisi.
 
-Uçlar (şimdilik):
-  GET  /saglik              servis ve veritabanı durumu, aktif model
-  POST /oneriler            toprak analizi → güvenlik katmanından geçmiş öneri
-  POST /geri-bildirimler    öneri geri bildirimi; eşik dolarsa arka planda yeniden eğitim
-  GET  /model/durum         sürümler, aktif sürüm, eşik durumu, son olaylar
-Öneri, hasat ve model yönetimi (onay / geri dönüş) uçları 7. adımda eklenecek.
+Herkese açık uçlar (çiftçi / kooperatif uygulaması):
+  GET  /saglik                          servis durumu ve aktif model
+  POST /oneriler                        toprak analizi → güvenlik katmanından geçmiş öneri
+  GET  /oneriler/{id}                   kaydedilmiş öneri
+  GET  /toprak-ornekleri/{id}           kaydedilmiş toprak analizi
+  POST /geri-bildirimler                öneri işe yaradı mı? (eşik dolarsa arka planda yeniden eğitim)
+  POST /hasat-sonuclari                 hasat verimi
+  GET  /model/durum                     sürümler, eşik, son olaylar (yalnızca okuma)
+
+Yönetici uçları ("X-Yonetici-Anahtari" başlığı gerekir; anahtar ayarlanmamışsa kapalı):
+  GET/POST /guvenli-sinirlar, DELETE /guvenli-sinirlar/{id}
+  GET/POST /doz-onerileri,    DELETE /doz-onerileri/{id}
+  GET  /model/surumler, GET /model/surumler/{surum}/rapor, GET /model/inceleme
+  POST /model/kontrol, /model/onayla, /model/geri-don, /model/reddet
 """
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+import secrets
+from pathlib import Path
+
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import PlainTextResponse
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app import __version__
 from app.config import Ayarlar, ayarlari_al
 from app.db import motor_olustur, oturum_fabrikasi, tablolari_olustur, veritabani_calisiyor_mu
-from app.semalar import GeriBildirimGirdi, ToprakOrnegiGirdi
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.hatalar import UTF8JSONResponse, dogrulama_hatasi, http_hatasi
+from app.semalar import (
+    DozOnerisiGirdi,
+    GeriBildirimGirdi,
+    GuvenliSinirGirdi,
+    HasatSonucuGirdi,
+    KisiGirdi,
+    KontrolGirdi,
+    RedGirdi,
+    ToprakOrnegiCikti,
+    ToprakOrnegiGirdi,
+)
 
 
 def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
@@ -22,8 +50,6 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
 
     # SQLite dosyası ve model klasörü yoksa oluşturulur
     if ayarlar.database_url.startswith("sqlite:///"):
-        from pathlib import Path
-
         Path(ayarlar.database_url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
     ayarlar.model_klasoru.mkdir(parents=True, exist_ok=True)
 
@@ -33,12 +59,37 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
     uygulama = FastAPI(
         title="KB TOPRAK model servisi",
         version=__version__,
-        description="Toprak analizine göre öneri veren ve geri bildirimle yeniden eğitilen model (geliştirme aşaması).",
+        description="Toprak analizine göre öneri veren ve geri bildirimle yeniden eğitilen model (geliştirme aşaması). "
+                    "Öneriler karar için tek başına kullanılmaz; ürün etiketi ve ziraat mühendisi görüşü esastır.",
+        default_response_class=UTF8JSONResponse,
     )
     uygulama.state.ayarlar = ayarlar
     uygulama.state.motor = motor
     uygulama.state.oturum_fabrikasi = fabrika
+    uygulama.add_exception_handler(RequestValidationError, dogrulama_hatasi)
+    uygulama.add_exception_handler(StarletteHTTPException, http_hatasi)
 
+    # ---------- Yönetici doğrulaması ----------
+    def yonetici(x_yonetici_anahtari: str | None = Header(default=None)) -> None:
+        anahtar = ayarlar.yonetici_anahtari
+        if not anahtar or len(anahtar) < 16:
+            raise HTTPException(403, "Yönetici uçları kapalı: sunucuda KBT_YONETICI_ANAHTARI (en az 16 karakter) ayarlanmamış.")
+        if not x_yonetici_anahtari or not secrets.compare_digest(x_yonetici_anahtari, anahtar):
+            raise HTTPException(401, "Yönetici anahtarı eksik veya hatalı (X-Yonetici-Anahtari başlığı).")
+
+    def _dongu_hatasi(islem):
+        """Döngü hatalarını anlaşılır HTTP yanıtına çevirir."""
+        from ml.dongu import DonguHatasi
+
+        with fabrika() as oturum:
+            try:
+                return islem(oturum)
+            except DonguHatasi as hata:
+                raise HTTPException(409, str(hata)) from hata
+            except ValueError as hata:  # ör. eğitim için yeterli veri yok
+                raise HTTPException(409, str(hata)) from hata
+
+    # ---------- Sistem ----------
     @uygulama.get("/saglik", tags=["sistem"])
     def saglik() -> dict:
         """Servisin ve veritabanının çalışıp çalışmadığını bildirir."""
@@ -54,8 +105,10 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
             "veritabani_turu": "sqlite" if ayarlar.database_url.startswith("sqlite") else "postgresql",
             "aktif_model": aktif.surum if aktif else None,
             "aktif_model_sentetik": bool(aktif.sentetik_veriyle) if aktif else None,
+            "yonetici_uclari": "acik" if ayarlar.yonetici_anahtari and len(ayarlar.yonetici_anahtari) >= 16 else "kapali",
         }
 
+    # ---------- Öneri ----------
     @uygulama.post("/oneriler", tags=["öneri"], status_code=201)
     def oneri(girdi: ToprakOrnegiGirdi) -> dict:
         """Toprak analizine göre öneri: ihtiyaç sınıfları, iyileştirme önerileri, (varsa) güvenli miktarlar.
@@ -70,6 +123,39 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
             except ModelYokHatasi as hata:
                 raise HTTPException(status_code=503, detail=str(hata)) from hata
 
+    @uygulama.get("/oneriler/{oneri_id}", tags=["öneri"])
+    def oneri_getir(oneri_id: int) -> dict:
+        """Kaydedilmiş bir öneriyi ve hangi model sürümünün verdiğini döndürür."""
+        from app.guvenlik import IYILESTIRME_METNI
+        from app.tablolar import Oneri
+
+        with fabrika() as oturum:
+            o = oturum.get(Oneri, oneri_id)
+            if o is None:
+                raise HTTPException(404, f"{oneri_id} numaralı öneri bulunamadı.")
+            return {
+                "oneri_id": o.id, "ornek_id": o.ornek_id, "kaynak": o.kaynak,
+                "olusturma": o.olusturma.isoformat(timespec="seconds") if o.olusturma else None,
+                "model_surumu": o.model_surumu.surum if o.model_surumu else None,
+                "ihtiyac": {"azot_ihtiyaci": o.azot_ihtiyaci, "fosfor_ihtiyaci": o.fosfor_ihtiyaci,
+                            "potasyum_ihtiyaci": o.potasyum_ihtiyaci},
+                "iyilestirmeler": [{"kod": k, "metin": IYILESTIRME_METNI.get(k, k)} for k in (o.iyilestirmeler or [])],
+                "miktarlar_kg_da": o.miktarlar_kg_da, "guven": o.guven, "uzmana_danisin": o.uzmana_danis,
+                "aciklama": o.aciklama, "geri_bildirim_sayisi": len(o.geri_bildirimler),
+            }
+
+    @uygulama.get("/toprak-ornekleri/{ornek_id}", tags=["öneri"], response_model=ToprakOrnegiCikti)
+    def ornek_getir(ornek_id: int):
+        """Kaydedilmiş bir toprak analizini döndürür."""
+        from app.tablolar import ToprakOrnegi
+
+        with fabrika() as oturum:
+            ornek = oturum.get(ToprakOrnegi, ornek_id)
+            if ornek is None:
+                raise HTTPException(404, f"{ornek_id} numaralı toprak örneği bulunamadı.")
+            return ToprakOrnegiCikti.model_validate(ornek)
+
+    # ---------- Geri bildirim ve hasat ----------
     @uygulama.post("/geri-bildirimler", tags=["geri bildirim"], status_code=201)
     def geri_bildirim(girdi: GeriBildirimGirdi, arka_plan: BackgroundTasks) -> dict:
         """Bir öneri hakkında geri bildirim kaydeder.
@@ -88,6 +174,19 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
         arka_plan.add_task(egitim_esigini_kontrol_et, fabrika, ayarlar)
         return {"id": kayit_id, "ileti": "Geri bildirim kaydedildi. Teşekkürler."}
 
+    @uygulama.post("/hasat-sonuclari", tags=["geri bildirim"], status_code=201)
+    def hasat(girdi: HasatSonucuGirdi) -> dict:
+        """Hasat verimini kaydeder (kg/dönüm). Varsa yan yana kontrol parselinin verimi de girilir."""
+        from app.servis import GirdiHatasi, hasat_ekle
+
+        with fabrika() as oturum:
+            try:
+                kayit = hasat_ekle(oturum, girdi)
+            except GirdiHatasi as hata:
+                raise HTTPException(422, str(hata)) from hata
+            return {"id": kayit.id, "ileti": "Hasat sonucu kaydedildi."}
+
+    # ---------- Model (herkese açık, yalnızca okuma) ----------
     @uygulama.get("/model/durum", tags=["model"])
     def model_durum() -> dict:
         """Model sürümleri, aktif sürüm, yeniden eğitim eşiği ve son olaylar."""
@@ -95,6 +194,124 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
 
         with fabrika() as oturum:
             return durum_ozeti(oturum, ayarlar)
+
+    # ---------- Uzman tabloları (yönetici) ----------
+    def _tablo_uclari(yol: str, tablo, girdi_sinifi, etiket: str, alanlar: tuple[str, ...]):
+        @uygulama.get(f"/{yol}", tags=["uzman tabloları"], dependencies=[Depends(yonetici)], name=f"{yol}_liste")
+        def liste() -> list[dict]:
+            with fabrika() as oturum:
+                return [{"id": k.id, **{a: getattr(k, a) for a in alanlar}} for k in oturum.scalars(select(tablo)).all()]
+
+        @uygulama.post(f"/{yol}", tags=["uzman tabloları"], status_code=201, dependencies=[Depends(yonetici)],
+                       name=f"{yol}_ekle")
+        def ekle(girdi: girdi_sinifi) -> dict:  # type: ignore[valid-type]
+            with fabrika() as oturum:
+                kayit = tablo(**girdi.model_dump())
+                oturum.add(kayit)
+                try:
+                    oturum.commit()
+                except IntegrityError as hata:
+                    raise HTTPException(409, f"Bu {etiket} zaten kayıtlı; değiştirmek için önce silin.") from hata
+                return {"id": kayit.id, "ileti": f"{etiket.capitalize()} kaydedildi."}
+
+        @uygulama.delete(f"/{yol}/{{kayit_id}}", tags=["uzman tabloları"], dependencies=[Depends(yonetici)],
+                         name=f"{yol}_sil")
+        def sil(kayit_id: int) -> dict:
+            with fabrika() as oturum:
+                kayit = oturum.get(tablo, kayit_id)
+                if kayit is None:
+                    raise HTTPException(404, f"{kayit_id} numaralı kayıt bulunamadı.")
+                oturum.delete(kayit)
+                oturum.commit()
+                return {"ileti": f"{etiket.capitalize()} silindi."}
+
+    from app.tablolar import DozOnerisi, GuvenliSinir
+
+    _tablo_uclari("guvenli-sinirlar", GuvenliSinir, GuvenliSinirGirdi, "güvenli sınır",
+                  ("urun", "besin", "ust_sinir_kg_da", "kaynak_belge", "onaylayan", "onay_tarihi"))
+    _tablo_uclari("doz-onerileri", DozOnerisi, DozOnerisiGirdi, "doz önerisi",
+                  ("urun", "besin", "sinif", "kg_da", "kaynak_belge", "onaylayan", "onay_tarihi"))
+
+    # ---------- Model yönetimi (yönetici) ----------
+    @uygulama.get("/model/surumler", tags=["model yönetimi"], dependencies=[Depends(yonetici)])
+    def surumler() -> list[dict]:
+        """Bütün sürümler, ölçüleri ve karşılaştırma kararlarıyla."""
+        from app.tablolar import ModelSurumu
+
+        with fabrika() as oturum:
+            return [{
+                "surum": s.surum, "durum": s.durum, "sentetik_veriyle": s.sentetik_veriyle,
+                "egitim_veri_sayisi": s.egitim_veri_sayisi,
+                "olusturma": s.olusturma.isoformat(timespec="seconds") if s.olusturma else None,
+                "ortalama_dogruluk": (s.metrikler or {}).get("ortalama_dogruluk"),
+                "bolge_ortalama_dogruluk": (s.metrikler or {}).get("bolge_ortalama_dogruluk"),
+                "karar": (s.metrikler or {}).get("karar"), "onaylayan": s.onaylayan,
+            } for s in oturum.scalars(select(ModelSurumu).order_by(ModelSurumu.olusturma)).all()]
+
+    @uygulama.get("/model/surumler/{surum}/rapor", tags=["model yönetimi"], dependencies=[Depends(yonetici)],
+                  response_class=PlainTextResponse)
+    def rapor(surum: str) -> str:
+        """Sürümün Türkçe değerlendirme raporu (Markdown)."""
+        from ml.dongu import surum_bul
+
+        def oku(oturum):
+            dosya = Path(surum_bul(oturum, surum).dosya_yolu).with_name("rapor.md")
+            if not dosya.exists():
+                raise HTTPException(404, f"{surum} için rapor dosyası bulunamadı.")
+            return dosya.read_text(encoding="utf-8")
+
+        try:
+            return _dongu_hatasi(oku)
+        except HTTPException as hata:
+            if hata.status_code == 409:  # sürüm yok
+                raise HTTPException(404, hata.detail) from hata
+            raise
+
+    @uygulama.get("/model/inceleme", tags=["model yönetimi"], dependencies=[Depends(yonetici)])
+    def inceleme() -> list[dict]:
+        """"Yaramadı" geri bildirimi alan, uzmanın bakması gereken öneriler (eğitime girmezler)."""
+        from ml.veri import inceleme_listesi
+
+        with fabrika() as oturum:
+            return [{**r, "tarih": r["tarih"].isoformat(timespec="seconds") if r["tarih"] else None}
+                    for r in inceleme_listesi(oturum)]
+
+    @uygulama.post("/model/kontrol", tags=["model yönetimi"], dependencies=[Depends(yonetici)])
+    def kontrol(girdi: KontrolGirdi) -> dict:
+        """Eşik dolduysa (veya zorla) yeni sürüm eğitir ve karşılaştırır. Devreye ALMAZ."""
+        from ml.dongu import dongu_kontrol, yeni_geri_bildirim_sayisi
+
+        def isle(oturum):
+            yeni = dongu_kontrol(oturum, ayarlar, zorla=girdi.zorla)
+            if yeni is None:
+                return {"egitildi": False, "ileti": f"Eşik dolmadı ({yeni_geri_bildirim_sayisi(oturum)} / "
+                                                    f"{ayarlar.yeniden_egitim_esigi}); eğitim yapılmadı."}
+            karar = yeni.metrikler["karar"]
+            return {"egitildi": True, "surum": yeni.surum, "durum": yeni.durum, "daha_iyi": karar["daha_iyi"],
+                    "nedenler": karar["nedenler"], "ortalama_dogruluk": yeni.metrikler["ortalama_dogruluk"]}
+
+        return _dongu_hatasi(isle)
+
+    @uygulama.post("/model/onayla", tags=["model yönetimi"], dependencies=[Depends(yonetici)])
+    def onayla_uc(girdi: KisiGirdi) -> dict:
+        """Daha iyi bulunmuş aday sürümü devreye alır; eski aktif sürüm arşive gider."""
+        from ml.dongu import onayla
+
+        return _dongu_hatasi(lambda o: {"ileti": f"{onayla(o, girdi.surum, girdi.kisi, ayarlar).surum} devreye alındı."})
+
+    @uygulama.post("/model/geri-don", tags=["model yönetimi"], dependencies=[Depends(yonetici)])
+    def geri_don_uc(girdi: KisiGirdi) -> dict:
+        """Arşivdeki bir sürümü yeniden devreye alır."""
+        from ml.dongu import geri_don
+
+        return _dongu_hatasi(lambda o: {"ileti": f"{geri_don(o, girdi.surum, girdi.kisi, ayarlar).surum} yeniden devreye alındı."})
+
+    @uygulama.post("/model/reddet", tags=["model yönetimi"], dependencies=[Depends(yonetici)])
+    def reddet_uc(girdi: RedGirdi) -> dict:
+        """Onay bekleyen bir adayı reddeder."""
+        from ml.dongu import reddet
+
+        return _dongu_hatasi(lambda o: {"ileti": f"{reddet(o, girdi.surum, girdi.kisi, girdi.neden).surum} reddedildi."})
 
     return uygulama
 

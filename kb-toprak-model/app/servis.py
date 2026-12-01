@@ -148,6 +148,29 @@ def oneri_uret(oturum, girdi, ayarlar: Ayarlar) -> dict:
     }
 
 
+def hasat_ekle(oturum, girdi):
+    """Hasat verimini kaydeder; örnek, öneri, kaynak ve ürün tutarlılığını denetler."""
+    from app.tablolar import HasatSonucu, ToprakOrnegi
+
+    ornek = oturum.get(ToprakOrnegi, girdi.ornek_id)
+    if ornek is None:
+        raise GirdiHatasi(f"{girdi.ornek_id} numaralı toprak örneği bulunamadı.")
+    if ornek.kaynak != girdi.kaynak:
+        raise GirdiHatasi("Gerçek ve sentetik kayıtlar birbirine bağlanamaz.")
+    if girdi.urun.casefold() != ornek.urun.casefold():
+        raise GirdiHatasi(f"Hasat ürünü ({girdi.urun}) toprak örneğindeki ürünle ({ornek.urun}) aynı olmalı.")
+    if girdi.oneri_id is not None:
+        oneri = oturum.get(Oneri, girdi.oneri_id)
+        if oneri is None or oneri.ornek_id != ornek.id:
+            raise GirdiHatasi(f"{girdi.oneri_id} numaralı öneri bu toprak örneğine ait değil.")
+    if girdi.kontrol_verim_kg_da is not None and not girdi.oneri_uygulandi:
+        raise GirdiHatasi("Kontrol parseli verimi yalnızca öneri uygulandıysa girilir (karşılaştırma için).")
+    kayit = HasatSonucu(**girdi.model_dump())
+    oturum.add(kayit)
+    oturum.commit()
+    return kayit
+
+
 def yaramadi_sayisi(oturum) -> int:
     """Uzmanın incelemesini bekleyen 'yaramadı' geri bildirimi sayısı."""
     return len(oturum.scalars(select(GeriBildirim.id).where(GeriBildirim.sonuc == "yaramadi")).all())

@@ -18,7 +18,28 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 4 | Başlangıç modeli: eğitim ve değerlendirme | Tamam |
 | 5 | Kendini geliştirme döngüsü (eşik, karşılaştırma, onaylı devreye alma, sürüm kaydı, geri dönüş) | Tamam |
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
-| 7 | API, testler, README | Kısmen (her adımda güncellenir) |
+| 7 | API, testler, README | Tamam |
+
+Otomatik testler: **64 test**, hepsi geçiyor (`.venv\Scripts\python -m pytest`).
+
+## Nasıl kullanılır? (adım adım)
+
+Teknik olmayan okur için özet akış. Komutlar `kb-toprak-model` klasöründe çalıştırılır.
+
+1. **Kurulum** (bir kez): aşağıdaki "Kurulum" bölümü.
+2. **Başlangıç verisi** (geliştirme için, SENTETİK): `.venv\Scripts\python -m ml.sentetik_veri --adet 5000 --temizle`
+3. **İlk model:** `.venv\Scripts\python -m ml.egitim` → `model_kayitlari/v1/rapor.md` raporunu okuyun.
+4. **Onay:** rapor uygunsa `.venv\Scripts\python -m ml.dongu onayla v1 --kisi "Adınız Soyadınız"`.
+   Onay olmadan sistem öneri vermez.
+5. **Servisi başlatın:** `.venv\Scripts\python -m uvicorn app.main:app --port 8077`
+   ve tarayıcıda `http://127.0.0.1:8077/docs` adresini açın: her ucu buradan deneyebilirsiniz.
+6. **Günlük kullanım:** uygulama toprak analizini `POST /oneriler` ile gönderir; çiftçinin "işe yaradı / yaramadı"
+   cevabı `POST /geri-bildirimler`, hasat verimi `POST /hasat-sonuclari` ile kaydedilir.
+7. **Kendini geliştirme:** geri bildirimler eşiği (200) geçince yeni sürüm **kendiliğinden** eğitilir ve
+   karşılaştırılır. Daha iyi değilse kendiliğinden reddedilir; daha iyiyse `ml.dongu durum` ile görür,
+   isterseniz `onayla` ile devreye alırsınız. Sorun çıkarsa `geri-don` ile eski sürüme dönersiniz.
+8. **Uzman tabloları:** ziraat mühendisi güvenli sınırları ve sınıf → miktar tablosunu yönetici uçlarıyla
+   girene kadar sistem **miktar vermez**.
 
 ## Varsayımlar ve kararlar
 
@@ -44,7 +65,9 @@ toprak_ornekleri ──< oneriler ──< geri_bildirimler
         │  └──< hasat_sonuclari (oneri_id isteğe bağlı)
         └─── etiketler (örnek başına bir: "doğru" ihtiyaç sınıfları = eğitim hedefi)
 model_surumleri ──< oneriler (hangi sürüm verdi)
+model_olaylari   (eğitim, karşılaştırma, onay, red, geri dönüş kaydı)
 guvenli_sinirlar (bağımsız; uzman onaylı üst sınırlar)
+doz_onerileri    (bağımsız; uzman onaylı sınıf → miktar tablosu)
 ```
 
 - Her tabloda **kaynak** alanı vardır: `gercek` veya `sentetik`. Sentetik veri gerçekle karıştırılmaz.
@@ -359,6 +382,7 @@ Ayarlar ortam değişkenlerinden veya `kb-toprak-model/.env` dosyasından okunur
 | `KBT_KARSILASTIRMA_MAX_BOLGE_GERILEME` | `0.02` | Bir bölgede izin verilen en fazla gerileme (2 puan) |
 | `KBT_ILK_MODEL_MIN_USTUNLUK` | `0.10` | İlk model, "en sık sınıf" yönteminden her besinde en az bu kadar iyi olmalı |
 | `KBT_ZAYIF_ETIKET_AGIRLIGI` | `0.5` | "İşe yaradı" geri bildiriminden türetilen etiketlerin eğitim ağırlığı |
+| `KBT_YONETICI_ANAHTARI` | (yok) | Yönetici uçlarının anahtarı (en az 16 karakter); yoksa yönetici uçları kapalı |
 
 ## Klasör yapısı
 
@@ -373,6 +397,7 @@ kb-toprak-model/
     semalar.py       API girişlerinin doğrulanması
     servis.py        iş kuralları (öneri üretimi, geri bildirim kaydı, eşik kontrolü)
     guvenlik.py      güvenlik katmanı (alışılmadık girdi, uyarılar, güvenli miktar)
+    hatalar.py       Türkçe hata iletileri ve utf-8 yanıtlar
     main.py          FastAPI uygulaması ve uçlar
   ml/
     etiket_kurali.py sentetik veri için etiket ve iyileştirme kuralları (varsayımsal eşikler)
@@ -388,11 +413,81 @@ kb-toprak-model/
 
 ## API uçları
 
+Bütün uçlar ve örnek gövdeler: servis çalışırken `http://127.0.0.1:8077/docs`. Yanıtlar `application/json; charset=utf-8`.
+
+### Herkese açık uçlar (çiftçi / kooperatif uygulaması)
+
 | Uç | Yöntem | Açıklama |
 |---|---|---|
-| `/saglik` | GET | Servis, ortam, veritabanı bağlantısı ve aktif model bilgisi |
-| `/oneriler` | POST | Toprak analizi → güvenlik katmanından geçmiş öneri (aktif model yoksa 503) |
-| `/geri-bildirimler` | POST | Öneri geri bildirimi (`oneri_id`, `sonuc`: `ise_yaradi` / `yaramadi` / `emin_degilim`); eşik dolarsa arka planda yeniden eğitim |
-| `/model/durum` | GET | Sürümler, aktif sürüm, eşik durumu, son 10 olay |
+| `/saglik` | GET | Servis, ortam, veritabanı, aktif model, yönetici uçlarının açık/kapalı olduğu |
+| `/oneriler` | POST | Toprak analizi → güvenlik katmanından geçmiş öneri (aktif model yoksa **503**) |
+| `/oneriler/{id}` | GET | Kaydedilmiş öneri ve hangi model sürümünün verdiği |
+| `/toprak-ornekleri/{id}` | GET | Kaydedilmiş toprak analizi |
+| `/geri-bildirimler` | POST | `oneri_id`, `sonuc` (`ise_yaradi` / `yaramadi` / `emin_degilim`), `notlar`; eşik dolarsa arka planda yeniden eğitim |
+| `/hasat-sonuclari` | POST | `ornek_id`, `oneri_id`, `urun`, `verim_kg_da`, `oneri_uygulandi`, `kontrol_verim_kg_da` |
+| `/model/durum` | GET | Sürümler, aktif sürüm, eşik durumu, son 10 olay (yalnızca okuma) |
 
-Öneri, hasat ve model yönetimi (onay / geri dönüş) uçları 7. adımda eklenecek.
+Hasat kuralları: ürün, toprak örneğindeki ürünle aynı olmalı; öneri o örneğe ait olmalı; gerçek ve sentetik
+kayıtlar birbirine bağlanamaz; kontrol parseli verimi yalnızca öneri uygulandıysa girilir.
+
+### Yönetici uçları
+
+`X-Yonetici-Anahtari` başlığı gerekir. Sunucuda `KBT_YONETICI_ANAHTARI` (en az 16 karakter) ayarlanmamışsa
+bu uçlar **tamamen kapalıdır** (403); anahtar eksik veya hatalıysa 401.
+
+| Uç | Yöntem | Açıklama |
+|---|---|---|
+| `/guvenli-sinirlar` | GET / POST | Uzman onaylı üst sınırlar (ürün, besin, kg/dönüm, kaynak belge, onaylayan, onay tarihi). Aynı ürün+besin ikinci kez girilirse **409** |
+| `/guvenli-sinirlar/{id}` | DELETE | Sınırı siler (değiştirmek için: sil, yeniden ekle) |
+| `/doz-onerileri` | GET / POST | Uzman onaylı sınıf → miktar tablosu (ürün, besin, sınıf, kg/dönüm, kaynak, onaylayan) |
+| `/doz-onerileri/{id}` | DELETE | Satırı siler |
+| `/model/surumler` | GET | Bütün sürümler, ölçüler, karşılaştırma kararları, onaylayan |
+| `/model/surumler/{surum}/rapor` | GET | Sürümün Türkçe değerlendirme raporu (Markdown) |
+| `/model/inceleme` | GET | "Yaramadı" alan, uzmanın bakması gereken öneriler |
+| `/model/kontrol` | POST | `{"zorla": false}` eşik dolduysa, `true` her durumda yeni sürüm eğitir ve karşılaştırır (devreye almaz) |
+| `/model/onayla` | POST | `{"surum": "v2", "kisi": "Ad Soyad"}` daha iyi bulunmuş adayı devreye alır |
+| `/model/geri-don` | POST | `{"surum": "v1", "kisi": "Ad Soyad"}` arşivdeki sürüme döner |
+| `/model/reddet` | POST | `{"surum": "v3", "kisi": "Ad Soyad", "neden": "..."}` onay bekleyen adayı reddeder |
+
+Döngü kurallarına aykırı işlemler (ör. reddedilmiş sürümü onaylamak) **409** ve Türkçe gerekçe döner.
+
+### Hata iletileri
+
+Doğrulama hataları alan alan Türkçe döner:
+
+```json
+{"detail": "Girdi hatalı – ph: en fazla 10 olmalı",
+ "hatalar": [{"alan": "ph", "ileti": "en fazla 10 olmalı"}]}
+```
+
+### Örnek istekler (Windows PowerShell)
+
+```powershell
+# Öneri
+$analiz = '{"kaynak":"sentetik","bolge":"Akdeniz","il":"Adana","urun":"Pamuk","ph":7.7,"organik_madde_yuzde":1.5,"toplam_azot_yuzde":0.09,"fosfor_mg_kg":12,"potasyum_mg_kg":330,"nem_yuzde":18,"ec_ds_m":0.7,"kirec_yuzde":14}'
+Invoke-RestMethod http://127.0.0.1:8077/oneriler -Method Post -ContentType "application/json" -Body ([Text.Encoding]::UTF8.GetBytes($analiz))
+
+# Geri bildirim
+Invoke-RestMethod http://127.0.0.1:8077/geri-bildirimler -Method Post -ContentType "application/json" -Body '{"oneri_id":1,"kaynak":"sentetik","sonuc":"ise_yaradi"}'
+
+# Yönetici: sürümler
+Invoke-RestMethod http://127.0.0.1:8077/model/surumler -Headers @{ "X-Yonetici-Anahtari" = $env:KBT_YONETICI_ANAHTARI }
+```
+
+## Gerçek kullanıma geçmeden önce (kontrol listesi)
+
+Bu servis şu an **geliştirme** aşamasındadır. Çiftçiye gerçek öneri vermeden önce:
+
+- [ ] **Gerçek veri:** gerçek toprak analizleri ve ziraat mühendisi etiketleri (`etiketler`, `etiketleyen` = uzman adı).
+      Sentetik veriyle eğitilmiş hiçbir model kullanılmaz (`KBT_ORTAM=uretim` bunu zorlar).
+- [ ] **Uzman tabloları:** `guvenli_sinirlar` ve `doz_onerileri` ziraat mühendisince doldurulmalı; güvenlik
+      eşikleri (EC 4, pH 5,0 / 8,5, iyileştirme tetikleyicileri) ve etiket eşikleri onaylanmalı.
+- [ ] **KVKK:** veri sunucuda toplanacağı için gizlilik metni, aydınlatma ve açık rıza; hukukçu onayı.
+- [ ] **Kullanıcı girişi:** çiftçi uçları şu an herkese açık; kimlik doğrulama ve istek sınırı eklenmeli.
+- [ ] **Yönetici anahtarı:** güçlü, gizli tutulan bir `KBT_YONETICI_ANAHTARI`; ileride kişi bazlı yönetici hesapları.
+- [ ] **PostgreSQL:** `KBT_DATABASE_URL` ile PostgreSQL'e geçiş ve testlerin orada da çalıştırılması (şu an yalnızca SQLite'ta denendi).
+- [ ] **Şema geçişleri:** Alembic eklenmeli (şu an tablolar yalnızca "yoksa oluştur" ile kuruluyor).
+- [ ] **Test seti sürümleme:** yeni ürün/bölgeler için sabit test setinin bilinçli olarak, yeni bir sürümle genişletilmesi.
+- [ ] **Çok sunucu:** aynı anda tek eğitim kuralı şu an işlem içi kilitle; birden çok sunucuda veritabanı kilidi.
+- [ ] **Yedekleme ve izleme:** veritabanı ve `model_kayitlari` yedeği; hata kayıtlarının izlenmesi.
+- [ ] **KB TOPRAK uygulamasıyla bağlantı:** uygulama bugün yalnızca cihazda çalışıyor; bu servise bağlanması ayrı bir iştir.
