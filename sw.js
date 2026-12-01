@@ -4,7 +4,7 @@
    - Aynı kökenli diğer GET istekleri: önbellekten hemen ver, arkada yenile (stale-while-revalidate).
    - GET olmayan ve başka kökenli istekler hiç ele alınmaz (tarayıcıya bırakılır). */
 "use strict";
-const CACHE = "kbtoprak-v5";
+const CACHE = "kbtoprak-v6";
 const SHELL = [
   "./",
   "./index.html",

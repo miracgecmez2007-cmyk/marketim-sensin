@@ -19,6 +19,11 @@ Genel kural (tüm metinler): kanıtlanmamış etki, verim, tasarruf veya yüzde 
 | Z7 | **"4–6 yaprak" genellemesi:** tüm ürünlere uymayan dönem ifadelerinin ürüne göre düzeltilmesi veya etikete bırakılması | | ● | | |
 | Z8 | **Örnek verimler:** örnek kayıtlardaki kg/dönüm değerlerinin bölge için gerçekçi olması ve "ÖRNEK" olarak işaretli kalması | | ● | | |
 | Z9 | **Sunum, slayt 4 (Örnek uygulama takvimi):** aşamalar ve ürün eşleşmeleri | ○ | ● | | |
+| Z10 | **Pamuk (sihirbaz, 1 Aralık 2026'da eklendi):** "Ürün" notu (“çıkış sonrası bitki sıklığı ve ilk gelişme dönemi…”), deneme takip cümlesi (“hasatta kütlü pamuğu her şeridin ortasındaki aynı uzunlukta sıralardan ayrı toplayıp tartın”) ve sezon bilgisi (“Çukurova ve Güneydoğu'da genellikle Nisan–Mayıs'ta ekilir, Eylül–Ekim'de hasat edilir”) | | ● | | |
+| Z11 | **Deneme planı çift sayısı:** tarla büyüklüğüne göre öneri (20 dönüm altı 3, 20–49 dönüm 4, 50 dönüm ve üstü 6 çift) ve şerit boyutu önerisi gerekip gerekmediği | | ● | | |
+| Z12 | **Takvim:** deneme işlerinin ekim tarihine göre kurulması (işaretleme ekimden 2 gün önce, KB uygulaması ekim günü “etikete göre düzenleyin” notuyla); ürünlere göre uygulama döneminin etiketle uyumu | ○ | ● | | |
+| Z13 | **Harita aktarımı:** alüviyal ova ve dağlık-taşlı toprakların sihirbaza “Bilmiyorum” olarak aktarılması; ilk ürünü pamuk olan illerde pamuğun aktarılması; Aydın, Hatay gibi illerde aktarılan ürünün (şu an “Ceviz / meyve bahçesi”) doğru olup olmadığı | | ● | | |
+| Z14 | **Ölçüm formu ipucu:** pamukta kütlü pamuk (çırçırlanmamış) veriminin girilmesi | | ● | | |
 
 ## 2. Hukukçu
 
