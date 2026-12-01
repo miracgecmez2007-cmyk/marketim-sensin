@@ -106,6 +106,42 @@ def guvenli_siniri_bul(oturum, urun: str, bolge: str | None, besin: str):
     return next((s for s in adaylar if s.bolge == bolge), None) or next((s for s in adaylar if s.bolge == TUM_BOLGELER), None)
 
 
+def doz_sinir_denetimi(oturum, urun: str, bolge: str, besin: str, kg_da: float) -> tuple[str | None, str | None]:
+    """Bir doz satırının güvenli sınırla uyumu. Dönüş: (hata, uyarı).
+
+    - Bölgeye özel doz: o bölgenin sınırı, yoksa "Tümü" sınırı geçerlidir; hiç sınır yoksa hata.
+    - "Tümü" dozu sınırı olan HER bölgede kullanılabileceği için o ürün + besindeki EN DÜŞÜK üst sınırı aşamaz.
+    - Alt sınırın altında kalması hata değil, uyarıdır.
+    """
+    from app.sabitler import TUM_BOLGELER
+
+    if bolge == TUM_BOLGELER:
+        sinirlar = oturum.scalars(select(GuvenliSinir).where(GuvenliSinir.urun == urun, GuvenliSinir.besin == besin)).all()
+    else:
+        s = guvenli_siniri_bul(oturum, urun, bolge, besin)
+        sinirlar = [s] if s else []
+    if not sinirlar:
+        return f"{urun} / {bolge} / {besin} için güvenli sınır yok; önce güvenli sınır tablosunu doldurun.", None
+    en_dusuk = min(sinirlar, key=lambda s: s.ust_sinir_kg_da)
+    if kg_da > en_dusuk.ust_sinir_kg_da:
+        return (f"önerilen miktar ({_sayi(kg_da)}) güvenli üst sınırı ({_sayi(en_dusuk.ust_sinir_kg_da)}, "
+                f"bölge: {en_dusuk.bolge}) aşıyor"), None
+    altlar = [s for s in sinirlar if s.alt_sinir_kg_da is not None and kg_da < s.alt_sinir_kg_da]
+    if altlar:
+        return None, f"önerilen miktar ({_sayi(kg_da)}) alt sınırın ({_sayi(altlar[0].alt_sinir_kg_da)}, bölge: {altlar[0].bolge}) altında"
+    return None, None
+
+
+def doz_bul(oturum, urun: str, bolge: str | None, besin: str, sinif: str):
+    """Önce ilgili bölgenin doz satırı, yoksa bölgeden bağımsız ("Tümü") satır."""
+    from app.sabitler import TUM_BOLGELER
+
+    adaylar = oturum.scalars(select(DozOnerisi).where(
+        DozOnerisi.urun == urun, DozOnerisi.besin == besin, DozOnerisi.sinif == sinif,
+        DozOnerisi.bolge.in_([b for b in (bolge, TUM_BOLGELER) if b]))).all()
+    return next((d for d in adaylar if d.bolge == bolge), None) or next((d for d in adaylar if d.bolge == TUM_BOLGELER), None)
+
+
 def miktarlari_hesapla(oturum, urun: str, siniflar: dict[str, str], bolge: str | None = None) -> tuple[dict | None, list[str]]:
     """Uzman tablolarına göre miktarlar. Dönüş: ({besin: {...}} veya None, açıklamalar)."""
     aciklamalar = []
@@ -115,8 +151,7 @@ def miktarlari_hesapla(oturum, urun: str, siniflar: dict[str, str], bolge: str |
         if sinif == "belirsiz":
             aciklamalar.append(f"{BESIN_ADI[besin]}: ihtiyaç belirsiz olduğu için miktar verilmedi.")
             continue
-        doz = oturum.scalars(select(DozOnerisi).where(DozOnerisi.urun == urun, DozOnerisi.besin == besin,
-                                                       DozOnerisi.sinif == sinif)).one_or_none()
+        doz = doz_bul(oturum, urun, bolge, besin, sinif)
         sinir = guvenli_siniri_bul(oturum, urun, bolge, besin)
         if doz is None or sinir is None:
             eksik = " ve ".join(x for x, yok in (("doz tablosu", doz is None), ("güvenli sınır", sinir is None)) if yok)
@@ -128,6 +163,7 @@ def miktarlari_hesapla(oturum, urun: str, siniflar: dict[str, str], bolge: str |
             continue
         sonuc[besin] = {"kg_da": round(miktar, 2), "sinir_kg_da": sinir.ust_sinir_kg_da,
                         "alt_sinir_kg_da": sinir.alt_sinir_kg_da, "sinir_bolgesi": sinir.bolge, "kirpildi": kirpildi,
+                        "birim": "kg/dönüm saf besin", "doz_bolgesi": doz.bolge, "uygulama_zamani": doz.uygulama_zamani,
                         "kaynak": doz.kaynak_belge, "onaylayan": doz.onaylayan}
         # Alt sınır yalnızca kontrol içindir: miktar yükseltilmez, uzmana not düşülür
         if sinir.alt_sinir_kg_da is not None and miktar < sinir.alt_sinir_kg_da:

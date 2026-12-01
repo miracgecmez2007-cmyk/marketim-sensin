@@ -125,13 +125,17 @@ def test_uzman_tablolari_ve_miktar(aktif_api):
     assert api.post("/guvenli-sinirlar", json=sinir, headers=Y).status_code == 201
     assert api.post("/guvenli-sinirlar", json=sinir, headers=Y).status_code == 409  # aynı ürün+besin
     assert api.post("/guvenli-sinirlar", json={**sinir, "besin": "K2O", "onaylayan": "x"}, headers=Y).status_code == 422
+    doz = dict(urun="Pamuk", besin="N", kg_da=12, kaynak_belge="Test doz", onaylayan="Test Uzmanı", onay_tarihi="2026-12-01")
+    # Sınırı aşan doz girişte reddedilir (öneri anındaki kırpma ayrıca test_guvenlik'te sınanır)
+    y = api.post("/doz-onerileri", json={**doz, "sinif": "yuksek"}, headers=Y)
+    assert y.status_code == 422 and "aşıyor" in y.json()["detail"]
     for sinif in ("dusuk", "orta", "yuksek"):
-        assert api.post("/doz-onerileri", json=dict(urun="Pamuk", besin="N", sinif=sinif, kg_da=12, kaynak_belge="Test doz",
-                                                    onaylayan="Test Uzmanı", onay_tarihi="2026-12-01"), headers=Y).status_code == 201
+        assert api.post("/doz-onerileri", json={**doz, "sinif": sinif, "kg_da": 8}, headers=Y).status_code == 201
     assert len(api.get("/doz-onerileri", headers=Y).json()) == 3
     o = api.post("/oneriler", json=ANALIZ).json()
     if o["ihtiyac"]["azot_ihtiyaci"] != "belirsiz":
-        assert o["miktarlar_kg_da"]["N"]["kg_da"] == 9 and o["miktarlar_kg_da"]["N"]["kirpildi"]  # 12 → sınır 9
+        n = o["miktarlar_kg_da"]["N"]
+        assert n["kg_da"] == 8 and not n["kirpildi"] and n["sinir_kg_da"] == 9 and n["birim"] == "kg/dönüm saf besin"
     # Sınır silinince miktar verilmez
     sinir_id = api.get("/guvenli-sinirlar", headers=Y).json()[0]["id"]
     assert api.delete(f"/guvenli-sinirlar/{sinir_id}", headers=Y).status_code == 200

@@ -1,33 +1,39 @@
-﻿KB TOPRAK – Uzman doz ve güvenli sınır tablosu: nasıl doldurulur?
-================================================================
+﻿KB TOPRAK – Uzman tabloları: nasıl doldurulur?
+==============================================
 
-Bu tabloyu ziraat mühendisi doldurur. Sistem, bu tablo doldurulup onaylanana kadar
-HİÇBİR gübre miktarı önermez. Doldurulan üst sınırlar sistemin asla aşmayacağı değerlerdir.
+İki tablo vardır ve bu sırayla doldurulur:
+  1) uzman_doz_ve_guvenli_sinir_tablosu.csv  → GÜVENLİ SINIRLAR (alt / üst sınır)
+  2) uzman_doz_tablosu.csv                   → DOZLAR (ihtiyaç sınıfına göre önerilen miktar)
+Sistem, bu tablolar doldurulup aktarılana kadar HİÇBİR gübre miktarı önermez.
 
-DOSYA
-- uzman_doz_ve_guvenli_sinir_tablosu.csv dosyasını Excel ile açın.
-- Sütunlar noktalı virgülle (;) ayrılmıştır; Türkçe harfler doğru görünür.
-- Kaydederken aynı biçimi koruyun (CSV, noktalı virgül ayraçlı).
+ORTAK KURALLAR
+- Birim her zaman: kg/dönüm saf besin (dönüm başına saf besin kilogramı). Birim sütununu değiştirmeyin.
+- Besinler: N (azot), P2O5 (fosfor), K2O (potasyum).
+  Fosforu P2O5, potasyumu K2O olarak yazın; element olarak P veya K YAZMAYIN
+  (1 kg P yaklaşık 2,29 kg P2O5'tir; 1 kg K yaklaşık 1,2 kg K2O'dur).
+- Bölge: Akdeniz, Ege, Marmara, İç Anadolu, Karadeniz, Doğu Anadolu, Güneydoğu Anadolu
+  ya da bölgeden bağımsızsa "Tümü".
+- Ondalık için virgül (örn. 7,5). Binlik ayırıcı kullanmayın.
+- Bilmediğiniz ya da önermediğiniz satırları BOŞ bırakın; boş satır aktarılmaz.
+- Dosyanın ilk satırı "#" ile başlayan açıklamadır; silmeyin, sistem okumaz.
+- Excel'de açın; kaydederken aynı biçimi koruyun (CSV, noktalı virgül ayraçlı).
 
-SÜTUNLAR
-- ürün        : Ürün adı (örn. Pamuk, Buğday, Mısır). Pamukta kütlü pamuk esas alınır.
-- bölge       : Akdeniz, Ege, Marmara, İç Anadolu, Karadeniz, Doğu Anadolu, Güneydoğu Anadolu
-                ya da bölgeden bağımsızsa "Tümü".
-- besin       : N (azot), P2O5 (fosfor) veya K2O (potasyum). Değerler SAF BESİN olarak yazılır.
-- alt sınır   : Bu ürün ve bölgede önerilebilecek en düşük miktar.
-- üst sınır   : Bu ürün ve bölgede ASLA aşılmaması gereken miktar (güvenli üst sınır).
-- birim       : kg/dönüm (saf besin). Lütfen değiştirmeyin; başka birim kullandıysanız "kaynak / not"
-                sütununda belirtin.
-- kaynak / not: Dayanak (kılavuz, yayın, il/ilçe müdürlüğü tavsiyesi, deneme sonucu), varsa koşullar
-                (sulu/kuru, toprak analizine göre vb.), adınız ve tarih.
+1) GÜVENLİ SINIR TABLOSU
+- alt sınır  : önerilebilecek en düşük miktar (isteğe bağlı; yalnızca kontrol için kullanılır).
+- üst sınır  : ASLA aşılmaması gereken miktar (zorunlu).
+- kaynak / not: dayanak (kılavuz, yayın, il/ilçe müdürlüğü tavsiyesi, deneme), koşullar, tarih.
+- Onaylayan uzmanın adı ve onay tarihi aktarım sırasında kaydedilir.
 
-YAZIM
-- Ondalık için virgül kullanın (örn. 7,5). Binlik ayırıcı kullanmayın.
-- Bilmediğiniz ya da önermediğiniz satırları BOŞ bırakın; sistem boş satır için miktar vermez.
-- İhtiyacınız olan ürün/bölge satırı yoksa yeni satır ekleyin; gereksiz satırları silebilirsiniz.
+2) DOZ TABLOSU
+- ihtiyaç sınıfı   : düşük / orta / yüksek (toprak analizine göre modelin bulduğu ihtiyaç).
+- önerilen miktar  : o sınıf için önerdiğiniz miktar. Güvenli sınır tablosundaki ÜST SINIRI AŞAMAZ;
+                     aşan tek bir satır bile varsa dosyanın tamamı reddedilir.
+                     Bölge "Tümü" ise o ürün ve besin için tanımlı EN DÜŞÜK üst sınırı aşamaz.
+- uygulama zamanı  : örn. "ekimle birlikte", "ilk sulamada", "çiçeklenme öncesi" (isteğe bağlı).
+- kaynak / not     : dayanak ve koşullar (zorunlu).
+- onaylayan uzman  : satırı onaylayan ziraat mühendisinin adı (zorunlu).
 
 ÖNEMLİ
-- Bu tablodaki değerler toprak analizine dayalı öneriyle birlikte kullanılır; çiftçiye her zaman
+- Bu değerler toprak analizine dayalı öneriyle birlikte kullanılır; çiftçiye her zaman
   "doz için ürün etiketi ve ziraat mühendisi görüşü esastır" notu gösterilir.
-- Doldurulan dosyayı imzalı/tarihli bir yazıyla birlikte iletin; sisteme girişte kaynak ve
-  onaylayan olarak kayda geçer.
+- Doldurulan dosyaları imzalı/tarihli bir yazıyla birlikte iletin.

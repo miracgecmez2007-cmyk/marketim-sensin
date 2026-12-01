@@ -24,8 +24,12 @@ GERI_BILDIRIM_SONUCLARI = ("ise_yaradi", "yaramadi", "emin_degilim")
 # Model sürümünün yaşam döngüsü: aday → (onayla) aktif → arsiv; ya da reddedildi
 MODEL_DURUMLARI = ("aday", "aktif", "arsiv", "reddedildi")
 
-# Güvenli sınır tablosundaki besinler (gübre etiketlerindeki gösterimle)
+# Güvenli sınır ve doz tablolarındaki besinler (gübre etiketlerindeki gösterimle).
+# Fosfor her zaman P2O5, potasyum her zaman K2O olarak yazılır (element olarak P veya K değil).
 BESINLER = ("N", "P2O5", "K2O")
+
+# Uzman tablolarındaki tek geçerli birim: dönüm başına SAF BESİN kilogramı
+BIRIM = "kg/dönüm saf besin"
 
 # Toprak iyileştirme önerisi kodları (metinleri öneri adımında yazılacak)
 IYILESTIRME_KODLARI = (

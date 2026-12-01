@@ -196,7 +196,7 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
             return durum_ozeti(oturum, ayarlar)
 
     # ---------- Uzman tabloları (yönetici) ----------
-    def _tablo_uclari(yol: str, tablo, girdi_sinifi, etiket: str, alanlar: tuple[str, ...]):
+    def _tablo_uclari(yol: str, tablo, girdi_sinifi, etiket: str, alanlar: tuple[str, ...], denetle=None):
         @uygulama.get(f"/{yol}", tags=["uzman tabloları"], dependencies=[Depends(yonetici)], name=f"{yol}_liste")
         def liste() -> list[dict]:
             with fabrika() as oturum:
@@ -206,6 +206,8 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
                        name=f"{yol}_ekle")
         def ekle(girdi: girdi_sinifi) -> dict:  # type: ignore[valid-type]
             with fabrika() as oturum:
+                if denetle:
+                    denetle(oturum, girdi)
                 kayit = tablo(**girdi.model_dump())
                 oturum.add(kayit)
                 try:
@@ -228,9 +230,20 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
     from app.tablolar import DozOnerisi, GuvenliSinir
 
     _tablo_uclari("guvenli-sinirlar", GuvenliSinir, GuvenliSinirGirdi, "güvenli sınır",
-                  ("urun", "bolge", "besin", "alt_sinir_kg_da", "ust_sinir_kg_da", "kaynak_belge", "onaylayan", "onay_tarihi"))
+                  ("urun", "bolge", "besin", "alt_sinir_kg_da", "ust_sinir_kg_da", "birim", "kaynak_belge", "onaylayan",
+                   "onay_tarihi"))
+
+    def _doz_sinir_denetimi(oturum, girdi) -> None:
+        """Doz satırı yalnızca güvenli sınırı varsa ve üst sınırı aşmıyorsa kabul edilir (aktarma aracıyla aynı kural)."""
+        from app.guvenlik import doz_sinir_denetimi
+
+        hata, _ = doz_sinir_denetimi(oturum, girdi.urun, girdi.bolge, girdi.besin, girdi.kg_da)
+        if hata:
+            raise HTTPException(422, f"Kaydedilmedi: {hata}.")
+
     _tablo_uclari("doz-onerileri", DozOnerisi, DozOnerisiGirdi, "doz önerisi",
-                  ("urun", "besin", "sinif", "kg_da", "kaynak_belge", "onaylayan", "onay_tarihi"))
+                  ("urun", "bolge", "besin", "sinif", "kg_da", "birim", "uygulama_zamani", "kaynak_belge", "onaylayan",
+                   "onay_tarihi"), denetle=_doz_sinir_denetimi)
 
     # ---------- Model yönetimi (yönetici) ----------
     @uygulama.get("/model/surumler", tags=["model yönetimi"], dependencies=[Depends(yonetici)])

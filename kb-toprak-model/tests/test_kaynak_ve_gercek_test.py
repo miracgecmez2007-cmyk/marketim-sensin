@@ -133,6 +133,38 @@ def test_karsilastir_saf_kural(test_ayarlari):
     assert not sonuc["daha_iyi"] and "49 örnek" in sonuc["nedenler"][0]
 
 
+def test_50_kurali_api_uzerinden_yeniden_egitimde(test_ayarlari):
+    """API ile zorla yeniden eğitim: gerçek test seti boşken yeni sürüm reddedilir ve gerekçe döner."""
+    from fastapi.testclient import TestClient
+
+    from app.main import uygulama_olustur
+
+    anahtar = "test-anahtari-0123456789"
+    ayar = test_ayarlari.model_copy(update={"gercek_test_min": 50, "yonetici_anahtari": anahtar})
+    c = TestClient(uygulama_olustur(ayar))
+    with c.app.state.oturum_fabrikasi() as s:
+        veritabanina_yaz(s, sentetik_veri_uret(SentetikAyarlar(adet=800, tohum=3)))
+    y = c.post("/model/kontrol", json={"zorla": True}, headers={"X-Yonetici-Anahtari": anahtar}).json()
+    assert y["egitildi"] and y["durum"] == "reddedildi" and not y["daha_iyi"]
+    assert "Gerçek test setinde 0 örnek var; en az 50" in y["nedenler"][0]
+    assert c.get("/saglik").json()["aktif_model"] is None
+
+
+def test_50_kurali_dongu_disinda_egitilen_adayin_onayinda(ortam):
+    """'python -m ml.egitim' gibi döngü dışında eğitilen aday onaylanırken de 50 kuralı uygulanır."""
+    from ml.dongu import DonguHatasi
+    from ml.egitim import egit_ve_kaydet
+
+    fabrika, ayarlar = ortam
+    kural50 = ayarlar.model_copy(update={"gercek_test_min": 50})
+    with fabrika() as s:
+        paket, _, _ = egit_ve_kaydet(s, ayarlar.model_klasoru, kaynak=None, gercek_min=50)
+        with pytest.raises(DonguHatasi, match="en az 50"):
+            onayla(s, paket.surum, "Test Uzmanı", kural50)
+        rapor = (ayarlar.model_klasoru / paket.surum / "rapor.md").read_text(encoding="utf-8")
+        assert "Gerçek test setinde 0 örnek var; en az 50 gerekir" in rapor
+
+
 # ---------- 3. Uzman şablonu ----------
 
 def test_uzman_sablonu_turkce_ve_dogru_sutunlu():
@@ -140,11 +172,13 @@ def test_uzman_sablonu_turkce_ve_dogru_sutunlu():
     ham = dosya.read_bytes()
     assert ham.startswith(b"\xef\xbb\xbf")  # Excel'de Türkçe harfler için UTF-8 BOM
     satirlar = list(csv.reader(ham.decode("utf-8-sig").splitlines(), delimiter=";"))
-    assert satirlar[0] == ["ürün", "bölge", "besin", "alt sınır", "üst sınır", "birim", "kaynak / not"]
-    govde = satirlar[1:]
+    assert satirlar[0][0].startswith("# UZMAN İÇİN")  # uzman için açıklama satırı (aktarımda atlanır)
+    assert satirlar[1] == ["ürün", "bölge", "besin", "alt sınır", "üst sınır", "birim", "kaynak / not"]
+    govde = satirlar[2:]
     assert govde and all(len(r) == 7 for r in govde)
     assert all(r[3] == "" and r[4] == "" for r in govde)  # sayılar uzmana bırakıldı
     assert {r[2] for r in govde} == {"N (azot)", "P2O5 (fosfor)", "K2O (potasyum)"}
+    assert {r[5] for r in govde} == {"kg/dönüm saf besin"}
     assert (PROJE / "sablonlar" / "OKUBENI.txt").read_text(encoding="utf-8-sig").count("üst sınır") >= 1
 
 

@@ -123,15 +123,20 @@ def test_dolu_sablon_aktarilir(tmp_path, oturum):
 
 
 @pytest.mark.parametrize("satir,ileti", [
-    ("Pamuk;Avrupa;N;;10;kg/dönüm;kaynak", "bölge"),
-    ("Pamuk;Ege;Kükürt;;10;kg/dönüm;kaynak", "besin"),
-    ("Pamuk;Ege;N;12;10;kg/dönüm;kaynak", "alt sınır (12) üst sınırdan (10) büyük"),
-    ("Pamuk;Ege;N;5;;kg/dönüm;kaynak", "üst sınır zorunludur"),
+    ("Pamuk;Avrupa;N;;10;kg/dönüm saf besin;kaynak", "bölge"),
+    ("Pamuk;Ege;Kükürt;;10;kg/dönüm saf besin;kaynak", "besin"),
+    ("Pamuk;Ege;N;12;10;kg/dönüm saf besin;kaynak", "alt sınır (12) üst sınırdan (10) büyük"),
+    ("Pamuk;Ege;N;5;;kg/dönüm saf besin;kaynak", "üst sınır zorunludur"),
     ("Pamuk;Ege;N;;10;kg/hektar;kaynak", "birim"),
-    ("Pamuk;Ege;N;;10;kg/dönüm;", "kaynak / not boş"),
-    ("Pamuk;Ege;N;;1.250,5;kg/dönüm;kaynak", "geçerli bir sayı değil"),
-    ("Pamuk;Ege;N;;250;kg/dönüm;kaynak", "kabul aralığının"),
-    (";Ege;N;;10;kg/dönüm;kaynak", "ürün boş"),
+    ("Pamuk;Ege;N;;10;kg/dönüm;kaynak", "birim"),  # "saf besin" yazılmalı
+    ("Pamuk;Ege;P;;10;kg/dönüm saf besin;kaynak", "P2O5 olarak yazın"),
+    ("Pamuk;Ege;fosfor;;10;kg/dönüm saf besin;kaynak", "P2O5 olarak yazın"),
+    ("Pamuk;Ege;K;;10;kg/dönüm saf besin;kaynak", "K2O olarak yazın"),
+    ("Pamuk;Ege;potasyum;;10;kg/dönüm saf besin;kaynak", "K2O olarak yazın"),
+    ("Pamuk;Ege;N;;10;kg/dönüm saf besin;", "kaynak / not boş"),
+    ("Pamuk;Ege;N;;1.250,5;kg/dönüm saf besin;kaynak", "geçerli bir sayı değil"),
+    ("Pamuk;Ege;N;;250;kg/dönüm saf besin;kaynak", "kabul aralığının"),
+    (";Ege;N;;10;kg/dönüm saf besin;kaynak", "ürün boş"),
 ])
 def test_hatali_satirlar_anlasilir_hata_verir(tmp_path, satir, ileti):
     sonuc = sablonu_oku(_dosya(tmp_path, satir))
@@ -139,8 +144,8 @@ def test_hatali_satirlar_anlasilir_hata_verir(tmp_path, satir, ileti):
 
 
 def test_tek_hata_varsa_hicbir_sey_yazilmaz(tmp_path, oturum):
-    sonuc = sablonu_oku(_dosya(tmp_path, "Pamuk;Ege;N;;10;kg/dönüm;kaynak", "Pamuk;Ege;P2O5;;abc;kg/dönüm;kaynak",
-                               "Pamuk;Ege;N;;9;kg/dönüm;kaynak"))
+    sonuc = sablonu_oku(_dosya(tmp_path, "Pamuk;Ege;N;;10;kg/dönüm saf besin;kaynak", "Pamuk;Ege;P2O5;;abc;kg/dönüm saf besin;kaynak",
+                               "Pamuk;Ege;N;;9;kg/dönüm saf besin;kaynak"))
     assert len(sonuc.hatalar) == 2  # sayı hatası + aynı satırın tekrarı
     with pytest.raises(ValueError, match="hiçbir satır yazılmadı"):
         aktar(oturum, sonuc, "Ziraat Müh. Test", date(2026, 12, 10))

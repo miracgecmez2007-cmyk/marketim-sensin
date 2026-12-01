@@ -41,6 +41,7 @@ from app.sabitler import (
     GERI_BILDIRIM_SONUCLARI,
     IHTIYAC_SINIFLARI,
     KAYNAKLAR,
+    BIRIM,
     MODEL_DURUMLARI,
     TUM_BOLGELER,
     check_ifadesi,
@@ -265,29 +266,35 @@ class ModelOlayi(Taban):
 
 
 class DozOnerisi(Taban):
-    """Uzman onaylı 'ihtiyaç sınıfı → miktar' tablosu (6. adımda eklendi; kg/dönüm, saf besin).
+    """Uzman onaylı 'ihtiyaç sınıfı → miktar' tablosu (kg/dönüm SAF BESİN; fosfor P2O5, potasyum K2O).
 
     Miktar yalnızca bu tablo VE guvenli_sinirlar aynı ürün ve besin için doluysa verilir;
-    sonuç her zaman güvenli sınıra kırpılır.
+    sonuç her zaman güvenli sınıra kırpılır. Öneride önce ilgili bölgenin satırı, yoksa "Tümü" kullanılır.
+    (Bölge, uygulama zamanı ve birim 1 Aralık 2026'da doz şablonuyla uyum için eklendi.)
     """
 
     __tablename__ = "doz_onerileri"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     urun: Mapped[str] = mapped_column(String(60))
+    bolge: Mapped[str] = mapped_column(String(30), default=TUM_BOLGELER)
     besin: Mapped[str] = mapped_column(String(5))
     sinif: Mapped[str] = mapped_column(String(10))
     kg_da: Mapped[float] = mapped_column(Float)
+    birim: Mapped[str] = mapped_column(String(30), default=BIRIM)
+    uygulama_zamani: Mapped[str | None] = mapped_column(String(200))
     kaynak_belge: Mapped[str] = mapped_column(Text)
     onaylayan: Mapped[str] = mapped_column(String(80))
     onay_tarihi: Mapped[date] = mapped_column(Date)
 
     __table_args__ = (
         CheckConstraint(check_ifadesi("besin", BESINLER), name="ck_doz_besin"),
+        CheckConstraint(check_ifadesi("bolge", BOLGELER + (TUM_BOLGELER,)), name="ck_doz_bolge"),
         CheckConstraint(check_ifadesi("sinif", IHTIYAC_SINIFLARI[:3]), name="ck_doz_sinif"),
+        CheckConstraint(check_ifadesi("birim", (BIRIM,)), name="ck_doz_birim"),
         CheckConstraint("kg_da >= 0 AND kg_da <= 100", name="ck_doz_deger"),
         CheckConstraint("length(trim(kaynak_belge)) > 0 AND length(trim(onaylayan)) > 0", name="ck_doz_zorunlu"),
-        UniqueConstraint("urun", "besin", "sinif", name="uq_doz_urun_besin_sinif"),
+        UniqueConstraint("urun", "bolge", "besin", "sinif", name="uq_doz_urun_bolge_besin_sinif"),
     )
 
 
@@ -310,6 +317,7 @@ class GuvenliSinir(Taban):
     besin: Mapped[str] = mapped_column(String(5))
     alt_sinir_kg_da: Mapped[float | None] = mapped_column(Float)
     ust_sinir_kg_da: Mapped[float] = mapped_column(Float)
+    birim: Mapped[str] = mapped_column(String(30), default=BIRIM)
     kaynak_belge: Mapped[str] = mapped_column(Text)
     onaylayan: Mapped[str] = mapped_column(String(80))
     onay_tarihi: Mapped[date] = mapped_column(Date)
@@ -317,6 +325,7 @@ class GuvenliSinir(Taban):
     __table_args__ = (
         CheckConstraint(check_ifadesi("besin", BESINLER), name="ck_sinir_besin"),
         CheckConstraint(check_ifadesi("bolge", BOLGELER + (TUM_BOLGELER,)), name="ck_sinir_bolge"),
+        CheckConstraint(check_ifadesi("birim", (BIRIM,)), name="ck_sinir_birim"),
         CheckConstraint("ust_sinir_kg_da > 0 AND ust_sinir_kg_da <= 100", name="ck_sinir_deger"),
         CheckConstraint("alt_sinir_kg_da IS NULL OR (alt_sinir_kg_da >= 0 AND alt_sinir_kg_da <= ust_sinir_kg_da)",
                         name="ck_sinir_alt"),

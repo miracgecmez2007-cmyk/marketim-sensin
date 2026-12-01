@@ -87,9 +87,12 @@ class DozOnerisiGirdi(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     urun: str = Field(min_length=1, max_length=60)
+    bolge: BolgeVeyaTumu = "Tümü"
     besin: Besin
     sinif: Literal["dusuk", "orta", "yuksek"]
-    kg_da: float = Field(ge=0, le=100, description="Saf besin olarak kg/dönüm")
+    kg_da: float = Field(ge=0, le=100, description="kg/dönüm SAF BESİN (fosfor P2O5, potasyum K2O)")
+    birim: Literal["kg/dönüm saf besin"] = "kg/dönüm saf besin"
+    uygulama_zamani: str | None = Field(default=None, max_length=200)
     kaynak_belge: str = Field(min_length=3, max_length=500)
     onaylayan: str = Field(min_length=3, max_length=80)
     onay_tarihi: date
@@ -120,8 +123,9 @@ class GuvenliSinirGirdi(BaseModel):
     urun: str = Field(min_length=1, max_length=60)
     bolge: BolgeVeyaTumu = "Tümü"
     besin: Besin
-    alt_sinir_kg_da: float | None = Field(default=None, ge=0, le=100, description="Saf besin olarak kg/dönüm (isteğe bağlı)")
-    ust_sinir_kg_da: float = Field(gt=0, le=100, description="Saf besin olarak kg/dönüm; asla aşılmaz")
+    alt_sinir_kg_da: float | None = Field(default=None, ge=0, le=100, description="kg/dönüm SAF BESİN (isteğe bağlı)")
+    ust_sinir_kg_da: float = Field(gt=0, le=100, description="kg/dönüm SAF BESİN; asla aşılmaz")
+    birim: Literal["kg/dönüm saf besin"] = "kg/dönüm saf besin"
     kaynak_belge: str = Field(min_length=3, max_length=500)
     onaylayan: str = Field(min_length=3, max_length=80)
     onay_tarihi: date
