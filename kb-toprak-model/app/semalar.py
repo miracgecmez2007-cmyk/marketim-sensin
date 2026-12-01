@@ -8,12 +8,13 @@ kısıtlarla aynıdır.
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.sabitler import BOLGELER, BESINLER, GERI_BILDIRIM_SONUCLARI, IHTIYAC_SINIFLARI, KAYNAKLAR
+from app.sabitler import BOLGELER, BESINLER, GERI_BILDIRIM_SONUCLARI, IHTIYAC_SINIFLARI, KAYNAKLAR, TUM_BOLGELER
 
 Kaynak = Literal[KAYNAKLAR]  # type: ignore[valid-type]
 Bolge = Literal[BOLGELER]  # type: ignore[valid-type]
+BolgeVeyaTumu = Literal[BOLGELER + (TUM_BOLGELER,)]  # type: ignore[valid-type]
 IhtiyacSinifi = Literal[IHTIYAC_SINIFLARI]  # type: ignore[valid-type]
 GeriBildirimSonucu = Literal[GERI_BILDIRIM_SONUCLARI]  # type: ignore[valid-type]
 Besin = Literal[BESINLER]  # type: ignore[valid-type]
@@ -112,13 +113,21 @@ class KontrolGirdi(BaseModel):
 
 
 class GuvenliSinirGirdi(BaseModel):
-    """Uzman onaylı gübre üst sınırı. Kaynak belge ve onaylayan zorunludur."""
+    """Uzman onaylı gübre aralığı. Kaynak belge ve onaylayan zorunludur; üst sınır güvenlik sınırıdır."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
     urun: str = Field(min_length=1, max_length=60)
+    bolge: BolgeVeyaTumu = "Tümü"
     besin: Besin
-    ust_sinir_kg_da: float = Field(gt=0, le=100, description="Saf besin olarak kg/dönüm")
+    alt_sinir_kg_da: float | None = Field(default=None, ge=0, le=100, description="Saf besin olarak kg/dönüm (isteğe bağlı)")
+    ust_sinir_kg_da: float = Field(gt=0, le=100, description="Saf besin olarak kg/dönüm; asla aşılmaz")
     kaynak_belge: str = Field(min_length=3, max_length=500)
     onaylayan: str = Field(min_length=3, max_length=80)
     onay_tarihi: date
+
+    @model_validator(mode="after")
+    def alt_ustten_buyuk_olamaz(self):
+        if self.alt_sinir_kg_da is not None and self.alt_sinir_kg_da > self.ust_sinir_kg_da:
+            raise ValueError("Alt sınır üst sınırdan büyük olamaz.")
+        return self

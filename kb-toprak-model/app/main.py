@@ -228,7 +228,7 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
     from app.tablolar import DozOnerisi, GuvenliSinir
 
     _tablo_uclari("guvenli-sinirlar", GuvenliSinir, GuvenliSinirGirdi, "güvenli sınır",
-                  ("urun", "besin", "ust_sinir_kg_da", "kaynak_belge", "onaylayan", "onay_tarihi"))
+                  ("urun", "bolge", "besin", "alt_sinir_kg_da", "ust_sinir_kg_da", "kaynak_belge", "onaylayan", "onay_tarihi"))
     _tablo_uclari("doz-onerileri", DozOnerisi, DozOnerisiGirdi, "doz önerisi",
                   ("urun", "besin", "sinif", "kg_da", "kaynak_belge", "onaylayan", "onay_tarihi"))
 

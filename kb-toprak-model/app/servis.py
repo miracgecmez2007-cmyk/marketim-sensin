@@ -121,7 +121,7 @@ def oneri_uret(oturum, girdi, ayarlar: Ayarlar) -> dict:
     uyarilar = [SENTETIK_UYARI] if paket.sentetik_veriyle else []
 
     # 4) Miktar (yalnızca uzman tablolarıyla, güvenli sınıra kırpılarak)
-    miktarlar, miktar_aciklamalari = miktarlari_hesapla(oturum, veri["urun"], siniflar)
+    miktarlar, miktar_aciklamalari = miktarlari_hesapla(oturum, veri["urun"], siniflar, veri["bolge"])
 
     kodlar = iyilestirme_kodlari(veri)
     oneri = Oneri(

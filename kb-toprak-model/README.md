@@ -20,7 +20,7 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
 | 7 | API, testler, README | Tamam |
 
-Otomatik testler: **73 test**, hepsi geçiyor (`.venv\Scripts\python -m pytest`).
+Otomatik testler: **93 test**, hepsi geçiyor (`.venv\Scripts\python -m pytest`).
 
 ### v1 düzeltmeleri (1 Aralık 2026)
 
@@ -36,6 +36,19 @@ Otomatik testler: **73 test**, hepsi geçiyor (`.venv\Scripts\python -m pytest`)
     varsayılan 50). Rapor ve karar gerekçesi bunu açıkça yazar. 50'ye ulaşınca aday ve aktif sürüm **aynı gerçek
     test setinde** karşılaştırılır.
 - **Uzman şablonu:** `sablonlar/uzman_doz_ve_guvenli_sinir_tablosu.csv` ve `sablonlar/OKUBENI.txt`.
+- **Güvenli sınır tablosunda bölge ve alt sınır:** her satır ürün + **bölge** (7 bölge veya "Tümü") + besin için
+  **alt** (isteğe bağlı) ve **üst** sınır tutar. Öneride önce ilgili bölgenin satırı, yoksa "Tümü" satırı kullanılır.
+  Üst sınır güvenlik sınırıdır (miktar asla aşmaz); alt sınır yalnızca kontroldür (doz tablosundaki miktar altındaysa
+  "uzman tablosunu kontrol edin" notu düşülür, miktar yükseltilmez). Sınıfa göre miktar yine `doz_onerileri`'nden gelir.
+- **Şablon aktarma:** doldurulmuş şablon önce denetlenir, tek satırda hata varsa hiçbir şey yazılmaz:
+
+  ```bash
+  .venv\Scripts\python -m araclar.sablon_aktar --dosya doldurulmus.csv --onaylayan "Ad Soyad" --onay-tarihi 2026-12-10 --kuru
+  .venv\Scripts\python -m araclar.sablon_aktar --dosya doldurulmus.csv --onaylayan "Ad Soyad" --onay-tarihi 2026-12-10
+  ```
+
+  Üst sınırı boş satırlar atlanır; ondalık için virgül veya nokta; birim "kg/dönüm" olmalı; "kaynak / not" zorunlu;
+  var olan ürün + bölge + besin satırı yalnızca `--guncelle` ile değiştirilir.
 - **Geçiş aracı:** `python -m araclar.sqlite_sema_yenile [--test-ornek N …]` geliştirme SQLite veritabanını yedek alıp
   yeni şemaya taşır (kimlikler korunur) ve istenen kayıtları `test` yapar.
 
@@ -136,8 +149,9 @@ hatalarını öğrenir. Gerçek veride etiketi ziraat mühendisi verir.
 **model_surumleri:** `surum`, `durum` (`aday` / `aktif` / `arsiv` / `reddedildi`), `sentetik_veriyle`,
 `egitim_veri_sayisi`, `metrikler`, `dosya_yolu`, `onaylayan`, `onay_tarihi`.
 
-**guvenli_sinirlar:** `urun`, `besin` (`N` / `P2O5` / `K2O`), `ust_sinir_kg_da` (saf besin, kg/dönüm),
-`kaynak_belge`, `onaylayan`, `onay_tarihi`.
+**guvenli_sinirlar:** `urun`, `bolge` (7 bölge veya `Tümü`), `besin` (`N` / `P2O5` / `K2O`), `alt_sinir_kg_da`
+(isteğe bağlı, üst sınırdan büyük olamaz), `ust_sinir_kg_da` (saf besin, kg/dönüm), `kaynak_belge`, `onaylayan`,
+`onay_tarihi`. Ürün + bölge + besin tekildir.
 
 ## Sentetik veri
 
@@ -425,6 +439,7 @@ kb-toprak-model/
     dongu.py         kendini geliştirme döngüsü: eşik, karşılaştırma, onay, red, geri dönüş
   araclar/
     sqlite_sema_yenile.py  geliştirme veritabanını yeni şemaya taşıma, kayıtları "test" yapma
+    sablon_aktar.py        doldurulmuş uzman şablonunu denetleyip güvenli sınır tablosuna aktarma
   sablonlar/
     uzman_doz_ve_guvenli_sinir_tablosu.csv  ziraat mühendisinin dolduracağı şablon
     OKUBENI.txt                             şablonun nasıl doldurulacağı
@@ -504,9 +519,8 @@ Bu servis şu an **geliştirme** aşamasındadır. Çiftçiye gerçek öneri ver
 - [ ] **Gerçek veri:** gerçek toprak analizleri ve ziraat mühendisi etiketleri (`etiketler`, `etiketleyen` = uzman adı).
       Sentetik veriyle eğitilmiş hiçbir model kullanılmaz (`KBT_ORTAM=uretim` bunu zorlar).
 - [ ] **Gerçek test seti:** en az 50 gerçek, uzman etiketli ve hasadı bilinen kayıt (bu olmadan yeni sürüm devreye alınamaz).
-- [ ] **Şablon → sistem aktarımı:** `sablonlar/` şablonunda **bölge** ve **alt sınır** var; sistemdeki `guvenli_sinirlar`
-      tablosu şimdilik ürün + besin başına yalnızca üst sınır tutuyor ve `doz_onerileri` ihtiyaç sınıfı başına miktar istiyor.
-      Doldurulmuş şablon gelince tabloya bölge ve alt sınır eklenip bir aktarma aracı yazılmalı.
+- [ ] **Sınıfa göre miktar:** şablon her ürün/bölge/besin için bir **aralık** verir; "ihtiyaç yüksekse kaç kg" bilgisi
+      (`doz_onerileri`) ziraat mühendisinden ayrıca alınmalı. Aralıktan miktar türetmek tarımsal bir karardır; sistem bunu kendisi yapmaz.
 - [ ] **Uzman tabloları:** `guvenli_sinirlar` ve `doz_onerileri` ziraat mühendisince doldurulmalı; güvenlik
       eşikleri (EC 4, pH 5,0 / 8,5, iyileştirme tetikleyicileri) ve etiket eşikleri onaylanmalı.
 - [ ] **KVKK:** veri sunucuda toplanacağı için gizlilik metni, aydınlatma ve açık rıza; hukukçu onayı.

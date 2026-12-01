@@ -96,7 +96,17 @@ def guvenli_miktar(onerilen: float | None, sinir: float | None) -> tuple[float |
     return float(onerilen), False
 
 
-def miktarlari_hesapla(oturum, urun: str, siniflar: dict[str, str]) -> tuple[dict | None, list[str]]:
+def guvenli_siniri_bul(oturum, urun: str, bolge: str | None, besin: str):
+    """Önce ilgili bölgenin satırı, yoksa bölgeden bağımsız ("Tümü") satır."""
+    from app.sabitler import TUM_BOLGELER
+
+    adaylar = oturum.scalars(select(GuvenliSinir).where(
+        GuvenliSinir.urun == urun, GuvenliSinir.besin == besin,
+        GuvenliSinir.bolge.in_([b for b in (bolge, TUM_BOLGELER) if b]))).all()
+    return next((s for s in adaylar if s.bolge == bolge), None) or next((s for s in adaylar if s.bolge == TUM_BOLGELER), None)
+
+
+def miktarlari_hesapla(oturum, urun: str, siniflar: dict[str, str], bolge: str | None = None) -> tuple[dict | None, list[str]]:
     """Uzman tablolarına göre miktarlar. Dönüş: ({besin: {...}} veya None, açıklamalar)."""
     aciklamalar = []
     sonuc = {}
@@ -107,8 +117,7 @@ def miktarlari_hesapla(oturum, urun: str, siniflar: dict[str, str]) -> tuple[dic
             continue
         doz = oturum.scalars(select(DozOnerisi).where(DozOnerisi.urun == urun, DozOnerisi.besin == besin,
                                                        DozOnerisi.sinif == sinif)).one_or_none()
-        sinir = oturum.scalars(select(GuvenliSinir).where(GuvenliSinir.urun == urun,
-                                                          GuvenliSinir.besin == besin)).one_or_none()
+        sinir = guvenli_siniri_bul(oturum, urun, bolge, besin)
         if doz is None or sinir is None:
             eksik = " ve ".join(x for x, yok in (("doz tablosu", doz is None), ("güvenli sınır", sinir is None)) if yok)
             aciklamalar.append(f"{BESIN_ADI[besin]}: {urun} için uzman onaylı {eksik} yok; miktar verilmedi.")
@@ -117,8 +126,13 @@ def miktarlari_hesapla(oturum, urun: str, siniflar: dict[str, str]) -> tuple[dic
         if miktar is None:
             aciklamalar.append(f"{BESIN_ADI[besin]}: tablo değerleri geçersiz; miktar verilmedi.")
             continue
-        sonuc[besin] = {"kg_da": round(miktar, 2), "sinir_kg_da": sinir.ust_sinir_kg_da, "kirpildi": kirpildi,
+        sonuc[besin] = {"kg_da": round(miktar, 2), "sinir_kg_da": sinir.ust_sinir_kg_da,
+                        "alt_sinir_kg_da": sinir.alt_sinir_kg_da, "sinir_bolgesi": sinir.bolge, "kirpildi": kirpildi,
                         "kaynak": doz.kaynak_belge, "onaylayan": doz.onaylayan}
+        # Alt sınır yalnızca kontrol içindir: miktar yükseltilmez, uzmana not düşülür
+        if sinir.alt_sinir_kg_da is not None and miktar < sinir.alt_sinir_kg_da:
+            aciklamalar.append(f"{BESIN_ADI[besin]}: doz tablosundaki miktar ({_sayi(miktar)}) uzman alt sınırının "
+                               f"({_sayi(sinir.alt_sinir_kg_da)}) altında; uzman tablosunu kontrol edin.")
         if kirpildi:
             aciklamalar.append(f"{BESIN_ADI[besin]}: tablodaki miktar ({_sayi(doz.kg_da)}) güvenli sınırı aştığı için "
                                f"{_sayi(sinir.ust_sinir_kg_da)} kg/dönüme indirildi.")

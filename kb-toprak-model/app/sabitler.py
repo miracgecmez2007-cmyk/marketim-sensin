@@ -12,6 +12,8 @@ KAYNAKLAR = ("gercek", "sentetik", "test")
 
 # Türkiye'nin 7 coğrafi bölgesi
 BOLGELER = ("Akdeniz", "Ege", "Marmara", "İç Anadolu", "Karadeniz", "Doğu Anadolu", "Güneydoğu Anadolu")
+# Uzman tablolarında "bölgeden bağımsız" satır
+TUM_BOLGELER = "Tümü"
 
 # Besin ihtiyacı sınıfı. "belirsiz": model emin değil, uzmana danışılmalı
 IHTIYAC_SINIFLARI = ("dusuk", "orta", "yuksek", "belirsiz")

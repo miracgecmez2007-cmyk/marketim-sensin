@@ -42,6 +42,7 @@ from app.sabitler import (
     IHTIYAC_SINIFLARI,
     KAYNAKLAR,
     MODEL_DURUMLARI,
+    TUM_BOLGELER,
     check_ifadesi,
 )
 
@@ -291,16 +292,23 @@ class DozOnerisi(Taban):
 
 
 class GuvenliSinir(Taban):
-    """Uzman onaylı gübre üst sınırı (kg/dönüm, saf besin olarak).
+    """Uzman onaylı gübre aralığı (kg/dönüm, saf besin olarak).
 
+    - ust_sinir_kg_da: GÜVENLİK sınırı; hiçbir önerilen miktar bunu aşamaz.
+    - alt_sinir_kg_da: isteğe bağlı kontrol değeri; doz tablosundaki miktar bunun altındaysa öneriye
+      "uzman tablosunu kontrol edin" notu düşülür (miktar yükseltilmez).
+    - bolge: 7 bölgeden biri ya da "Tümü". Öneride önce ilgili bölgenin satırı, yoksa "Tümü" kullanılır.
     Bu tablo boşken sistem miktar vermez. Her satırda kaynak, onaylayan ve onay tarihi zorunludur.
+    (Bölge ve alt sınır 1 Aralık 2026'da uzman şablonuyla uyum için eklendi.)
     """
 
     __tablename__ = "guvenli_sinirlar"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     urun: Mapped[str] = mapped_column(String(60))
+    bolge: Mapped[str] = mapped_column(String(30), default=TUM_BOLGELER)
     besin: Mapped[str] = mapped_column(String(5))
+    alt_sinir_kg_da: Mapped[float | None] = mapped_column(Float)
     ust_sinir_kg_da: Mapped[float] = mapped_column(Float)
     kaynak_belge: Mapped[str] = mapped_column(Text)
     onaylayan: Mapped[str] = mapped_column(String(80))
@@ -308,7 +316,10 @@ class GuvenliSinir(Taban):
 
     __table_args__ = (
         CheckConstraint(check_ifadesi("besin", BESINLER), name="ck_sinir_besin"),
+        CheckConstraint(check_ifadesi("bolge", BOLGELER + (TUM_BOLGELER,)), name="ck_sinir_bolge"),
         CheckConstraint("ust_sinir_kg_da > 0 AND ust_sinir_kg_da <= 100", name="ck_sinir_deger"),
+        CheckConstraint("alt_sinir_kg_da IS NULL OR (alt_sinir_kg_da >= 0 AND alt_sinir_kg_da <= ust_sinir_kg_da)",
+                        name="ck_sinir_alt"),
         CheckConstraint("length(trim(kaynak_belge)) > 0 AND length(trim(onaylayan)) > 0", name="ck_sinir_zorunlu"),
-        UniqueConstraint("urun", "besin", name="uq_sinir_urun_besin"),
+        UniqueConstraint("urun", "bolge", "besin", name="uq_sinir_urun_bolge_besin"),
     )
