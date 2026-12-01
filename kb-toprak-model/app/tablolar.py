@@ -2,6 +2,7 @@
 
 Tablolar:
   toprak_ornekleri   toprak analizi sonuçları
+  etiketler          örnek başına "doğru" ihtiyaç sınıfları (eğitim hedefi; 3. adımda eklendi)
   model_surumleri    eğitilmiş her model sürümü (aday / aktif / arşiv / reddedildi)
   oneriler           bir toprak örneği için modelin verdiği öneri
   geri_bildirimler   öneri işe yaradı mı?
@@ -74,6 +75,7 @@ class ToprakOrnegi(Taban):
 
     oneriler: Mapped[list["Oneri"]] = relationship(back_populates="ornek", cascade="all, delete-orphan")
     hasatlar: Mapped[list["HasatSonucu"]] = relationship(back_populates="ornek", cascade="all, delete-orphan")
+    etiket: Mapped["Etiket | None"] = relationship(back_populates="ornek", cascade="all, delete-orphan", uselist=False)
 
     __table_args__ = (
         CheckConstraint(check_ifadesi("kaynak", KAYNAKLAR), name="ck_ornek_kaynak"),
@@ -87,6 +89,34 @@ class ToprakOrnegi(Taban):
         CheckConstraint("ec_ds_m IS NULL OR ec_ds_m BETWEEN 0 AND 50", name="ck_ornek_ec"),
         CheckConstraint("kirec_yuzde IS NULL OR kirec_yuzde BETWEEN 0 AND 90", name="ck_ornek_kirec"),
         Index("ix_ornek_bolge_urun", "bolge", "urun"),
+    )
+
+
+class Etiket(Taban):
+    """Bir toprak örneği için 'doğru' kabul edilen ihtiyaç sınıfları: modelin eğitim hedefi.
+
+    Sentetik veride 'sentetik_kural' tarafından, gerçek veride ziraat mühendisi tarafından verilir.
+    (3. adımda eklendi: öneriler modelin çıktısıdır, eğitim hedefi olarak kullanılamaz.)
+    """
+
+    __tablename__ = "etiketler"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    ornek_id: Mapped[int] = mapped_column(ForeignKey("toprak_ornekleri.id", ondelete="CASCADE"), unique=True)
+    olusturma: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=simdi)
+    kaynak: Mapped[str] = mapped_column(String(10))
+    etiketleyen: Mapped[str] = mapped_column(String(80))
+    azot_ihtiyaci: Mapped[str] = mapped_column(String(10))
+    fosfor_ihtiyaci: Mapped[str] = mapped_column(String(10))
+    potasyum_ihtiyaci: Mapped[str] = mapped_column(String(10))
+
+    ornek: Mapped[ToprakOrnegi] = relationship(back_populates="etiket")
+
+    __table_args__ = (
+        CheckConstraint(check_ifadesi("kaynak", KAYNAKLAR), name="ck_etiket_kaynak"),
+        CheckConstraint(check_ifadesi("azot_ihtiyaci", IHTIYAC_SINIFLARI[:3]), name="ck_etiket_azot"),
+        CheckConstraint(check_ifadesi("fosfor_ihtiyaci", IHTIYAC_SINIFLARI[:3]), name="ck_etiket_fosfor"),
+        CheckConstraint(check_ifadesi("potasyum_ihtiyaci", IHTIYAC_SINIFLARI[:3]), name="ck_etiket_potasyum"),
     )
 
 

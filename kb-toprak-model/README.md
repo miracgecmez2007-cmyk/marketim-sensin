@@ -14,7 +14,7 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 |---|---|---|
 | 1 | Proje yapısı (Python, FastAPI, veritabanı, ML paketleri) | Tamam |
 | 2 | Veri şeması (toprak örneği, öneri, geri bildirim, hasat) | Tamam |
-| 3 | Sentetik başlangıç verisi (açıkça "SENTETİK" etiketli) | Bekliyor |
+| 3 | Sentetik başlangıç verisi (açıkça "SENTETİK" etiketli) | Tamam |
 | 4 | Başlangıç modeli: eğitim ve değerlendirme | Bekliyor |
 | 5 | Kendini geliştirme döngüsü (eşik, karşılaştırma, onaylı devreye alma, sürüm kaydı, geri dönüş) | Bekliyor |
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Bekliyor |
@@ -40,8 +40,9 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 
 ```
 toprak_ornekleri ──< oneriler ──< geri_bildirimler
-        │               │
-        └──< hasat_sonuclari (oneri_id isteğe bağlı)
+        │  │            │
+        │  └──< hasat_sonuclari (oneri_id isteğe bağlı)
+        └─── etiketler (örnek başına bir: "doğru" ihtiyaç sınıfları = eğitim hedefi)
 model_surumleri ──< oneriler (hangi sürüm verdi)
 guvenli_sinirlar (bağımsız; uzman onaylı üst sınırlar)
 ```
@@ -82,6 +83,11 @@ mg/kg'a çevrilmesi gerekir; dönüşüm aracı öneri adımında eklenecek.
 `kireclemeyi_degerlendir`, `tuzluluk_yonetimi`, `sulama_duzenini_gozden_gecir`), `miktarlar_kg_da`
 (sınırlar onaylanana kadar boş), `guven` (0–1), `uzmana_danis` (evet/hayır), `model_surum_id`.
 
+**etiketler** (3. adımda eklendi): `ornek_id` (örnek başına bir), `azot_ihtiyaci`, `fosfor_ihtiyaci`,
+`potasyum_ihtiyaci` (`dusuk` / `orta` / `yuksek`), `etiketleyen` (`sentetik_kural` veya uzmanın adı).
+Neden ayrı tablo: öneriler modelin **çıktısıdır**; eğitim hedefi olarak kullanılırsa model kendi
+hatalarını öğrenir. Gerçek veride etiketi ziraat mühendisi verir.
+
 **geri_bildirimler:** `oneri_id`, `sonuc` (`ise_yaradi` / `yaramadi` / `emin_degilim`), `notlar`.
 
 **hasat_sonuclari:** `ornek_id`, `oneri_id` (isteğe bağlı), `urun`, `sezon`, `verim_kg_da` (0–100.000),
@@ -92,6 +98,70 @@ mg/kg'a çevrilmesi gerekir; dönüşüm aracı öneri adımında eklenecek.
 
 **guvenli_sinirlar:** `urun`, `besin` (`N` / `P2O5` / `K2O`), `ust_sinir_kg_da` (saf besin, kg/dönüm),
 `kaynak_belge`, `onaylayan`, `onay_tarihi`.
+
+## Sentetik veri
+
+> **Bu veri gerçek tarlaları temsil etmez.** Bölge dağılımları, etiket eşikleri, verim düzeyleri ve
+> "önerinin işe yarama" olasılıkları sistemi sınamak için yazılmış **varsayımlardır**. Sentetik veriyle
+> eğitilen model ancak bu kuralları öğrenir; çiftçiye öneri vermek için kullanılmaz.
+> Her kayıt `kaynak = "sentetik"` ve "SENTETİK – gerçek ölçüm değildir" notu taşır.
+
+Üretmek (önce eski sentetik kayıtları siler, gerçek kayıtlara dokunmaz):
+
+```bash
+.venv\Scripts\python -m ml.sentetik_veri --adet 5000 --tohum 42 --temizle
+```
+
+Aynı `--tohum` ile her zaman aynı veri üretilir.
+
+### Nasıl üretiliyor?
+
+1. **Bölge profili** (`ml/sentetik_veri.py`): 7 bölgenin her biri için pH, organik madde, fosfor, potasyum,
+   tuzluluk ve nem dağılımı ile bölgedeki ürünler ve oranları. Değerler birbiriyle ilişkilidir:
+   toplam azot ≈ organik madde / 17, yüksek pH'lı topraklarda kireç çok daha olası.
+2. **Etiket kuralı** (`ml/etiket_kurali.py`): ihtiyaç sınıfları aşağıdaki **varsayımsal** eşiklerle verilir.
+3. **Gürültü:** her besinde etiketlerin yaklaşık **%10**'u bir basamak kaydırılır. Gerçek hayattaki
+   belirsizliği taklit eder; model yapay olarak %100 başarılı görünmez.
+4. **Geçmiş öneriler ve geri bildirimler** (5. adımdaki döngüyü sınamak için): örneklerin %60'ına
+   varsayımsal eski bir önericinin önerisi eklenir (her besinde %20 yanılır). Doğru öneri %75, yanlış öneri
+   %35 olasılıkla "işe yaradı" alır; geri bildirimlerin %10'u "emin değilim".
+5. **Hasat:** ürünün sentetik ortalama verimi (ör. buğday 320, pamuk 480 kg/dönüm) × rastgele değişim.
+   Uygulanan doğru öneri sentetik verimi ~%3 artırır, yanlışı ~%2 düşürür. **Bu oranlar uydurmadır**;
+   yalnızca döngünün "iyi öneriyi" ayırt edip edemediğini sınamak içindir.
+
+### Sentetik etiket eşikleri (tarımsal tavsiye değildir)
+
+| Besin | Ölçüm | İhtiyaç **yüksek** | **orta** | **düşük** |
+|---|---|---|---|---|
+| Azot | organik madde % | < 2,0 | 2,0 – 3,5 | > 3,5 |
+| Fosfor | yarayışlı P, mg/kg | < 8 | 8 – 20 | > 20 |
+| Potasyum | değişebilir K, mg/kg | < 150 | 150 – 300 | > 300 |
+
+- Azot isteği yüksek ürünlerde (mısır, pamuk, domates, patates, şeker pancarı) organik madde eşikleri 0,5 puan yukarı kayar.
+- pH > 8 **ve** kireç > %15 ise fosfor ihtiyacı bir basamak artar (fosfor alımı zorlaşır varsayımı).
+- Toprak iyileştirme kodları: organik madde < %2 → `organik_madde_artir`; pH > 8 veya kireç > %15 →
+  `kirec_ve_mikro_besin_bak`; pH < 5,5 → `kireclemeyi_degerlendir`; EC > 4 dS/m → `tuzluluk_yonetimi`;
+  nem < %8 veya > %40 → `sulama_duzenini_gozden_gecir`.
+
+### Üretilen veri (tohum 42, 5.000 örnek)
+
+| | Sayı |
+|---|---|
+| Toprak örneği / etiket | 5.000 / 5.000 |
+| Öneri / geri bildirim / hasat | 3.035 / 2.117 / 1.535 |
+
+| Bölge | pH | Organik madde % | P mg/kg | K mg/kg | EC dS/m |
+|---|---|---|---|---|---|
+| Akdeniz | 7,68 | 1,73 | 14,3 | 350 | 0,77 |
+| Ege | 7,39 | 1,95 | 17,0 | 331 | 0,59 |
+| Marmara | 7,01 | 2,41 | 18,4 | 307 | 0,44 |
+| İç Anadolu | 7,89 | 1,63 | 10,9 | 418 | 1,12 |
+| Karadeniz | 5,89 | 3,52 | 11,7 | 238 | 0,32 |
+| Doğu Anadolu | 7,31 | 2,65 | 9,4 | 332 | 0,48 |
+| Güneydoğu Anadolu | 7,80 | 1,42 | 9,5 | 455 | 1,16 |
+
+Sınıf dağılımı: azot ihtiyacı yüksek %57 / orta %33 / düşük %11; fosfor yüksek %36 / orta %48 / düşük %16;
+potasyum yüksek %8 / orta %43 / düşük %49. Gerçekleşen gürültü: %9,2 – %9,8.
 
 ## Kurulum (Windows)
 
@@ -141,6 +211,9 @@ kb-toprak-model/
     tablolar.py      veritabanı tabloları ve kısıtları
     semalar.py       API girişlerinin doğrulanması
     main.py          FastAPI uygulaması ve uçlar
+  ml/
+    etiket_kurali.py sentetik veri için etiket ve iyileştirme kuralları (varsayımsal eşikler)
+    sentetik_veri.py SENTETİK veri üreteci ve komut satırı aracı
   tests/             otomatik testler
   veri/              yerel SQLite dosyası (Git'e girmez)
   model_kayitlari/   eğitilmiş model sürümleri

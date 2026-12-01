@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from app.semalar import GuvenliSinirGirdi, HasatSonucuGirdi, ToprakOrnegiGirdi
 from app.tablolar import GeriBildirim, GuvenliSinir, HasatSonucu, ModelSurumu, Oneri, ToprakOrnegi
 
-TABLOLAR = {"toprak_ornekleri", "model_surumleri", "oneriler", "geri_bildirimler", "hasat_sonuclari", "guvenli_sinirlar"}
+TABLOLAR = {"toprak_ornekleri", "etiketler", "model_surumleri", "oneriler", "geri_bildirimler", "hasat_sonuclari", "guvenli_sinirlar"}
 
 
 def ornek_degerleri(**degisen):
