@@ -6,7 +6,7 @@ Tablolar 2. adımda (veri şeması) bu dosyadaki Taban sınıfından türetilece
 
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -21,7 +21,26 @@ def motor_olustur(database_url: str) -> Engine:
     if database_url.startswith("sqlite"):
         # SQLite: FastAPI farklı iş parçacıklarından erişebilsin
         baglanti_secenekleri["check_same_thread"] = False
-    return create_engine(database_url, connect_args=baglanti_secenekleri, pool_pre_ping=True)
+    motor = create_engine(database_url, connect_args=baglanti_secenekleri, pool_pre_ping=True)
+    if database_url.startswith("sqlite"):
+        # SQLite yabancı anahtar kısıtlarını varsayılan olarak denetlemez; her bağlantıda açılır
+        @event.listens_for(motor, "connect")
+        def _yabanci_anahtarlari_ac(dbapi_baglanti, _kayit):
+            imlec = dbapi_baglanti.cursor()
+            imlec.execute("PRAGMA foreign_keys=ON")
+            imlec.close()
+    return motor
+
+
+def tablolari_olustur(motor: Engine) -> None:
+    """Eksik tabloları oluşturur.
+
+    Varsayım: geliştirme aşamasında şema değişiklikleri için geçiş (migration) aracı yok;
+    gerçek veriyle sunucuya çıkmadan önce Alembic eklenecek.
+    """
+    from app import tablolar  # noqa: F401  (tabloların Taban'a kaydı için)
+
+    Taban.metadata.create_all(motor)
 
 
 def oturum_fabrikasi(motor: Engine) -> sessionmaker[Session]:

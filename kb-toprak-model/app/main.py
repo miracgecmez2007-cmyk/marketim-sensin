@@ -8,7 +8,7 @@ from fastapi import FastAPI
 
 from app import __version__
 from app.config import Ayarlar, ayarlari_al
-from app.db import motor_olustur, veritabani_calisiyor_mu
+from app.db import motor_olustur, oturum_fabrikasi, tablolari_olustur, veritabani_calisiyor_mu
 
 
 def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
@@ -23,6 +23,7 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
     ayarlar.model_klasoru.mkdir(parents=True, exist_ok=True)
 
     motor = motor_olustur(ayarlar.database_url)
+    tablolari_olustur(motor)
     uygulama = FastAPI(
         title="KB TOPRAK model servisi",
         version=__version__,
@@ -30,6 +31,7 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
     )
     uygulama.state.ayarlar = ayarlar
     uygulama.state.motor = motor
+    uygulama.state.oturum_fabrikasi = oturum_fabrikasi(motor)
 
     @uygulama.get("/saglik", tags=["sistem"])
     def saglik() -> dict:

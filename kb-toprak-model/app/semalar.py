@@ -1,0 +1,93 @@
+"""Giriş doğrulama şemaları (Pydantic).
+
+API'ye gelen veri veritabanına yazılmadan önce burada denetlenir; hatalı değer
+kullanıcıya anlaşılır bir Türkçe iletiyle geri döner. Aralıklar tablolardaki
+kısıtlarla aynıdır.
+"""
+
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.sabitler import BOLGELER, BESINLER, GERI_BILDIRIM_SONUCLARI, IHTIYAC_SINIFLARI, KAYNAKLAR
+
+Kaynak = Literal[KAYNAKLAR]  # type: ignore[valid-type]
+Bolge = Literal[BOLGELER]  # type: ignore[valid-type]
+IhtiyacSinifi = Literal[IHTIYAC_SINIFLARI]  # type: ignore[valid-type]
+GeriBildirimSonucu = Literal[GERI_BILDIRIM_SONUCLARI]  # type: ignore[valid-type]
+Besin = Literal[BESINLER]  # type: ignore[valid-type]
+
+
+class ToprakOrnegiGirdi(BaseModel):
+    """Yeni toprak analizi girişi."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    kaynak: Kaynak = "gercek"
+    bolge: Bolge
+    il: str | None = Field(default=None, max_length=40)
+    urun: str = Field(min_length=1, max_length=60)
+    numune_tarihi: date | None = None
+    ph: float = Field(ge=3, le=10, description="pH (1:2,5 su)")
+    organik_madde_yuzde: float = Field(ge=0, le=30, description="Organik madde, %")
+    toplam_azot_yuzde: float = Field(ge=0, le=2, description="Toplam azot, %")
+    fosfor_mg_kg: float = Field(ge=0, le=500, description="Yarayışlı fosfor (P), mg/kg")
+    potasyum_mg_kg: float = Field(ge=0, le=3000, description="Değişebilir potasyum (K), mg/kg")
+    nem_yuzde: float = Field(ge=0, le=100, description="Toprak nemi, %")
+    ec_ds_m: float | None = Field(default=None, ge=0, le=50, description="Tuzluluk (EC), dS/m")
+    kirec_yuzde: float | None = Field(default=None, ge=0, le=90, description="Kireç (CaCO3), %")
+    notlar: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("numune_tarihi")
+    @classmethod
+    def gelecek_tarih_olamaz(cls, deger: date | None) -> date | None:
+        if deger is not None and deger > date.today():
+            raise ValueError("Numune tarihi gelecekte olamaz.")
+        return deger
+
+
+class ToprakOrnegiCikti(ToprakOrnegiGirdi):
+    """Kaydedilmiş toprak örneği."""
+
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+
+
+class GeriBildirimGirdi(BaseModel):
+    """Bir öneri hakkında geri bildirim."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    oneri_id: int = Field(gt=0)
+    kaynak: Kaynak = "gercek"
+    sonuc: GeriBildirimSonucu
+    notlar: str | None = Field(default=None, max_length=2000)
+
+
+class HasatSonucuGirdi(BaseModel):
+    """Hasat verimi girişi (kg/dönüm)."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    ornek_id: int = Field(gt=0)
+    oneri_id: int | None = Field(default=None, gt=0)
+    kaynak: Kaynak = "gercek"
+    urun: str = Field(min_length=1, max_length=60)
+    sezon: str | None = Field(default=None, max_length=40)
+    verim_kg_da: float = Field(ge=0, le=100000)
+    oneri_uygulandi: bool
+    kontrol_verim_kg_da: float | None = Field(default=None, ge=0, le=100000)
+
+
+class GuvenliSinirGirdi(BaseModel):
+    """Uzman onaylı gübre üst sınırı. Kaynak belge ve onaylayan zorunludur."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    urun: str = Field(min_length=1, max_length=60)
+    besin: Besin
+    ust_sinir_kg_da: float = Field(gt=0, le=100, description="Saf besin olarak kg/dönüm")
+    kaynak_belge: str = Field(min_length=3, max_length=500)
+    onaylayan: str = Field(min_length=3, max_length=80)
+    onay_tarihi: date
