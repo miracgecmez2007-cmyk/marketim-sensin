@@ -1,6 +1,11 @@
 """Testler için ortak hazırlık: her test geçici bir veritabanı ve model klasörüyle çalışır."""
 
-import pytest
+import os
+
+# joblib'in Windows'taki çekirdek sayısı uyarısını önler (paketler içe aktarılmadan önce ayarlanmalı)
+os.environ.setdefault("LOKY_MAX_CPU_COUNT", str(os.cpu_count() or 1))
+
+import pytest  # noqa: E402
 from fastapi.testclient import TestClient
 
 from app.config import Ayarlar

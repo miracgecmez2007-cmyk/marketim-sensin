@@ -15,7 +15,7 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 1 | Proje yapısı (Python, FastAPI, veritabanı, ML paketleri) | Tamam |
 | 2 | Veri şeması (toprak örneği, öneri, geri bildirim, hasat) | Tamam |
 | 3 | Sentetik başlangıç verisi (açıkça "SENTETİK" etiketli) | Tamam |
-| 4 | Başlangıç modeli: eğitim ve değerlendirme | Bekliyor |
+| 4 | Başlangıç modeli: eğitim ve değerlendirme | Tamam |
 | 5 | Kendini geliştirme döngüsü (eşik, karşılaştırma, onaylı devreye alma, sürüm kaydı, geri dönüş) | Bekliyor |
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Bekliyor |
 | 7 | API, testler, README | Kısmen (her adımda güncellenir) |
@@ -163,6 +163,47 @@ Aynı `--tohum` ile her zaman aynı veri üretilir.
 Sınıf dağılımı: azot ihtiyacı yüksek %57 / orta %33 / düşük %11; fosfor yüksek %36 / orta %48 / düşük %16;
 potasyum yüksek %8 / orta %43 / düşük %49. Gerçekleşen gürültü: %9,2 – %9,8.
 
+## Model: eğitim ve değerlendirme
+
+```bash
+.venv\Scripts\python -m ml.egitim            # yeni sürüm (v1, v2, …) eğitir, "aday" olarak kaydeder
+.venv\Scripts\python -m ml.egitim --esik 0.7 # "belirsiz" güven eşiğini değiştirir
+```
+
+- **Model:** azot, fosfor ve potasyum için ayrı birer LightGBM sınıflandırıcı. Girdiler: bölge, ürün, pH,
+  organik madde, toplam azot, fosfor, potasyum, nem, tuzluluk, kireç. Eğitimde görülmeyen ürün hata
+  vermez, "bilinmiyor" sayılır.
+- **Sabit test seti:** ilk eğitimde verinin %20'si bölgelere göre dengeli seçilir ve
+  `model_kayitlari/test_seti.json` dosyasına yazılır. Sonraki bütün sürümler **aynı** örneklerle
+  değerlendirilir; yeni gelen veri yalnızca eğitime girer.
+- **Ölçüler:** doğruluk, hata oranı, makro F1, karışıklık tablosu, **bölge bazında doğruluk**, kapsama
+  (modelin "belirsiz" demeden cevap verdiği oran) ve kapsananlarda doğruluk.
+- **Karşılaştırma:** "her zaman en sık sınıf" (hiçbir şey öğrenmeyen yöntem) ve sentetik veriyi üreten
+  etiket kuralının kendisi.
+- **Kayıt:** her sürüm `model_kayitlari/vN/` altına `model.joblib`, `metrikler.json` ve Türkçe `rapor.md`
+  olarak, ayrıca `model_surumleri` tablosuna **aday** olarak yazılır. Aynı sürüm adı ezilmez.
+  Devreye alma 5. adımdaki onay akışıyla yapılır. (Bu klasör yerel veritabanına bağlı olduğu için Git'e girmez.)
+
+### v1 sonuçları (sentetik veri, 4.000 eğitim / 1.000 test örneği)
+
+| Besin | Doğruluk | Makro F1 | Kapsama | En sık sınıf | Etiket kuralı (tavan) |
+|---|---|---|---|---|---|
+| Azot | %91,3 | 0,895 | %98,9 | %58,1 | %91,8 |
+| Fosfor | %89,6 | 0,889 | %98,9 | %47,1 | %90,0 |
+| Potasyum | %91,7 | 0,900 | %99,5 | %47,2 | %91,8 |
+
+Bölge bazında doğruluk %89,3 (Doğu Anadolu) ile %92,9 (Güneydoğu Anadolu) arasında. Model hiçbir örnekte
+"düşük" ile "yüksek"i karıştırmadı; hatalar komşu sınıflar arasında.
+
+**Nasıl okunmalı:** model sentetik kuralı neredeyse tamamen öğrenmiştir (tavan ~%91). Bu, sistemin doğru
+çalıştığını gösterir; **gerçek tarlada işe yaradığını göstermez**.
+
+**"Belirsiz" eşiği hakkında not:** sentetik veride hatalar rastgele etiket gürültüsünden gelir; hiçbir güven
+ölçüsü bunları önceden ayıramaz. Bu yüzden eşik bu veride doğruluğu belirgin artırmaz (kapsama ~%99).
+Daha büyük model ve olasılık kalibrasyonu (sigmoid, isotonic) denendi, fark yaratmadı; sade ayarlar seçildi.
+Asıl "emin değilim" koruması 6. adımda eklenecek: alışılmadık girdiler (bilinmeyen ürün, eğitimde
+görülmemiş uç değerler, eksik ölçüm) ve güvenli sınır kontrolü.
+
 ## Kurulum (Windows)
 
 Python 3.12 gerekir.
@@ -214,6 +255,8 @@ kb-toprak-model/
   ml/
     etiket_kurali.py sentetik veri için etiket ve iyileştirme kuralları (varsayımsal eşikler)
     sentetik_veri.py SENTETİK veri üreteci ve komut satırı aracı
+    veri.py          eğitim verisinin okunması ve sabit test seti
+    egitim.py        eğitim, değerlendirme, karşılaştırma, sürüm kaydı ve rapor
   tests/             otomatik testler
   veri/              yerel SQLite dosyası (Git'e girmez)
   model_kayitlari/   eğitilmiş model sürümleri
