@@ -1,0 +1,20 @@
+{
+  "type": "Feature",
+  "properties": {
+    "ad": "ÖRNEK - Çukurova pamuk tarlası (60 dönüm)",
+    "il": "Adana",
+    "not": "ÖRNEK veri: gerçek bir tarla değildir. Yüreğir ovasında yaklaşık bir konumdur (merkez 36.78 K, 35.37 D), yaklaşık 300 m x 200 m. Kendi tarlanızın sınırıyla değiştirin. Koordinat sırası [boylam, enlem], WGS84."
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [35.368318, 36.779099],
+        [35.371682, 36.779099],
+        [35.371682, 36.780901],
+        [35.368318, 36.780901],
+        [35.368318, 36.779099]
+      ]
+    ]
+  }
+}

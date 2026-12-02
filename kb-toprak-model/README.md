@@ -20,7 +20,7 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
 | 7 | API, testler, README | Tamam |
 
-Otomatik testler: **141 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+Otomatik testler: **149 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
 
 ### Birim netliği ve doz şablonu (2 Aralık 2026)
 
@@ -425,7 +425,19 @@ belirlemez**; yalnızca izleme ve modele ileride ek özellik içindir. Güvenli 
 
 ### Kullanım
 
-1. **Tarla ekleyin** (yönetici anahtarıyla; GeoJSON Polygon, WGS84 [boylam, enlem]):
+1. **Tarla ekleyin.** En kolayı GeoJSON dosyasından (internete çıkmaz; aynı adda tarla varsa yenisini eklemez):
+
+   ```bash
+   .venv\Scripts\python -m araclar.tarla_ekle                    # ÖRNEK Çukurova pamuk tarlası, 60 dönüm
+   .venv\Scripts\python -m araclar.tarla_ekle --dosya tarlam.geojson --ad "Kuzey parsel" --il Adana
+   .venv\Scripts\python -m araclar.tarla_ekle --kuru             # yalnızca denetle
+   ```
+
+   `ornekler/ornek_tarla_cukurova.geojson` **ÖRNEK** bir sınırdır (Yüreğir ovasında yaklaşık konum, 300 m x 200 m);
+   gerçek bir tarla değildir. Kendi tarlanızın sınırını Google Earth'te çizip KML'i GeoJSON'a çevirerek ya da
+   geojson.io'da çizerek aynı biçimde kaydedebilirsiniz. Komut eklenen tarlanın numarasını yazar.
+
+   API ile (yönetici anahtarıyla; GeoJSON Polygon, WGS84 [boylam, enlem]):
 
    ```powershell
    $tarla = '{"ad":"Örnek tarla","il":"Adana","sinir_geojson":{"type":"Polygon","coordinates":[[[35.300,37.000],[35.301,37.000],[35.301,37.001],[35.300,37.001],[35.300,37.000]]]}}'
@@ -540,6 +552,7 @@ kb-toprak-model/
     sablon_aktar.py        doldurulmuş uzman şablonunu denetleyip güvenli sınır tablosuna aktarma
     doz_aktar.py           doz şablonunu güvenli sınır kontrolüyle doz tablosuna aktarma
     sablon_ortak.py        iki şablonun ortak katı kuralları (birim, besin, bölge, sayı)
+    tarla_ekle.py          GeoJSON dosyasından uydu takibi için tarla ekleme
     uydu_gorevi_olustur.ps1  günlük uydu işi için Windows Görev Zamanlayıcı görevi
   uydu/
     kaynaklar/temel.py     veri kaynağı arayüzü (değiştirilebilir sağlayıcı)
@@ -550,6 +563,8 @@ kb-toprak-model/
   sablonlar/
     uzman_doz_ve_guvenli_sinir_tablosu.csv  ziraat mühendisinin dolduracağı şablon
     OKUBENI.txt                             şablonun nasıl doldurulacağı
+  ornekler/
+    ornek_tarla_cukurova.geojson  ÖRNEK tarla sınırı (canlı uydu denemesi için)
   tests/             otomatik testler
   veri/              yerel SQLite dosyası (Git'e girmez)
   model_kayitlari/   eğitilmiş model sürümleri

@@ -79,6 +79,10 @@ cd kb-toprak-model
 
 ## Sonraki adımlar (öneri)
 
-1. Bir deneme tarlasıyla canlı doğrulama (yukarıda 1. madde).
+1. Bir deneme tarlasıyla canlı doğrulama (yukarıda 1. madde). **Hazır:** ÖRNEK Çukurova pamuk tarlası (60,05 dönüm,
+   `ornekler/ornek_tarla_cukurova.geojson`) `python -m araclar.tarla_ekle` ile geliştirme veritabanına **1 numaralı
+   tarla** olarak eklendi (önce yedek: `veri/kbtoprak_yedek_ornek_tarla_oncesi_20261202_125041.db`). Deneme için tek
+   komut: `.venv\Scripts\python -m uydu.gunluk --tarla 1`. Bu komut Planetary Computer'a yalnızca bu ÖRNEK sınırı ve
+   tarih aralığını gönderir; toprak analizi, model veya müşteri verisi gönderilmez.
 2. Doğrulama başarılıysa Görev Zamanlayıcı görevini oluşturmak.
 3. Dalı inceleyip ana dala almak (birleştirme sizin onayınızla).
