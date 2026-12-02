@@ -1,6 +1,6 @@
 # Sentinel-1 / Sentinel-2 uydu modülü – çalışma raporu
 
-Tarih: 2 Aralık 2026 · Dal: `sentinel-modulu` (ana dala dokunulmadı, push yapılmadı)
+Tarih: 2 Aralık 2026 · Dal: `sentinel-modulu`; sizin onayınızla aynı gün ana dala (`main`) alındı. Push yapılmadı.
 
 ## Özet
 
@@ -116,4 +116,4 @@ cd kb-toprak-model
    komut: `.venv\Scripts\python -m uydu.gunluk --tarla 1`. Bu komut Planetary Computer'a yalnızca bu ÖRNEK sınırı ve
    tarih aralığını gönderir; toprak analizi, model veya müşteri verisi gönderilmez.
 2. Doğrulama başarılıysa Görev Zamanlayıcı görevini oluşturmak.
-3. Dalı inceleyip ana dala almak (birleştirme sizin onayınızla).
+3. ~~Dalı inceleyip ana dala almak.~~ **Yapıldı** (2 Aralık 2026, sizin onayınızla; push yok).
