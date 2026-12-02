@@ -394,3 +394,46 @@ def test_gizli_ayarlar_git_disinda():
     assert ".env" in gitignore and "!.env.ornek" in gitignore
     ornek = (PROJE / ".env.ornek").read_text(encoding="utf-8")
     assert all(s.startswith("#") or not s.strip() for s in ornek.splitlines())  # içinde değer yok, yalnızca açıklama
+
+
+# --- Windows: Türkçe karakterli klasör yolu (canlı denemede bulunan sorun) ---
+
+def test_sertifika_turkce_karakterli_yoldan_ascii_klasore_kopyalanir(tmp_path):
+    from uydu.kaynaklar.planetary import ascii_sertifika
+
+    kaynak = tmp_path / "HERŞEY" / "cacert.pem"
+    kaynak.parent.mkdir()
+    kaynak.write_bytes(b"-----BEGIN CERTIFICATE-----\nORNEK\n")
+    turkce_aday, ascii_aday = tmp_path / "ÇALIŞMA", tmp_path / "kbtoprak"
+    yol = ascii_sertifika(str(kaynak), [turkce_aday, ascii_aday])
+    assert yol == str(ascii_aday / "cacert.pem") and yol.isascii()
+    assert Path(yol).read_bytes() == kaynak.read_bytes()
+    assert not turkce_aday.exists()  # Türkçe karakterli aday atlanır
+    kaynak.write_bytes(b"YENI")  # kaynak değişirse kopya yenilenir
+    assert Path(ascii_sertifika(str(kaynak), [ascii_aday])).read_bytes() == b"YENI"
+    assert ascii_sertifika(str(kaynak), [turkce_aday]) is None  # uygun klasör yok
+
+
+def test_sertifika_yolu_zaten_ascii_ise_aynen_kullanilir(tmp_path):
+    from uydu.kaynaklar.planetary import ascii_sertifika
+
+    kaynak = tmp_path / "cacert.pem"
+    kaynak.write_bytes(b"x")
+    assert ascii_sertifika(str(kaynak), [tmp_path / "baska"]) == str(kaynak)
+    assert not (tmp_path / "baska").exists()
+
+
+def test_sertifika_kaynagi_ortamdaki_gdal_ayarini_one_alir(monkeypatch):
+    from uydu.kaynaklar.planetary import _sertifika_kaynagi
+
+    monkeypatch.setenv("GDAL_CURL_CA_BUNDLE", r"C:\HERŞEY\gdal.pem")
+    monkeypatch.setenv("CURL_CA_BUNDLE", r"C:\diger.pem")
+    assert _sertifika_kaynagi() == r"C:\HERŞEY\gdal.pem"
+
+
+def test_okunamayan_gdal_iletisi_anlasilir_turkce_hataya_cevrilir():
+    from uydu.kaynaklar.planetary import _hata_cevir
+
+    ham = r"C:\Users\x\HERŞEY\cacert.pem".encode("cp1254")
+    hata = _hata_cevir(UnicodeDecodeError("utf-8", ham, 12, 13, "invalid continuation byte"), "S1 / vv okunamadı")
+    assert type(hata) is KaynakHatasi and "Türkçe karakter" in str(hata)

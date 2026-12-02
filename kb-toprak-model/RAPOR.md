@@ -32,11 +32,8 @@ Ayrıca önceki oturumdan kalan README eksikleri tamamlandı (birim kuralı, doz
 
 ## Bilerek atlananlar / yapılmayanlar
 
-1. **Gerçek Planetary Computer'a canlı deneme yapılmadı.** Plan, örnek bir tarla için tek bir okuma isteği öngörüyordu;
-   "dışarıya proje verisi gönderme" kuralı nedeniyle atlandı. Kod gerçek kütüphanelerle yazıldı ve sahte yanıtlarla test
-   edildi, ama gerçek servisle uçtan uca doğrulanmadı. **Sizin yapmanız önerilir:** README > "Uydu verisi > Kullanım"
-   adımlarıyla bir deneme tarlası ekleyip `python -m uydu.gunluk --tarla 1` çalıştırın ve `logs/uydu.log`'a bakın.
-   Özellikle `sentinel-1-rtc` koleksiyonunun anahtarsız erişilebilir olduğu bu denemede kesinleşir.
+1. ~~Gerçek Planetary Computer'a canlı deneme yapılmadı.~~ **Sonradan yapıldı (2 Aralık 2026, sizin onayınızla)**:
+   aşağıdaki "Canlı deneme" bölümüne bakın.
 2. **Windows Görev Zamanlayıcı görevi oluşturulmadı.** Betik hazır (`araclar/uydu_gorevi_olustur.ps1`) ama bilgisayarın
    ayarını değiştirdiği için çalıştırılmadı; isterseniz siz çalıştırın.
 3. **PostgreSQL kurulmadı.** Kod PostgreSQL ile uyumlu (SQLAlchemy); geliştirmede önceki kararınızla SQLite kullanılıyor.
@@ -62,6 +59,39 @@ Ayrıca önceki oturumdan kalan README eksikleri tamamlandı (birim kuralı, doz
 - **Günlük iş denemesi** geliştirme veritabanında çalıştırıldı: kayıtlı tarla olmadığı için internete istek gitmedi;
   log doğru yazıldı ("0 tarla … 0 hata").
 
+## Canlı deneme (2 Aralık 2026)
+
+ÖRNEK Çukurova pamuk tarlası (1 numaralı tarla, 60,05 dönüm) için `python -m uydu.gunluk --tarla 1` çalıştırıldı.
+Planetary Computer'a yalnızca bu ÖRNEK sınır ve tarih aralığı gitti; hesap / anahtar gerekmedi
+(`sentinel-1-rtc` dahil).
+
+**1. deneme – bulunan hata:** Görüntüler bulundu ama 39 görüntünün hiçbiri okunamadı. Neden: proje klasörünün adındaki
+"Ş" (`HERŞEY`). Windows'ta GDAL'ın internet bileşeni (curl), yolu Türkçe karakterli sertifika dosyasını açamıyor;
+üstelik bir kütüphane GDAL'ı bu dosyaya kendisi yönlendiriyordu. Sistem çökmedi, her görüntüyü Türkçe logladı.
+Bu hata sahte verili testlerde görülemezdi; canlı deneme olmasa ilk gerçek tarlada ortaya çıkacaktı.
+
+**Düzeltme:** Sertifika dosyası yolunda Türkçe karakter varsa dosya Türkçe karaktersiz bir klasöre
+(`%LOCALAPPDATA%\kbtoprak\cacert.pem`) kopyalanıyor ve GDAL süreç genelinde ona yönlendiriliyor (GDAL görüntüyü
+yardımcı iş parçacıklarıyla da okuduğu için yalnızca o anki işleme ayar vermek yetmedi). Bu hata yine olursa log artık
+anlaşılır bir Türkçe ileti veriyor. 4 yeni test eklendi.
+
+**2. deneme – başarılı:** 39 görüntü işlendi (13 Sentinel-2, 26 Sentinel-1), **117 ölçüm** kaydedildi, 0 hata,
+yaklaşık 1,5 dakika. Aynı komut tekrar çalıştırılınca yeni görüntü olmadığı için 0 ölçüm yazdı (çoğaltma yok).
+
+| Gösterge | Görüntü | Ortalama aralığı (tarih bazında) | Piksel |
+|---|---|---|---|
+| NDVI | 13 | 0,38 – 0,49 | 601 (10 m) |
+| NDRE | 13 | 0,26 – 0,35 | 150 (20 m) |
+| NDMI | 13 | 0,03 – 0,11 | 150 (20 m) |
+| VV | 26 | 0,10 – 0,31 (doğrusal) | 601 |
+| VH | 26 | 0,02 – 0,05 (doğrusal) | 601 |
+| VH/VV | 26 | 0,16 – 0,28 | 601 |
+
+Piksel sayıları 60 dönümle tutarlı (60.000 m² ≈ 600 adet 10 m piksel, 150 adet 20 m piksel). Ekim–Kasım aralığında
+bütün Sentinel-2 görüntüleri tarla üzerinde bulutsuzdu. Tarla içinde NDVI 0,1 ile 0,9 arasında değişiyor: ÖRNEK sınır
+gerçek bir parsele oturmadığı için birden fazla tarlayı / yolu kapsıyor olabilir. Bunlar **ÖRNEK konum** değerleridir;
+gübre kararı için kullanılmaz.
+
 ## Varsayımlar (uzman / sizin onayınızı bekler)
 
 - Tarla içinde temiz piksel oranı eşiği %50; ilk taramada geriye 60 gün.
@@ -79,7 +109,8 @@ cd kb-toprak-model
 
 ## Sonraki adımlar (öneri)
 
-1. Bir deneme tarlasıyla canlı doğrulama (yukarıda 1. madde). **Hazır:** ÖRNEK Çukurova pamuk tarlası (60,05 dönüm,
+1. ~~Bir deneme tarlasıyla canlı doğrulama.~~ **Yapıldı ve başarılı** (yukarıda "Canlı deneme"). Sıradaki: kendi
+   gerçek tarlanızın sınırını `python -m araclar.tarla_ekle --dosya ... --ad ...` ile eklemek. Önceki not: ÖRNEK Çukurova pamuk tarlası (60,05 dönüm,
    `ornekler/ornek_tarla_cukurova.geojson`) `python -m araclar.tarla_ekle` ile geliştirme veritabanına **1 numaralı
    tarla** olarak eklendi (önce yedek: `veri/kbtoprak_yedek_ornek_tarla_oncesi_20261202_125041.db`). Deneme için tek
    komut: `.venv\Scripts\python -m uydu.gunluk --tarla 1`. Bu komut Planetary Computer'a yalnızca bu ÖRNEK sınırı ve

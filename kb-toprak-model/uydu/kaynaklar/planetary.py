@@ -6,12 +6,82 @@ anahtarı (daha yüksek istek limiti) yalnızca .env'den okunur.
 
 from __future__ import annotations
 
+import functools
+import logging
 import math
+import os
+import shutil
+import tempfile
 from datetime import date
+from pathlib import Path
 
 import numpy as np
 
 from uydu.kaynaklar.temel import BaglantiHatasi, BantVerisi, IstekLimitiHatasi, KaynakHatasi, Sahne, UyduKaynagi
+
+kayitci = logging.getLogger("kbtoprak.uydu")
+
+
+def ascii_sertifika(kaynak: str, adaylar: list[Path]) -> str | None:
+    """Sertifika dosyasının yolu Türkçe karakter (ör. "HERŞEY") içeriyorsa onu Türkçe karaktersiz bir klasöre kopyalar.
+
+    Windows'ta GDAL'ın içindeki curl, yolu Türkçe karakterli sertifika dosyasını açamaz; o zaman bulut üzerindeki
+    hiçbir görüntü okunamaz. Dönüş: kullanılacak yol; uygun klasör yoksa None.
+    """
+    if kaynak.isascii():
+        return kaynak
+    icerik = Path(kaynak).read_bytes()
+    for klasor in adaylar:
+        hedef = Path(klasor) / "cacert.pem"
+        if not str(hedef).isascii():
+            continue
+        try:
+            hedef.parent.mkdir(parents=True, exist_ok=True)
+            if not hedef.exists() or hedef.read_bytes() != icerik:
+                shutil.copyfile(kaynak, hedef)
+            return str(hedef)
+        except OSError:
+            continue
+    return None
+
+
+def _sertifika_kaynagi() -> str | None:
+    """GDAL'ın kullanacağı sertifika dosyası: ortamda ayarlı olan (kütüphaneler GDAL_CURL_CA_BUNDLE'ı certifi'ye
+    yönlendirebiliyor) ya da certifi'nin dosyası."""
+    for ad in ("GDAL_CURL_CA_BUNDLE", "CURL_CA_BUNDLE"):
+        if os.environ.get(ad):
+            return os.environ[ad]
+    try:
+        import certifi
+    except ImportError:
+        return None
+    return certifi.where()
+
+
+@functools.lru_cache(maxsize=1)
+def _sertifika_yolu() -> str | None:
+    """GDAL için Türkçe karaktersiz yoldaki sertifika dosyası (rasterio yüklendikten sonra çağrılmalı).
+
+    Ayar süreç geneline yapılır: GDAL bulut dosyalarını yardımcı iş parçacıklarıyla da okur ve rasterio.Env
+    ayarları yalnızca o anki iş parçacığında geçerlidir.
+    """
+    kaynak = _sertifika_kaynagi()
+    if not kaynak or not os.path.isfile(kaynak):
+        return None
+    adaylar = [Path(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()) / "kbtoprak",
+               Path(tempfile.gettempdir()) / "kbtoprak", Path(os.environ.get("PROGRAMDATA") or "C:/ProgramData") / "kbtoprak"]
+    yol = ascii_sertifika(kaynak, adaylar)
+    if yol and yol != kaynak:
+        from rasterio.env import set_gdal_config
+
+        for ad in ("GDAL_CURL_CA_BUNDLE", "CURL_CA_BUNDLE"):
+            os.environ[ad] = yol
+            set_gdal_config(ad, yol)
+        kayitci.info("Sertifika dosyası Türkçe karaktersiz klasöre kopyalandı: %s", yol)
+    if yol is None:
+        kayitci.warning("Sertifika dosyası Türkçe karaktersiz bir klasöre kopyalanamadı; görüntüler okunamayabilir. "
+                        "Projeyi adında Türkçe karakter olmayan bir klasöre taşımayı deneyin.")
+    return yol
 
 
 def izgara(geometri: dict, crs, cozunurluk_m: float):
@@ -94,7 +164,11 @@ def dosyadan_bant_oku(sahne: Sahne, bant: str, geometri: dict, cozunurluk_m: flo
     if not adres:
         raise KaynakHatasi(f"{sahne.kimlik} görüntüsünde '{bant}' bandı yok.")
     try:
-        with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="2", GDAL_HTTP_RETRY_DELAY="2"):
+        ortam = {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_MAX_RETRY": "2", "GDAL_HTTP_RETRY_DELAY": "2"}
+        sertifika = _sertifika_yolu()
+        if sertifika:
+            ortam["GDAL_CURL_CA_BUNDLE"] = ortam["CURL_CA_BUNDLE"] = sertifika  # GDAL önce GDAL_CURL_CA_BUNDLE'a bakar
+        with rasterio.Env(**ortam):
             with rasterio.open(adres) as kaynak:
                 geom, donusum, (h, w) = izgara(geometri, kaynak.crs, cozunurluk_m)
                 minx, maxy = donusum.c, donusum.f
@@ -130,4 +204,7 @@ def _hata_cevir(hata: Exception, baglam: str) -> KaynakHatasi:
     gecici_turler = ("ConnectionError", "Timeout", "ReadTimeout", "ConnectTimeout", "RasterioIOError", "CPLE_HttpResponse")
     if (durum is not None and durum >= 500) or type(hata).__name__ in gecici_turler or "timed out" in metin.lower():
         return BaglantiHatasi(f"{baglam}: geçici bağlantı sorunu ({type(hata).__name__}: {metin[:200]}).")
+    if isinstance(hata, UnicodeDecodeError):
+        return KaynakHatasi(f"{baglam}: GDAL hata iletisi okunamadı (Windows'ta klasör yolunda Türkçe karakter "
+                            f"olabilir; sertifika ayarını kontrol edin): {metin[:120]}")
     return KaynakHatasi(f"{baglam}: {type(hata).__name__}: {metin[:200]}")

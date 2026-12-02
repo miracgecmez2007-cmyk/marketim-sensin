@@ -20,7 +20,7 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
 | 7 | API, testler, README | Tamam |
 
-Otomatik testler: **149 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+Otomatik testler: **153 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
 
 ### Birim netliği ve doz şablonu (2 Aralık 2026)
 
@@ -468,6 +468,11 @@ Bütün iletiler Türkçe ve `logs/uydu.log` dosyasında (1 MB'ta yeni dosya, 5 
 - **İstek limiti (429):** sunucunun bildirdiği süre (Retry-After) kadar beklenip yeniden denenir.
 - **Uygun (bulutsuz) görüntü yok:** hata değildir; "… uygun yeni görüntü (bulut oranı %20'nin altında) bulunamadı" diye yazılır.
 - Bir görüntüdeki, bir tarladaki ya da veritabanındaki hata **işi çökertmez**; sonunda özet yazılır.
+- **Klasör adında Türkçe karakter (ör. `HERŞEY`):** Windows'ta GDAL, yolu Türkçe karakterli sertifika dosyasını
+  açamaz. Kod bunu kendisi çözer: dosyayı `%LOCALAPPDATA%\kbtoprak\cacert.pem` konumuna kopyalayıp onu kullanır.
+  Logda yine "Türkçe karakter olabilir" iletisi görürseniz projeyi adında Türkçe karakter olmayan bir klasöre taşıyın.
+
+Canlı deneme (2 Aralık 2026, ÖRNEK Çukurova tarlası, son 60 gün): 39 görüntü, 117 ölçüm, 0 hata (ayrıntı `RAPOR.md`).
 
 ### Model ile ilişkisi
 
