@@ -18,6 +18,13 @@ scikit-learn==1.6.0
 lightgbm==4.5.0
 joblib==1.4.2
 
+# Uydu verisi (Sentinel-1 / Sentinel-2; Microsoft Planetary Computer, hesap gerektirmez)
+pystac-client==0.8.5
+planetary-computer==1.0.0
+rasterio==1.4.3
+shapely==2.0.6
+pyproj==3.7.0
+
 # Test
 pytest==8.3.4
 httpx==0.28.1

@@ -1,7 +1,9 @@
 """Veritabanı tabloları (2. adım: veri şeması).
 
 Tablolar:
-  toprak_ornekleri   toprak analizi sonuçları
+  toprak_ornekleri   toprak analizi sonuçları (isteğe bağlı tarla bağıyla)
+  tarlalar           uydu verisi için tarla sınırları (GeoJSON)
+  uydu_olcumleri     Sentinel-1 / Sentinel-2 tarla bazında göstergeler (zaman serisi)
   etiketler          örnek başına "doğru" ihtiyaç sınıfları (eğitim hedefi; 3. adımda eklendi)
   model_surumleri    eğitilmiş her model sürümü (aday / aktif / arşiv / reddedildi)
   oneriler           bir toprak örneği için modelin verdiği öneri
@@ -44,6 +46,8 @@ from app.sabitler import (
     BIRIM,
     MODEL_DURUMLARI,
     TUM_BOLGELER,
+    UYDU_GOSTERGELERI,
+    UYDU_KAYNAKLARI,
     check_ifadesi,
 )
 
@@ -76,6 +80,8 @@ class ToprakOrnegi(Taban):
     ec_ds_m: Mapped[float | None] = mapped_column(Float)  # tuzluluk, isteğe bağlı
     kirec_yuzde: Mapped[float | None] = mapped_column(Float)  # isteğe bağlı
     notlar: Mapped[str | None] = mapped_column(Text)
+    # İsteğe bağlı: analizin alındığı tarla (uydu özellikleri bu bağla bulunur)
+    tarla_id: Mapped[int | None] = mapped_column(ForeignKey("tarlalar.id", ondelete="SET NULL"))
 
     oneriler: Mapped[list["Oneri"]] = relationship(back_populates="ornek", cascade="all, delete-orphan")
     hasatlar: Mapped[list["HasatSonucu"]] = relationship(back_populates="ornek", cascade="all, delete-orphan")
@@ -93,6 +99,63 @@ class ToprakOrnegi(Taban):
         CheckConstraint("ec_ds_m IS NULL OR ec_ds_m BETWEEN 0 AND 50", name="ck_ornek_ec"),
         CheckConstraint("kirec_yuzde IS NULL OR kirec_yuzde BETWEEN 0 AND 90", name="ck_ornek_kirec"),
         Index("ix_ornek_bolge_urun", "bolge", "urun"),
+    )
+
+
+class Tarla(Taban):
+    """Uydu verisi için tarla sınırı (GeoJSON Polygon / MultiPolygon, WGS84 boylam-enlem).
+
+    Sınır metin olarak saklanır; PostGIS gerekmez (ileride eklenebilir).
+    """
+
+    __tablename__ = "tarlalar"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    olusturma: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=simdi)
+    ad: Mapped[str] = mapped_column(String(120))
+    il: Mapped[str | None] = mapped_column(String(40))
+    sinir_geojson: Mapped[dict] = mapped_column(JSON)
+    alan_dekar: Mapped[float] = mapped_column(Float)  # 1 dekar = 1 dönüm = 1.000 m²
+    aktif: Mapped[bool] = mapped_column(Boolean, default=True)  # günlük iş yalnızca aktif tarlalara bakar
+
+    olcumler: Mapped[list["UyduOlcumu"]] = relationship(back_populates="tarla", cascade="all, delete-orphan")
+
+    __table_args__ = (CheckConstraint("alan_dekar > 0", name="ck_tarla_alan"),)
+
+
+class UyduOlcumu(Taban):
+    """Bir uydu görüntüsünden tarla bazında tek bir gösterge (ortalama / en düşük / en yüksek).
+
+    kaynak: sentinel-1 veya sentinel-2 · saglayici: veriyi veren hizmet (ör. planetary-computer).
+    Aynı tarla + görüntü + gösterge ikinci kez yazılmaz (günlük iş tekrar çalışsa bile).
+    """
+
+    __tablename__ = "uydu_olcumleri"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    olusturma: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=simdi)
+    tarla_id: Mapped[int] = mapped_column(ForeignKey("tarlalar.id", ondelete="CASCADE"))
+    kaynak: Mapped[str] = mapped_column(String(12))
+    saglayici: Mapped[str] = mapped_column(String(40))
+    sahne_kimligi: Mapped[str] = mapped_column(String(200))
+    goruntu_tarihi: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    gosterge: Mapped[str] = mapped_column(String(10))
+    ortalama: Mapped[float] = mapped_column(Float)
+    en_dusuk: Mapped[float] = mapped_column(Float)
+    en_yuksek: Mapped[float] = mapped_column(Float)
+    gecerli_piksel_orani: Mapped[float] = mapped_column(Float)
+    piksel_sayisi: Mapped[int] = mapped_column(Integer)
+    bulut_orani: Mapped[float | None] = mapped_column(Float)  # yalnızca Sentinel-2 (görüntü geneli, %)
+
+    tarla: Mapped[Tarla] = relationship(back_populates="olcumler")
+
+    __table_args__ = (
+        CheckConstraint(check_ifadesi("kaynak", UYDU_KAYNAKLARI), name="ck_uydu_kaynak"),
+        CheckConstraint(check_ifadesi("gosterge", UYDU_GOSTERGELERI), name="ck_uydu_gosterge"),
+        CheckConstraint("gecerli_piksel_orani BETWEEN 0 AND 1", name="ck_uydu_oran"),
+        CheckConstraint("en_dusuk <= ortalama AND ortalama <= en_yuksek", name="ck_uydu_istatistik"),
+        UniqueConstraint("tarla_id", "sahne_kimligi", "gosterge", name="uq_uydu_tarla_sahne_gosterge"),
+        Index("ix_uydu_seri", "tarla_id", "gosterge", "goruntu_tarihi"),
     )
 
 

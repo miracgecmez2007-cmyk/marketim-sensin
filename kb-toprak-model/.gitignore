@@ -12,5 +12,10 @@ veri/*.db-journal
 model_kayitlari/*
 !model_kayitlari/.gitkeep
 
-# Ortam ayarları (gizli bilgiler buraya yazılır, Git'e girmez)
+# Ortam ayarları (gizli bilgiler buraya yazılır, Git'e girmez); .env.ornek girer
 .env
+.env.*
+!.env.ornek
+
+# Uydu günlükleri
+logs/

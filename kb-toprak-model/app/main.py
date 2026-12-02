@@ -17,6 +17,7 @@ Yönetici uçları ("X-Yonetici-Anahtari" başlığı gerekir; anahtar ayarlanma
 """
 
 import secrets
+from datetime import date
 from pathlib import Path
 
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
@@ -39,6 +40,7 @@ from app.semalar import (
     KisiGirdi,
     KontrolGirdi,
     RedGirdi,
+    TarlaGirdi,
     ToprakOrnegiCikti,
     ToprakOrnegiGirdi,
 )
@@ -194,6 +196,73 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
 
         with fabrika() as oturum:
             return durum_ozeti(oturum, ayarlar)
+
+    # ---------- Tarlalar ve uydu verisi ----------
+    uygulama.state.uydu_kaynagi = None  # testler sahte kaynak verebilir; yoksa ayardaki sağlayıcı kurulur
+
+    def _tarla(oturum, tarla_id: int):
+        from app.tablolar import Tarla
+
+        tarla = oturum.get(Tarla, tarla_id)
+        if tarla is None:
+            raise HTTPException(404, f"{tarla_id} numaralı tarla bulunamadı.")
+        return tarla
+
+    @uygulama.post("/tarlalar", tags=["uydu"], status_code=201, dependencies=[Depends(yonetici)])
+    def tarla_ekle(girdi: TarlaGirdi) -> dict:
+        """Uydu takibi için tarla sınırı kaydeder (GeoJSON, WGS84). Günlük iş bu tarlaya da bakar."""
+        from app.semalar import tarla_alani_dekar
+        from app.tablolar import Tarla
+
+        with fabrika() as oturum:
+            tarla = Tarla(ad=girdi.ad, il=girdi.il, sinir_geojson=girdi.sinir_geojson,
+                          alan_dekar=round(tarla_alani_dekar(girdi.sinir_geojson), 2))
+            oturum.add(tarla)
+            oturum.commit()
+            return {"id": tarla.id, "alan_dekar": tarla.alan_dekar, "ileti": "Tarla kaydedildi."}
+
+    @uygulama.get("/tarlalar/{tarla_id}", tags=["uydu"])
+    def tarla_getir(tarla_id: int) -> dict:
+        from sqlalchemy import func
+
+        from app.tablolar import UyduOlcumu
+
+        with fabrika() as oturum:
+            t = _tarla(oturum, tarla_id)
+            sayilar = dict(oturum.execute(select(UyduOlcumu.kaynak, func.count()).where(UyduOlcumu.tarla_id == t.id)
+                                          .group_by(UyduOlcumu.kaynak)).all())
+            return {"id": t.id, "ad": t.ad, "il": t.il, "alan_dekar": t.alan_dekar, "aktif": t.aktif,
+                    "sinir_geojson": t.sinir_geojson, "olcum_sayisi": sayilar}
+
+    @uygulama.get("/tarlalar/{tarla_id}/zaman-serisi", tags=["uydu"])
+    def tarla_zaman_serisi(tarla_id: int, gosterge: str = "ndvi", baslangic: date | None = None,
+                           bitis: date | None = None) -> dict:
+        """Tarlanın bir göstergesi tarihe göre: ndvi, ndre, ndmi (Sentinel-2) veya vv, vh, vh_vv (Sentinel-1)."""
+        from app.sabitler import UYDU_GOSTERGELERI
+        from uydu.kayit import zaman_serisi
+
+        if gosterge not in UYDU_GOSTERGELERI:
+            raise HTTPException(422, f"Gösterge şunlardan biri olmalı: {', '.join(UYDU_GOSTERGELERI)}.")
+        with fabrika() as oturum:
+            _tarla(oturum, tarla_id)
+            seri = zaman_serisi(oturum, tarla_id, gosterge, baslangic, bitis)
+        return {"tarla_id": tarla_id, "gosterge": gosterge, "adet": len(seri), "seri": seri,
+                "not": "Uydu göstergeleri tek başına gübre miktarı belirlemez; yalnızca izleme ve ek bilgi içindir."}
+
+    @uygulama.post("/tarlalar/{tarla_id}/uydu-guncelle", tags=["uydu"], dependencies=[Depends(yonetici)])
+    def tarla_uydu_guncelle(tarla_id: int) -> dict:
+        """Bu tarla için yeni Sentinel-1 / Sentinel-2 görüntülerini hemen işler (günlük işin elle çalıştırılması)."""
+        from uydu.gunluk import gunluk_calistir
+        from uydu.kaynaklar import KaynakHatasi, kaynak_olustur
+
+        with fabrika() as oturum:
+            _tarla(oturum, tarla_id)
+        try:
+            kaynak = uygulama.state.uydu_kaynagi or kaynak_olustur(ayarlar)
+        except KaynakHatasi as hata:
+            raise HTTPException(503, str(hata)) from hata
+        ozet = gunluk_calistir(fabrika, kaynak, ayarlar, tarla_id=tarla_id)
+        return {**ozet, "ileti": "Uydu güncellemesi tamamlandı; ayrıntılar logs/uydu.log dosyasında."}
 
     # ---------- Uzman tabloları (yönetici) ----------
     def _tablo_uclari(yol: str, tablo, girdi_sinifi, etiket: str, alanlar: tuple[str, ...], denetle=None):

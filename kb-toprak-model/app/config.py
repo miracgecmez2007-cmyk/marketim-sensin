@@ -52,6 +52,24 @@ class Ayarlar(BaseSettings):
     # Varsayım: ayarlanmamışsa yönetici uçları TAMAMEN KAPALIDIR. En az 16 karakter olmalı.
     yonetici_anahtari: str | None = None
 
+    # ---------- Uydu verisi ----------
+    # Veri sağlayıcı: şimdilik "planetary-computer" (ileride "copernicus" eklenebilir)
+    uydu_saglayici: str = "planetary-computer"
+    uydu_stac_adresi: str = "https://planetarycomputer.microsoft.com/api/stac/v1"
+    # İsteğe bağlı Planetary Computer abonelik anahtarı (gerekmez; yalnızca .env'de tutulur)
+    pc_abonelik_anahtari: str | None = None
+    # Sentinel-2: görüntü genelinde bulut oranı bu yüzdeyi aşarsa elenir
+    uydu_bulut_max: float = 20.0
+    # Tarla içinde geçerli (bulutsuz, gölgesiz) piksel oranı bunun altındaysa görüntü atlanır (varsayım)
+    uydu_min_gecerli_oran: float = 0.5
+    # Tarla için hiç kayıt yoksa geriye doğru kaç günlük görüntü aranır
+    uydu_ilk_gun: int = 60
+    # Bağlantı kesintisi / istek limiti: en çok deneme sayısı ve ilk bekleme (saniye, her denemede ikiye katlanır)
+    uydu_deneme_sayisi: int = 4
+    uydu_ilk_bekleme_sn: float = 30.0
+    # Türkçe uydu günlüğü (log) klasörü
+    log_klasoru: Path = PROJE_KOKU / "logs"
+
     @property
     def uretimde(self) -> bool:
         return self.ortam == "uretim"

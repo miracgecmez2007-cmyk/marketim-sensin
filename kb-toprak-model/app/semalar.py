@@ -98,6 +98,48 @@ class DozOnerisiGirdi(BaseModel):
     onay_tarihi: date
 
 
+class TarlaGirdi(BaseModel):
+    """Uydu takibi için tarla: GeoJSON Polygon veya MultiPolygon (WGS84: [boylam, enlem])."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    ad: str = Field(min_length=1, max_length=120)
+    il: str | None = Field(default=None, max_length=40)
+    sinir_geojson: dict
+
+    @field_validator("sinir_geojson")
+    @classmethod
+    def gecerli_sinir(cls, deger: dict) -> dict:
+        from shapely.geometry import shape
+
+        if deger.get("type") == "Feature":
+            deger = deger.get("geometry") or {}
+        if deger.get("type") not in ("Polygon", "MultiPolygon"):
+            raise ValueError("Tarla sınırı GeoJSON Polygon veya MultiPolygon olmalı.")
+        try:
+            geom = shape(deger)
+        except Exception as hata:  # noqa: BLE001
+            raise ValueError(f"Tarla sınırı okunamadı: {hata}") from hata
+        minx, miny, maxx, maxy = geom.bounds
+        if not (-180 <= minx <= maxx <= 180 and -90 <= miny <= maxy <= 90):
+            raise ValueError("Koordinatlar [boylam, enlem] sırasında ve WGS84 derecesi olmalı.")
+        if not geom.is_valid or geom.is_empty:
+            raise ValueError("Tarla sınırı geçersiz (kendini kesen ya da boş çokgen).")
+        alan = tarla_alani_dekar(deger)
+        if not 0.1 <= alan <= 100_000:
+            raise ValueError(f"Tarla alanı {alan:.1f} dekar; 0,1 ile 100.000 dekar arasında olmalı.")
+        return deger
+
+
+def tarla_alani_dekar(geojson: dict) -> float:
+    """Elipsoit üzerinde gerçek alan (1 dekar = 1 dönüm = 1.000 m²)."""
+    from pyproj import Geod
+    from shapely.geometry import shape
+
+    alan_m2, _ = Geod(ellps="WGS84").geometry_area_perimeter(shape(geojson))
+    return abs(alan_m2) / 1000.0
+
+
 class KisiGirdi(BaseModel):
     """Model yönetimi işlemleri: işlemi yapan kişinin adı kayda geçer."""
 

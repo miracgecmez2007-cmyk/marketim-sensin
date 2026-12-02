@@ -20,7 +20,25 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
 | 7 | API, testler, README | Tamam |
 
-Otomatik testler: **93 test**, hepsi geçiyor (`.venv\Scripts\python -m pytest`).
+Otomatik testler: **141 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+
+### Birim netliği ve doz şablonu (2 Aralık 2026)
+
+- Güvenli sınır ve doz tablolarında birim **yalnızca "kg/dönüm saf besin"** (veritabanı kısıtıyla korunur).
+  Besinler **N, P2O5, K2O**; aktarma araçları "P", "K", "fosfor", "potasyum" yazımını reddeder
+  ("fosforu P2O5 olarak yazın"). Şablonların ilk satırı uzman için `#` ile başlayan açıklamadır (aktarımda atlanır).
+- **Doz şablonu:** `sablonlar/uzman_doz_tablosu.csv` (ürün, bölge, besin, ihtiyaç sınıfı, önerilen miktar, birim,
+  uygulama zamanı, kaynak / not, onaylayan uzman). Önce güvenli sınır şablonu, sonra doz şablonu aktarılır:
+
+  ```bash
+  .venv\Scripts\python -m araclar.doz_aktar --dosya doz.csv --onay-tarihi 2026-12-10 --kuru
+  .venv\Scripts\python -m araclar.doz_aktar --dosya doz.csv --onay-tarihi 2026-12-10 [--guncelle]
+  ```
+
+  Her miktar güvenli sınır tablosundaki üst sınırla kontrol edilir (bölgeye özel doz → o bölgenin, yoksa "Tümü"
+  sınırı; "Tümü" dozu → o ürün + besindeki **en düşük** üst sınır). Aşan ya da sınırı tanımsız tek bir satır varsa
+  **hiçbir satır yazılmaz**. Alt sınırın altı yalnızca uyarıdır. API'de `POST /doz-onerileri` aynı kontrolü yapar.
+- **Gerçek test seti kuralı** (en az 50 örnek) API yeniden eğitimi ve döngü dışı onay yolları için de test edildi.
 
 ### v1 düzeltmeleri (1 Aralık 2026)
 
@@ -372,6 +390,80 @@ EC > 4, nem < %8 veya > %40). İyileştirme metinleri talimat değil, "uzmanın�
 
 Aynı analizde ürün "Kivi" yapılınca veya EC 6 dS/m girilince bütün sınıflar "belirsiz" olur ve gerekçe yazılır.
 
+## Uydu verisi: Sentinel-1 ve Sentinel-2
+
+Tarla bazında uydu göstergelerini zaman serisi olarak toplar. **Uydu verisi tek başına gübre miktarı
+belirlemez**; yalnızca izleme ve modele ileride ek özellik içindir. Güvenli sınırlar ve uzman onayı aynen geçerlidir.
+
+### Kaynak ve kurulum
+
+- **Kaynak:** Microsoft Planetary Computer STAC API (`planetarycomputer.microsoft.com/api/stac/v1`).
+  **Hesap ve API anahtarı gerekmez**; dosya adresleri `planetary-computer` kütüphanesiyle kısa süreli imzalanır.
+- **Kütüphaneler:** `pystac-client`, `planetary-computer`, `rasterio` (tarlayı görüntüden kesme), `shapely`, `pyproj`
+  — `requirements.txt` içinde; kurulum bölümündeki tek komut hepsini kurar.
+- **Değiştirilebilir kaynak:** `uydu/kaynaklar/temel.py` arayüzü (`ara`, `bant_oku`). Copernicus Data Space'e geçmek için
+  `uydu/kaynaklar/copernicus.py` yazılıp `kaynak_olustur()`'a eklenir ve `KBT_UYDU_SAGLAYICI` değiştirilir.
+- **Ayarlar** `.env` dosyasında (Git'e girmez); örnek: `.env.ornek`. İsteğe bağlı `KBT_PC_ABONELIK_ANAHTARI`
+  yalnızca daha yüksek istek limiti içindir.
+
+### Ne hesaplanır?
+
+| Uydu | Koleksiyon | Gösterge | Formül / not | Çözünürlük |
+|---|---|---|---|---|
+| Sentinel-2 | `sentinel-2-l2a` | NDVI (bitki sağlığı) | (B08 − B04) / (B08 + B04) | 10 m |
+| Sentinel-2 | | NDRE (azot durumu göstergesi) | (B8A − B05) / (B8A + B05) | 20 m |
+| Sentinel-2 | | NDMI (bitki su durumu) | (B8A − B11) / (B8A + B11) | 20 m |
+| Sentinel-1 | `sentinel-1-rtc` | VV, VH, VH/VV | doğrusal geri saçılım; VH/VV piksel bazında | 10 m |
+
+- **Sentinel-2 bulut:** görüntü genelinde bulut oranı `KBT_UYDU_BULUT_MAX` (%20) ve üstü elenir. **SCL** ile yalnızca
+  bitki (4) ve çıplak toprak (5) pikselleri tutulur; bulut (8, 9, 10), gölge (3), kar (11), su (6) ve geçersizler atılır.
+  Tarla içinde temiz piksel oranı `KBT_UYDU_MIN_GECERLI_ORAN` (%50) altındaysa görüntü atlanır.
+  İşleme sürümü 04.00 ve sonrası görüntülerde yansımaya −1000 kayması uygulanır.
+- **Sentinel-1** bulut görmez: bulutlu günlerde toprak nemi ve bitki gelişimi takibi için VV, VH ve VH/VV kaydedilir.
+- Her görüntü ve gösterge için **ortalama, en düşük, en yüksek, tarih**, geçerli piksel oranı ve (S2) bulut oranı
+  `uydu_olcumleri` tablosuna yazılır; `kaynak` = `sentinel-1` / `sentinel-2`. Aynı tarla + görüntü + gösterge ikinci kez yazılmaz.
+
+### Kullanım
+
+1. **Tarla ekleyin** (yönetici anahtarıyla; GeoJSON Polygon, WGS84 [boylam, enlem]):
+
+   ```powershell
+   $tarla = '{"ad":"Örnek tarla","il":"Adana","sinir_geojson":{"type":"Polygon","coordinates":[[[35.300,37.000],[35.301,37.000],[35.301,37.001],[35.300,37.001],[35.300,37.000]]]}}'
+   Invoke-RestMethod http://127.0.0.1:8077/tarlalar -Method Post -ContentType "application/json" -Body ([Text.Encoding]::UTF8.GetBytes($tarla)) -Headers @{ "X-Yonetici-Anahtari" = $env:KBT_YONETICI_ANAHTARI }
+   ```
+
+2. **Görüntüleri işleyin:** ilk çalıştırmada son `KBT_UYDU_ILK_GUN` (60) gün, sonrakilerde yalnızca son kayıttan sonrası aranır.
+
+   ```bash
+   .venv\Scripts\python -m uydu.gunluk            # bütün aktif tarlalar
+   .venv\Scripts\python -m uydu.gunluk --tarla 1  # tek tarla
+   ```
+
+   API'den: `POST /tarlalar/{id}/uydu-guncelle` (yönetici).
+3. **Zaman serisi:** `GET /tarlalar/{id}/zaman-serisi?gosterge=ndvi&baslangic=2026-09-01&bitis=2026-12-01`
+   (`ndvi`, `ndre`, `ndmi`, `vv`, `vh`, `vh_vv`).
+4. **Her gün otomatik:** Windows Görev Zamanlayıcı görevi (siz çalıştırdığınızda oluşturulur):
+
+   ```bash
+   powershell -ExecutionPolicy Bypass -File araclar\uydu_gorevi_olustur.ps1 -Saat 06:30
+   ```
+
+### Hatalar ve günlük (log)
+
+Bütün iletiler Türkçe ve `logs/uydu.log` dosyasında (1 MB'ta yeni dosya, 5 eski dosya saklanır; Git'e girmez):
+
+- **Bağlantı kesintisi / zaman aşımı / sunucu hatası:** artan beklemeyle (30, 60, 120 sn) en çok `KBT_UYDU_DENEME_SAYISI` (4) deneme.
+- **İstek limiti (429):** sunucunun bildirdiği süre (Retry-After) kadar beklenip yeniden denenir.
+- **Uygun (bulutsuz) görüntü yok:** hata değildir; "… uygun yeni görüntü (bulut oranı %20'nin altında) bulunamadı" diye yazılır.
+- Bir görüntüdeki, bir tarladaki ya da veritabanındaki hata **işi çökertmez**; sonunda özet yazılır.
+
+### Model ile ilişkisi
+
+`ml/uydu_ozellikleri.py`, tarlaya bağlı bir toprak analizi için analiz tarihinden önceki 30 gündeki en yeni
+NDVI/NDRE/NDMI/VV/VH/VH-VV değerlerini verir (`toprak_ornekleri.tarla_id`). **Şimdilik eğitimde kullanılmıyor:**
+sentetik etiketlerin uyduyla ilişkisi yok; model ancak gerçek uydu verisi ve uzman etiketi birlikte biriktiğinde bu
+özelliklerden anlamlı bir şey öğrenebilir. Eklendiğinde de uydu verisi miktarı tek başına belirlemez.
+
 ## Kurulum (Windows)
 
 Python 3.12 gerekir.
@@ -414,6 +506,12 @@ Ayarlar ortam değişkenlerinden veya `kb-toprak-model/.env` dosyasından okunur
 | `KBT_GERCEK_TEST_MIN` | `50` | Gerçek test setinde bu kadar örnek olana kadar hiçbir sürüm "daha iyi" sayılmaz (0 yalnızca geliştirme/test için) |
 | `KBT_ILK_MODEL_MIN_USTUNLUK` | `0.10` | İlk model, "en sık sınıf" yönteminden her besinde en az bu kadar iyi olmalı |
 | `KBT_ZAYIF_ETIKET_AGIRLIGI` | `0.5` | "İşe yaradı" geri bildiriminden türetilen etiketlerin eğitim ağırlığı |
+| `KBT_UYDU_SAGLAYICI` | `planetary-computer` | Uydu veri sağlayıcısı (ileride `copernicus`) |
+| `KBT_UYDU_BULUT_MAX` | `20` | Sentinel-2 görüntü geneli bulut oranı üst sınırı (%) |
+| `KBT_UYDU_MIN_GECERLI_ORAN` | `0.5` | Tarla içinde temiz piksel oranı bunun altındaysa görüntü atlanır |
+| `KBT_UYDU_ILK_GUN` | `60` | Tarlanın ilk taramasında geriye kaç gün bakılır |
+| `KBT_UYDU_DENEME_SAYISI` / `KBT_UYDU_ILK_BEKLEME_SN` | `4` / `30` | Bağlantı ve istek limiti hatalarında yeniden deneme |
+| `KBT_PC_ABONELIK_ANAHTARI` | (yok) | İsteğe bağlı; gerekmez |
 | `KBT_YONETICI_ANAHTARI` | (yok) | Yönetici uçlarının anahtarı (en az 16 karakter); yoksa yönetici uçları kapalı |
 
 ## Klasör yapısı
@@ -440,6 +538,15 @@ kb-toprak-model/
   araclar/
     sqlite_sema_yenile.py  geliştirme veritabanını yeni şemaya taşıma, kayıtları "test" yapma
     sablon_aktar.py        doldurulmuş uzman şablonunu denetleyip güvenli sınır tablosuna aktarma
+    doz_aktar.py           doz şablonunu güvenli sınır kontrolüyle doz tablosuna aktarma
+    sablon_ortak.py        iki şablonun ortak katı kuralları (birim, besin, bölge, sayı)
+    uydu_gorevi_olustur.ps1  günlük uydu işi için Windows Görev Zamanlayıcı görevi
+  uydu/
+    kaynaklar/temel.py     veri kaynağı arayüzü (değiştirilebilir sağlayıcı)
+    kaynaklar/planetary.py Microsoft Planetary Computer kaynağı
+    islem.py               NDVI / NDRE / NDMI, SCL maskesi, VV / VH / VH-VV
+    kayit.py               ölçüm kaydı ve zaman serisi
+    gunluk.py              günlük güncelleme, yeniden deneme, Türkçe log
   sablonlar/
     uzman_doz_ve_guvenli_sinir_tablosu.csv  ziraat mühendisinin dolduracağı şablon
     OKUBENI.txt                             şablonun nasıl doldurulacağı
@@ -464,6 +571,8 @@ Bütün uçlar ve örnek gövdeler: servis çalışırken `http://127.0.0.1:8077
 | `/geri-bildirimler` | POST | `oneri_id`, `sonuc` (`ise_yaradi` / `yaramadi` / `emin_degilim`), `notlar`; eşik dolarsa arka planda yeniden eğitim |
 | `/hasat-sonuclari` | POST | `ornek_id`, `oneri_id`, `urun`, `verim_kg_da`, `oneri_uygulandi`, `kontrol_verim_kg_da` |
 | `/model/durum` | GET | Sürümler, aktif sürüm, eşik durumu, son 10 olay (yalnızca okuma) |
+| `/tarlalar/{id}` | GET | Tarla bilgisi ve uydu ölçüm sayıları |
+| `/tarlalar/{id}/zaman-serisi` | GET | `gosterge` (ndvi, ndre, ndmi, vv, vh, vh_vv), `baslangic`, `bitis` |
 
 Hasat kuralları: ürün, toprak örneğindeki ürünle aynı olmalı; öneri o örneğe ait olmalı; gerçek ve sentetik
 kayıtlar birbirine bağlanamaz; kontrol parseli verimi yalnızca öneri uygulandıysa girilir.
@@ -486,6 +595,8 @@ bu uçlar **tamamen kapalıdır** (403); anahtar eksik veya hatalıysa 401.
 | `/model/onayla` | POST | `{"surum": "v2", "kisi": "Ad Soyad"}` daha iyi bulunmuş adayı devreye alır |
 | `/model/geri-don` | POST | `{"surum": "v1", "kisi": "Ad Soyad"}` arşivdeki sürüme döner |
 | `/model/reddet` | POST | `{"surum": "v3", "kisi": "Ad Soyad", "neden": "..."}` onay bekleyen adayı reddeder |
+| `/tarlalar` | POST | `{"ad", "il", "sinir_geojson"}` uydu takibi için tarla (Polygon/MultiPolygon, 0,1–100.000 dekar) |
+| `/tarlalar/{id}/uydu-guncelle` | POST | Bu tarla için yeni Sentinel-1/2 görüntülerini hemen işler |
 
 Döngü kurallarına aykırı işlemler (ör. reddedilmiş sürümü onaylamak) **409** ve Türkçe gerekçe döner.
 
