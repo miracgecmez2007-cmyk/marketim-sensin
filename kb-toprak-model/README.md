@@ -20,7 +20,16 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
 | 7 | API, testler, README | Tamam |
 
-Otomatik testler: **153 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+Otomatik testler: **182 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+
+### Eksik giderme (3 Aralık 2026)
+
+| İş | Ne yapıldı | Nasıl kullanılır |
+|---|---|---|
+| Toprak analizine tarla seçimi | `POST /oneriler` isteğe bağlı `tarla_id` alır; tarla yoksa Türkçe **422** ve kayıt açılmaz. Yanıttaki `uydu` alanı tarlanın son 30 gündeki en yeni uydu değerlerini **yalnızca bilgi olarak** gösterir; ihtiyaç sınıfını ve miktarı değiştirmez (testle güvence altında). | `GET /tarlalar` ile listeden seçin; eski analizler için `PUT /toprak-ornekleri/{id}/tarla` (yönetici) |
+| Günlük yedek | Veritabanının tutarlı kopyası (çalışan servisi durdurmadan) + model dosyaları zip + `bilgi.json`; yedek açılıp denetlenir. 14 günden eskiler silinir, en yeni 3 yedek her durumda kalır; yeni yedek alınamazsa eskilere dokunulmaz. | `python -m araclar.yedekle`; Görev Zamanlayıcı "KB TOPRAK gunluk yedek" her gün 06:00 (kuruldu) |
+| Şema geçişleri (Alembic) | `migrations/` klasörü ve başlangıç sürümü `0001`. Boş veritabanı otomatik kurulur ve işaretlenir; eski sürümdeki veritabanına uygulama **dokunmaz**, günlüğe uyarı yazar. Geliştirme veritabanı yedek alınarak `0001` olarak işaretlendi. | `python -m araclar.sema_guncelle --kuru` (durum), `python -m araclar.sema_guncelle` (önce yedek, sonra güncelleme) |
+| Çiftçi uçlarına anahtar ve istek sınırı | `KBT_ISTEMCI_ANAHTARLARI` ayarlıysa çiftçi uçları `X-Istemci-Anahtari` ister; **üretimde anahtarsız kapalı**. İstemci başına dakikada 60 istek (aşılırsa **429** + `Retry-After`); uydurma anahtarlarla sınır aşılamaz. | `.env`: `KBT_ISTEMCI_ANAHTARLARI=anahtar1,anahtar2` (her kooperatife ayrı, en az 16 karakter) |
 
 ### Birim netliği ve doz şablonu (2 Aralık 2026)
 
@@ -530,6 +539,9 @@ Ayarlar ortam değişkenlerinden veya `kb-toprak-model/.env` dosyasından okunur
 | `KBT_UYDU_DENEME_SAYISI` / `KBT_UYDU_ILK_BEKLEME_SN` | `4` / `30` | Bağlantı ve istek limiti hatalarında yeniden deneme |
 | `KBT_PC_ABONELIK_ANAHTARI` | (yok) | İsteğe bağlı; gerekmez |
 | `KBT_YONETICI_ANAHTARI` | (yok) | Yönetici uçlarının anahtarı (en az 16 karakter); yoksa yönetici uçları kapalı |
+| `KBT_ISTEMCI_ANAHTARLARI` | (yok) | Çiftçi uçları anahtarları, virgülle (her biri en az 16 karakter); yoksa geliştirmede açık, üretimde kapalı |
+| `KBT_ISTEK_SINIRI_DAKIKA` | `60` | İstemci başına dakikalık istek sınırı (0: sınır yok; yalnızca geliştirme) |
+| `KBT_YEDEK_KLASORU` / `KBT_YEDEK_SAKLAMA_GUN` | `yedekler/` / `14` | Günlük yedek klasörü ve saklama süresi |
 
 ## Klasör yapısı
 
@@ -545,6 +557,7 @@ kb-toprak-model/
     servis.py        iş kuralları (öneri üretimi, geri bildirim kaydı, eşik kontrolü)
     guvenlik.py      güvenlik katmanı (alışılmadık girdi, uyarılar, güvenli miktar)
     hatalar.py       Türkçe hata iletileri ve utf-8 yanıtlar
+    erisim.py        çiftçi uçları: istemci anahtarı ve istek sınırı
     main.py          FastAPI uygulaması ve uçlar
   ml/
     etiket_kurali.py sentetik veri için etiket ve iyileştirme kuralları (varsayımsal eşikler)
@@ -557,6 +570,9 @@ kb-toprak-model/
     sablon_aktar.py        doldurulmuş uzman şablonunu denetleyip güvenli sınır tablosuna aktarma
     doz_aktar.py           doz şablonunu güvenli sınır kontrolüyle doz tablosuna aktarma
     sablon_ortak.py        iki şablonun ortak katı kuralları (birim, besin, bölge, sayı)
+    yedekle.py             günlük yedek (veritabanı + modeller), denetim ve eski yedek temizliği
+    yedek_gorevi_olustur.ps1  günlük yedek için Windows Görev Zamanlayıcı görevi
+    sema_guncelle.py       şema geçişleri: önce yedek, sonra Alembic güncellemesi
     tarla_ekle.py          GeoJSON dosyasından uydu takibi için tarla ekleme
     uydu_gorevi_olustur.ps1  günlük uydu işi için Windows Görev Zamanlayıcı görevi
   uydu/
@@ -570,6 +586,8 @@ kb-toprak-model/
     OKUBENI.txt                             şablonun nasıl doldurulacağı
   ornekler/
     ornek_tarla_cukurova.geojson  ÖRNEK tarla sınırı (canlı uydu denemesi için)
+  migrations/        Alembic şema geçişleri (versions/0001_baslangic.py ...); ayarları alembic.ini
+  yedekler/          günlük yedekler (Git'e girmez)
   tests/             otomatik testler
   veri/              yerel SQLite dosyası (Git'e girmez)
   model_kayitlari/   eğitilmiş model sürümleri
@@ -580,17 +598,22 @@ kb-toprak-model/
 
 Bütün uçlar ve örnek gövdeler: servis çalışırken `http://127.0.0.1:8077/docs`. Yanıtlar `application/json; charset=utf-8`.
 
-### Herkese açık uçlar (çiftçi / kooperatif uygulaması)
+### Çiftçi / kooperatif uygulaması uçları
+
+`KBT_ISTEMCI_ANAHTARLARI` ayarlıysa `X-Istemci-Anahtari` başlığı gerekir (yoksa **401**); üretimde anahtar
+tanımlı değilse bu uçlar kapalıdır (**403**). İstemci başına dakikada `KBT_ISTEK_SINIRI_DAKIKA` (60) istek;
+aşılırsa **429** ve `Retry-After`. `/saglik` her zaman açık ve sınırsızdır.
 
 | Uç | Yöntem | Açıklama |
 |---|---|---|
 | `/saglik` | GET | Servis, ortam, veritabanı, aktif model, yönetici uçlarının açık/kapalı olduğu |
-| `/oneriler` | POST | Toprak analizi → güvenlik katmanından geçmiş öneri (aktif model yoksa **503**) |
+| `/oneriler` | POST | Toprak analizi (+ isteğe bağlı `tarla_id`) → güvenlik katmanından geçmiş öneri (aktif model yoksa **503**) |
 | `/oneriler/{id}` | GET | Kaydedilmiş öneri ve hangi model sürümünün verdiği |
 | `/toprak-ornekleri/{id}` | GET | Kaydedilmiş toprak analizi |
 | `/geri-bildirimler` | POST | `oneri_id`, `sonuc` (`ise_yaradi` / `yaramadi` / `emin_degilim`), `notlar`; eşik dolarsa arka planda yeniden eğitim |
 | `/hasat-sonuclari` | POST | `ornek_id`, `oneri_id`, `urun`, `verim_kg_da`, `oneri_uygulandi`, `kontrol_verim_kg_da` |
 | `/model/durum` | GET | Sürümler, aktif sürüm, eşik durumu, son 10 olay (yalnızca okuma) |
+| `/tarlalar` | GET | Kayıtlı tarlalar (analiz girerken tarla seçmek için) |
 | `/tarlalar/{id}` | GET | Tarla bilgisi ve uydu ölçüm sayıları |
 | `/tarlalar/{id}/zaman-serisi` | GET | `gosterge` (ndvi, ndre, ndmi, vv, vh, vh_vv), `baslangic`, `bitis` |
 
@@ -617,6 +640,7 @@ bu uçlar **tamamen kapalıdır** (403); anahtar eksik veya hatalıysa 401.
 | `/model/reddet` | POST | `{"surum": "v3", "kisi": "Ad Soyad", "neden": "..."}` onay bekleyen adayı reddeder |
 | `/tarlalar` | POST | `{"ad", "il", "sinir_geojson"}` uydu takibi için tarla (Polygon/MultiPolygon, 0,1–100.000 dekar) |
 | `/tarlalar/{id}/uydu-guncelle` | POST | Bu tarla için yeni Sentinel-1/2 görüntülerini hemen işler |
+| `/toprak-ornekleri/{id}/tarla` | PUT | `{"tarla_id": 3}` kayıtlı analizi tarlaya bağlar; `null` bağı kaldırır |
 
 Döngü kurallarına aykırı işlemler (ör. reddedilmiş sürümü onaylamak) **409** ve Türkçe gerekçe döner.
 
@@ -655,11 +679,13 @@ Bu servis şu an **geliştirme** aşamasındadır. Çiftçiye gerçek öneri ver
 - [ ] **Uzman tabloları:** `guvenli_sinirlar` ve `doz_onerileri` ziraat mühendisince doldurulmalı; güvenlik
       eşikleri (EC 4, pH 5,0 / 8,5, iyileştirme tetikleyicileri) ve etiket eşikleri onaylanmalı.
 - [ ] **KVKK:** veri sunucuda toplanacağı için gizlilik metni, aydınlatma ve açık rıza; hukukçu onayı.
-- [ ] **Kullanıcı girişi:** çiftçi uçları şu an herkese açık; kimlik doğrulama ve istek sınırı eklenmeli.
+- [x] ~~**Kullanıcı girişi:**~~ istemci (uygulama/kooperatif) anahtarı ve istek sınırı eklendi (3 Aralık 2026).
+      Kalan: çiftçi başına kişisel hesap (Supabase kararıyla birlikte).
 - [ ] **Yönetici anahtarı:** güçlü, gizli tutulan bir `KBT_YONETICI_ANAHTARI`; ileride kişi bazlı yönetici hesapları.
 - [ ] **PostgreSQL:** `KBT_DATABASE_URL` ile PostgreSQL'e geçiş ve testlerin orada da çalıştırılması (şu an yalnızca SQLite'ta denendi).
-- [ ] **Şema geçişleri:** Alembic eklenmeli (şu an tablolar yalnızca "yoksa oluştur" ile kuruluyor).
+- [x] ~~**Şema geçişleri:**~~ Alembic eklendi (3 Aralık 2026); PostgreSQL'de de denenmeli.
 - [ ] **Test seti sürümleme:** yeni ürün/bölgeler için sabit test setinin bilinçli olarak, yeni bir sürümle genişletilmesi.
 - [ ] **Çok sunucu:** aynı anda tek eğitim kuralı şu an işlem içi kilitle; birden çok sunucuda veritabanı kilidi.
-- [ ] **Yedekleme ve izleme:** veritabanı ve `model_kayitlari` yedeği; hata kayıtlarının izlenmesi.
+- [x] ~~**Yedekleme:**~~ günlük yedek kuruldu (3 Aralık 2026). Kalan: yedeğin başka bir diske/sunucuya da
+      kopyalanması ve hata kayıtlarının izlenmesi (ör. haftalık özet).
 - [ ] **KB TOPRAK uygulamasıyla bağlantı:** uygulama bugün yalnızca cihazda çalışıyor; bu servise bağlanması ayrı bir iştir.

@@ -52,6 +52,13 @@ class Ayarlar(BaseSettings):
     # Varsayım: ayarlanmamışsa yönetici uçları TAMAMEN KAPALIDIR. En az 16 karakter olmalı.
     yonetici_anahtari: str | None = None
 
+    # Çiftçi / kooperatif uygulamasının kullandığı uçlar için anahtarlar (virgülle ayrılmış, her biri en az 16
+    # karakter; "X-Istemci-Anahtari" başlığıyla gönderilir). Ayarlanmamışsa: geliştirmede uçlar açık,
+    # ÜRETİMDE KAPALI. Her uygulamaya / kooperatife ayrı anahtar verilip gerektiğinde tek tek iptal edilebilir.
+    istemci_anahtarlari: str | None = None
+    # Aynı istemciden (anahtar, yoksa IP adresi) dakikada en fazla istek. 0: sınır yok (yalnızca geliştirme/test).
+    istek_siniri_dakika: int = 60
+
     # ---------- Uydu verisi ----------
     # Veri sağlayıcı: şimdilik "planetary-computer" (ileride "copernicus" eklenebilir)
     uydu_saglayici: str = "planetary-computer"
@@ -67,12 +74,22 @@ class Ayarlar(BaseSettings):
     # Bağlantı kesintisi / istek limiti: en çok deneme sayısı ve ilk bekleme (saniye, her denemede ikiye katlanır)
     uydu_deneme_sayisi: int = 4
     uydu_ilk_bekleme_sn: float = 30.0
-    # Türkçe uydu günlüğü (log) klasörü
+    # Türkçe günlük (log) klasörü (uydu.log, yedek.log)
     log_klasoru: Path = PROJE_KOKU / "logs"
+
+    # ---------- Yedekleme ----------
+    # Günlük yedeklerin klasörü (Git'e girmez) ve kaç gün saklanacağı. En yeni 3 yedek süreden bağımsız hep kalır.
+    yedek_klasoru: Path = PROJE_KOKU / "yedekler"
+    yedek_saklama_gun: int = 14
 
     @property
     def uretimde(self) -> bool:
         return self.ortam == "uretim"
+
+    @property
+    def istemci_anahtar_listesi(self) -> list[str]:
+        """Geçerli (en az 16 karakter) istemci anahtarları; kısa olanlar yok sayılır."""
+        return [a.strip() for a in (self.istemci_anahtarlari or "").split(",") if len(a.strip()) >= 16]
 
 
 @lru_cache

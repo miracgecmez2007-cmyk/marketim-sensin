@@ -85,6 +85,7 @@ def oneri_uret(oturum, girdi, ayarlar: Ayarlar) -> dict:
     from ml.etiket_kurali import iyilestirme_kodlari
     from ml.veri import HEDEFLER, SINIFLAR
 
+    tarla = tarla_denetle(oturum, girdi.tarla_id)
     aktif = aktif_surum(oturum)
     if aktif is None:
         raise ModelYokHatasi("Henüz onaylanmış (aktif) bir model yok; öneri verilemiyor. Bir uzmana danışın.")
@@ -144,7 +145,40 @@ def oneri_uret(oturum, girdi, ayarlar: Ayarlar) -> dict:
         "uzmana_danisin": True,
         "uzmana_danisma_nedenleri": nedenler,
         "uyarilar": uyarilar,
+        "uydu": uydu_ozeti(oturum, tarla, veri.get("numune_tarihi")),
         "not": "Doz ve uygulama için her zaman ürün etiketi ve ziraat mühendisi görüşü esastır.",
+    }
+
+
+def tarla_denetle(oturum, tarla_id: int | None):
+    """Analize bağlanacak tarla kayıtlı olmalı. Tarla yoksa anlaşılır hata; bağ istenmediyse None."""
+    if tarla_id is None:
+        return None
+    from app.tablolar import Tarla
+
+    tarla = oturum.get(Tarla, tarla_id)
+    if tarla is None:
+        raise GirdiHatasi(f"{tarla_id} numaralı tarla bulunamadı; önce tarlayı ekleyin (GET /tarlalar ile listeye bakın).")
+    return tarla
+
+
+def uydu_ozeti(oturum, tarla, tarih=None) -> dict | None:
+    """Analizin tarlasına ait, numune tarihinden önceki son 30 gündeki en yeni uydu değerleri (yalnızca bilgi).
+
+    Bu değerler öneriyi, ihtiyaç sınıfını ya da miktarı DEĞİŞTİRMEZ.
+    """
+    import math
+    from datetime import date
+
+    from ml.uydu_ozellikleri import uydu_ozellikleri
+
+    if tarla is None:
+        return None
+    degerler = uydu_ozellikleri(oturum, tarla.id, tarih or date.today())
+    return {
+        "tarla_id": tarla.id, "tarla_adi": tarla.ad,
+        "son_30_gun": {ad.removeprefix("uydu_"): (None if math.isnan(d) else round(d, 4)) for ad, d in degerler.items()},
+        "not": "Uydu değerleri yalnızca bilgi içindir; öneriyi ve miktarı değiştirmez.",
     }
 
 

@@ -19,3 +19,6 @@ model_kayitlari/*
 
 # Uydu günlükleri
 logs/
+
+# Günlük yedekler (araclar/yedekle.py)
+yedekler/

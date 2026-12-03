@@ -1,19 +1,23 @@
 """FastAPI uygulaması: KB TOPRAK model servisi.
 
-Herkese açık uçlar (çiftçi / kooperatif uygulaması):
-  GET  /saglik                          servis durumu ve aktif model
-  POST /oneriler                        toprak analizi → güvenlik katmanından geçmiş öneri
+Herkese açık: GET /saglik (servis durumu ve aktif model).
+
+Çiftçi / kooperatif uygulaması uçları (KBT_ISTEMCI_ANAHTARLARI ayarlıysa "X-Istemci-Anahtari" başlığı gerekir;
+üretimde anahtarsız kapalı; hepsinde istemci başına dakikalık istek sınırı vardır):
+  POST /oneriler                        toprak analizi (+ isteğe bağlı tarla_id) → güvenlik katmanından geçmiş öneri
   GET  /oneriler/{id}                   kaydedilmiş öneri
   GET  /toprak-ornekleri/{id}           kaydedilmiş toprak analizi
   POST /geri-bildirimler                öneri işe yaradı mı? (eşik dolarsa arka planda yeniden eğitim)
   POST /hasat-sonuclari                 hasat verimi
   GET  /model/durum                     sürümler, eşik, son olaylar (yalnızca okuma)
+  GET  /tarlalar, /tarlalar/{id}, /tarlalar/{id}/zaman-serisi   tarla listesi, sınır, uydu zaman serisi
 
 Yönetici uçları ("X-Yonetici-Anahtari" başlığı gerekir; anahtar ayarlanmamışsa kapalı):
   GET/POST /guvenli-sinirlar, DELETE /guvenli-sinirlar/{id}
   GET/POST /doz-onerileri,    DELETE /doz-onerileri/{id}
   GET  /model/surumler, GET /model/surumler/{surum}/rapor, GET /model/inceleme
   POST /model/kontrol, /model/onayla, /model/geri-don, /model/reddet
+  POST /tarlalar, POST /tarlalar/{id}/uydu-guncelle, PUT /toprak-ornekleri/{id}/tarla
 """
 
 import secrets
@@ -40,6 +44,7 @@ from app.semalar import (
     KisiGirdi,
     KontrolGirdi,
     RedGirdi,
+    TarlaBaglaGirdi,
     TarlaGirdi,
     ToprakOrnegiCikti,
     ToprakOrnegiGirdi,
@@ -79,6 +84,39 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
         if not x_yonetici_anahtari or not secrets.compare_digest(x_yonetici_anahtari, anahtar):
             raise HTTPException(401, "Yönetici anahtarı eksik veya hatalı (X-Yonetici-Anahtari başlığı).")
 
+    # ---------- Çiftçi uçları: istemci anahtarı ve istek sınırı ----------
+    from app.erisim import SINIRSIZ_YOLLAR, IstekSayaci, anahtar_gecerli, istemci_kimligi
+
+    yonetici_listesi = [ayarlar.yonetici_anahtari] if ayarlar.yonetici_anahtari and len(ayarlar.yonetici_anahtari) >= 16 else []
+    istemci_listesi = ayarlar.istemci_anahtar_listesi
+    uygulama.state.istek_sayaci = IstekSayaci(ayarlar.istek_siniri_dakika)
+
+    def istemci(x_istemci_anahtari: str | None = Header(default=None),
+                x_yonetici_anahtari: str | None = Header(default=None)) -> None:
+        if not istemci_listesi:
+            if ayarlar.uretimde:
+                raise HTTPException(403, "Çiftçi uçları kapalı: üretimde KBT_ISTEMCI_ANAHTARLARI (en az 16 karakter) "
+                                         "ayarlanmalı.")
+            return  # geliştirme: anahtar tanımlı değilse açık
+        if anahtar_gecerli(x_istemci_anahtari, istemci_listesi) or anahtar_gecerli(x_yonetici_anahtari, yonetici_listesi):
+            return
+        raise HTTPException(401, "İstemci anahtarı eksik veya hatalı (X-Istemci-Anahtari başlığı).")
+
+    @uygulama.middleware("http")
+    async def istek_siniri(istek, sonraki):
+        if istek.url.path not in SINIRSIZ_YOLLAR:
+            kimlik = istemci_kimligi(istek.headers, istek.client.host if istek.client else None,
+                                     istemci_listesi + yonetici_listesi)
+            izin, bekle = uygulama.state.istek_sayaci.izin(kimlik)
+            if not izin:
+                return UTF8JSONResponse(
+                    {"detail": f"Çok fazla istek: dakikada en fazla {ayarlar.istek_siniri_dakika} istek. "
+                               f"{bekle} saniye sonra yeniden deneyin."},
+                    status_code=429, headers={"Retry-After": str(bekle)})
+        return await sonraki(istek)
+
+    ciftci = [Depends(istemci)]
+
     def _dongu_hatasi(islem):
         """Döngü hatalarını anlaşılır HTTP yanıtına çevirir."""
         from ml.dongu import DonguHatasi
@@ -108,24 +146,30 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
             "aktif_model": aktif.surum if aktif else None,
             "aktif_model_sentetik": bool(aktif.sentetik_veriyle) if aktif else None,
             "yonetici_uclari": "acik" if ayarlar.yonetici_anahtari and len(ayarlar.yonetici_anahtari) >= 16 else "kapali",
+            "istemci_anahtari": ("gerekli" if istemci_listesi else
+                                 "ayarlanmadı: üretimde çiftçi uçları kapalı" if ayarlar.uretimde
+                                 else "gerekmiyor (geliştirme)"),
+            "istek_siniri_dakika": ayarlar.istek_siniri_dakika or None,
         }
 
     # ---------- Öneri ----------
-    @uygulama.post("/oneriler", tags=["öneri"], status_code=201)
+    @uygulama.post("/oneriler", tags=["öneri"], status_code=201, dependencies=ciftci)
     def oneri(girdi: ToprakOrnegiGirdi) -> dict:
         """Toprak analizine göre öneri: ihtiyaç sınıfları, iyileştirme önerileri, (varsa) güvenli miktarlar.
 
         Her öneri güvenlik katmanından geçer ve "uzmana danışın" gerekçeleriyle döner.
         """
-        from app.servis import ModelYokHatasi, oneri_uret
+        from app.servis import GirdiHatasi, ModelYokHatasi, oneri_uret
 
         with fabrika() as oturum:
             try:
                 return oneri_uret(oturum, girdi, ayarlar)
+            except GirdiHatasi as hata:
+                raise HTTPException(status_code=422, detail=str(hata)) from hata
             except ModelYokHatasi as hata:
                 raise HTTPException(status_code=503, detail=str(hata)) from hata
 
-    @uygulama.get("/oneriler/{oneri_id}", tags=["öneri"])
+    @uygulama.get("/oneriler/{oneri_id}", tags=["öneri"], dependencies=ciftci)
     def oneri_getir(oneri_id: int) -> dict:
         """Kaydedilmiş bir öneriyi ve hangi model sürümünün verdiğini döndürür."""
         from app.guvenlik import IYILESTIRME_METNI
@@ -146,7 +190,7 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
                 "aciklama": o.aciklama, "geri_bildirim_sayisi": len(o.geri_bildirimler),
             }
 
-    @uygulama.get("/toprak-ornekleri/{ornek_id}", tags=["öneri"], response_model=ToprakOrnegiCikti)
+    @uygulama.get("/toprak-ornekleri/{ornek_id}", tags=["öneri"], response_model=ToprakOrnegiCikti, dependencies=ciftci)
     def ornek_getir(ornek_id: int):
         """Kaydedilmiş bir toprak analizini döndürür."""
         from app.tablolar import ToprakOrnegi
@@ -157,8 +201,28 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
                 raise HTTPException(404, f"{ornek_id} numaralı toprak örneği bulunamadı.")
             return ToprakOrnegiCikti.model_validate(ornek)
 
+    @uygulama.put("/toprak-ornekleri/{ornek_id}/tarla", tags=["öneri"], dependencies=[Depends(yonetici)])
+    def ornek_tarla_bagla(ornek_id: int, girdi: TarlaBaglaGirdi) -> dict:
+        """Kayıtlı bir toprak analizini bir tarlaya bağlar ya da bağı kaldırır (tarla_id: null). Analiz değişmez."""
+        from app.servis import GirdiHatasi, tarla_denetle
+        from app.tablolar import ToprakOrnegi
+
+        with fabrika() as oturum:
+            ornek = oturum.get(ToprakOrnegi, ornek_id)
+            if ornek is None:
+                raise HTTPException(404, f"{ornek_id} numaralı toprak örneği bulunamadı.")
+            try:
+                tarla_denetle(oturum, girdi.tarla_id)
+            except GirdiHatasi as hata:
+                raise HTTPException(422, str(hata)) from hata
+            ornek.tarla_id = girdi.tarla_id
+            oturum.commit()
+            ileti = (f"Toprak analizi {girdi.tarla_id} numaralı tarlaya bağlandı." if girdi.tarla_id
+                     else "Toprak analizinin tarla bağı kaldırıldı.")
+            return {"ornek_id": ornek_id, "tarla_id": girdi.tarla_id, "ileti": ileti}
+
     # ---------- Geri bildirim ve hasat ----------
-    @uygulama.post("/geri-bildirimler", tags=["geri bildirim"], status_code=201)
+    @uygulama.post("/geri-bildirimler", tags=["geri bildirim"], status_code=201, dependencies=ciftci)
     def geri_bildirim(girdi: GeriBildirimGirdi, arka_plan: BackgroundTasks) -> dict:
         """Bir öneri hakkında geri bildirim kaydeder.
 
@@ -176,7 +240,7 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
         arka_plan.add_task(egitim_esigini_kontrol_et, fabrika, ayarlar)
         return {"id": kayit_id, "ileti": "Geri bildirim kaydedildi. Teşekkürler."}
 
-    @uygulama.post("/hasat-sonuclari", tags=["geri bildirim"], status_code=201)
+    @uygulama.post("/hasat-sonuclari", tags=["geri bildirim"], status_code=201, dependencies=ciftci)
     def hasat(girdi: HasatSonucuGirdi) -> dict:
         """Hasat verimini kaydeder (kg/dönüm). Varsa yan yana kontrol parselinin verimi de girilir."""
         from app.servis import GirdiHatasi, hasat_ekle
@@ -189,7 +253,7 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
             return {"id": kayit.id, "ileti": "Hasat sonucu kaydedildi."}
 
     # ---------- Model (herkese açık, yalnızca okuma) ----------
-    @uygulama.get("/model/durum", tags=["model"])
+    @uygulama.get("/model/durum", tags=["model"], dependencies=ciftci)
     def model_durum() -> dict:
         """Model sürümleri, aktif sürüm, yeniden eğitim eşiği ve son olaylar."""
         from ml.dongu import durum_ozeti
@@ -221,7 +285,16 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
             oturum.commit()
             return {"id": tarla.id, "alan_dekar": tarla.alan_dekar, "ileti": "Tarla kaydedildi."}
 
-    @uygulama.get("/tarlalar/{tarla_id}", tags=["uydu"])
+    @uygulama.get("/tarlalar", tags=["uydu"], dependencies=ciftci)
+    def tarla_listesi() -> list[dict]:
+        """Kayıtlı tarlalar (toprak analizi girerken tarla seçmek için). Sınır çizgisi için GET /tarlalar/{id}."""
+        from app.tablolar import Tarla
+
+        with fabrika() as oturum:
+            return [{"id": t.id, "ad": t.ad, "il": t.il, "alan_dekar": t.alan_dekar, "aktif": t.aktif}
+                    for t in oturum.scalars(select(Tarla).order_by(Tarla.id)).all()]
+
+    @uygulama.get("/tarlalar/{tarla_id}", tags=["uydu"], dependencies=ciftci)
     def tarla_getir(tarla_id: int) -> dict:
         from sqlalchemy import func
 
@@ -234,7 +307,7 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
             return {"id": t.id, "ad": t.ad, "il": t.il, "alan_dekar": t.alan_dekar, "aktif": t.aktif,
                     "sinir_geojson": t.sinir_geojson, "olcum_sayisi": sayilar}
 
-    @uygulama.get("/tarlalar/{tarla_id}/zaman-serisi", tags=["uydu"])
+    @uygulama.get("/tarlalar/{tarla_id}/zaman-serisi", tags=["uydu"], dependencies=ciftci)
     def tarla_zaman_serisi(tarla_id: int, gosterge: str = "ndvi", baslangic: date | None = None,
                            bitis: date | None = None) -> dict:
         """Tarlanın bir göstergesi tarihe göre: ndvi, ndre, ndmi (Sentinel-2) veya vv, vh, vh_vv (Sentinel-1)."""

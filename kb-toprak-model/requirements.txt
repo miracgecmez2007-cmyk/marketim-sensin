@@ -10,6 +10,7 @@ pydantic-settings==2.7.1
 # Veritabanı (geliştirmede SQLite, sunucuda PostgreSQL)
 SQLAlchemy==2.0.36
 psycopg[binary]==3.2.3
+alembic==1.14.0      # şema geçişleri (migrations/)
 
 # Makine öğrenmesi
 numpy==2.2.1

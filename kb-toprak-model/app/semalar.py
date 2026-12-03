@@ -39,6 +39,7 @@ class ToprakOrnegiGirdi(BaseModel):
     ec_ds_m: float | None = Field(default=None, ge=0, le=50, description="Tuzluluk (EC), dS/m")
     kirec_yuzde: float | None = Field(default=None, ge=0, le=90, description="Kireç (CaCO3), %")
     notlar: str | None = Field(default=None, max_length=2000)
+    tarla_id: int | None = Field(default=None, gt=0, description="İsteğe bağlı: analizin alındığı tarla (GET /tarlalar)")
 
     @field_validator("numune_tarihi")
     @classmethod
@@ -53,6 +54,12 @@ class ToprakOrnegiCikti(ToprakOrnegiGirdi):
 
     model_config = ConfigDict(from_attributes=True)
     id: int
+
+
+class TarlaBaglaGirdi(BaseModel):
+    """Kayıtlı bir toprak analizini bir tarlaya bağlar (None: bağı kaldırır)."""
+
+    tarla_id: int | None = Field(gt=0)
 
 
 class GeriBildirimGirdi(BaseModel):
