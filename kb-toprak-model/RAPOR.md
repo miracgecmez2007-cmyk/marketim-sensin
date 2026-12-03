@@ -34,8 +34,10 @@ Ayrıca önceki oturumdan kalan README eksikleri tamamlandı (birim kuralı, doz
 
 1. ~~Gerçek Planetary Computer'a canlı deneme yapılmadı.~~ **Sonradan yapıldı (2 Aralık 2026, sizin onayınızla)**:
    aşağıdaki "Canlı deneme" bölümüne bakın.
-2. **Windows Görev Zamanlayıcı görevi oluşturulmadı.** Betik hazır (`araclar/uydu_gorevi_olustur.ps1`) ama bilgisayarın
-   ayarını değiştirdiği için çalıştırılmadı; isterseniz siz çalıştırın.
+2. ~~Windows Görev Zamanlayıcı görevi oluşturulmadı.~~ **3 Aralık 2026'da sizin onayınızla kuruldu:** "KB TOPRAK uydu
+   guncellemesi", her gün 06:30 (bilgisayar o saatte kapalıysa açılınca çalışır; internet yoksa bekler). Elle bir kez
+   başlatılıp denendi: sonuç kodu 0, hata yok. Kaldırmak için:
+   `Unregister-ScheduledTask -TaskName "KB TOPRAK uydu guncellemesi" -Confirm:$false`
 3. **PostgreSQL kurulmadı.** Kod PostgreSQL ile uyumlu (SQLAlchemy); geliştirmede önceki kararınızla SQLite kullanılıyor.
    Tarla sınırı GeoJSON metni olarak saklanıyor; PostGIS gerekmiyor (ileride eklenebilir). PostgreSQL'de henüz denenmedi.
 4. **Uydu özellikleri model eğitimine bağlanmadı.** İşlev hazır ve test edildi; ama sentetik etiketlerin uyduyla ilişkisi
@@ -115,5 +117,5 @@ cd kb-toprak-model
    tarla** olarak eklendi (önce yedek: `veri/kbtoprak_yedek_ornek_tarla_oncesi_20261202_125041.db`). Deneme için tek
    komut: `.venv\Scripts\python -m uydu.gunluk --tarla 1`. Bu komut Planetary Computer'a yalnızca bu ÖRNEK sınırı ve
    tarih aralığını gönderir; toprak analizi, model veya müşteri verisi gönderilmez.
-2. Doğrulama başarılıysa Görev Zamanlayıcı görevini oluşturmak.
+2. ~~Doğrulama başarılıysa Görev Zamanlayıcı görevini oluşturmak.~~ **Yapıldı** (3 Aralık 2026, her gün 06:30).
 3. ~~Dalı inceleyip ana dala almak.~~ **Yapıldı** (2 Aralık 2026, sizin onayınızla; push yok).
