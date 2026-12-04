@@ -51,6 +51,24 @@ Menü adları Cloudflare tarafından değiştirilebilir; aşağıdaki adlar yakl
 4. Cloudflare'de projeyi açın → **Create deployment** / **Upload new version** (yeni sürüm yükle) → `yayin` klasörünü yeniden bırakın.
 5. Uygulamayı açık olan kullanıcılar "Uygulamanın yeni sürümü hazır — Yenile" bildirimini görür; basınca yeni sürüm açılır. Basmazlarsa uygulama tamamen kapatılıp açıldığında yeni sürüme geçer.
 
+## GitHub Pages önizlemesi (4 Aralık 2026)
+
+Önizleme sürümü yayında: **https://miracgecmez2007-cmyk.github.io/marketim-sensin/**
+
+- Kaynak: `marketim-sensin` deposunun `gh-pages` dalı. Dalda yalnızca `yayin-hazirla.ps1 -Taslak` çıktısı ve
+  `.nojekyll` vardır (`_headers` GitHub'da kullanılmadığı için konmaz).
+- Sayfalarda kırmızı "Önizleme sürümü" şeridi ve `noindex` vardır; hukuk ve uzman onayı gelmeden gerçek yayın yapılmaz.
+- GitHub Pages `_headers` dosyasını okumaz; bu yüzden Cloudflare'deki güvenlik başlıkları (CSP vb.) önizlemede yoktur.
+
+Güncelleme (proje klasöründe):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File yayin-hazirla.ps1 -Taslak
+```
+
+Sonra `yayin` klasörünün içeriği (`_headers` hariç, `.nojekyll` ekli) `gh-pages` dalına yeni bir kayıt olarak gönderilir.
+Uygulama dosyaları değiştiyse önce `sw.js` içindeki `CACHE` sürümü artırılır.
+
 ## Notlar
 - Yayındaki site başka hiçbir siteden dosya yüklemez (yazı tipi dahil; sistem yazı tipi kullanılır). `_headers` içindeki Content-Security-Policy bunu tarayıcıya da zorunlu kılar. İleride bulut açılırsa `*.supabase.co` bağlantısına zaten izin verilmiştir.
 - `yayin/` klasörü git'e girmez (`.gitignore`).
