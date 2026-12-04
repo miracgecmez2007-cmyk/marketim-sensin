@@ -6,6 +6,13 @@
       "runtimeExecutable": "powershell",
       "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "serve.ps1", "-Port", "3000"],
       "port": 3000
+    },
+    {
+      "name": "kb-toprak-model-8077",
+      "runtimeExecutable": "kb-toprak-model/.venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--app-dir", "kb-toprak-model", "--host", "127.0.0.1", "--port", "8077"],
+      "port": 8077,
+      "url": "http://127.0.0.1:8077"
     }
   ]
 }

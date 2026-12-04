@@ -20,7 +20,22 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
 | 7 | API, testler, README | Tamam |
 
-Otomatik testler: **182 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+Otomatik testler: **188 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+
+### Yerel yönetim paneli (4 Aralık 2026)
+
+`kb-toprak-model\Paneli-Ac.bat` dosyasına çift tıklayın: servis başlar ve tarayıcıda **http://127.0.0.1:8077/panel**
+açılır (pencereyi kapatınca servis kapanır). Panel:
+
+- **Sistem durumu:** son uydu güncellemesi, son yedek, aktif model, veritabanı şema sürümü. Her biri "Tamam / Dikkat /
+  Hata / Yok" etiketiyle; 36 saatten eski uydu çalışması ya da yedek "Dikkat" olur.
+- **Tarlalar:** alan, ölçüm sayısı, son görüntü tarihi, son NDVI / NDMI / VH-VV.
+- **Grafikler:** seçilen tarlanın NDVI, NDRE, NDMI, VV, VH, VH/VV değerleri tarihe göre; üzerine gelince (ya da ok
+  tuşlarıyla) değer, en düşük / en yüksek ve bulut oranı; değerler tablo olarak da açılır. Radar göstergelerinde
+  piksel uç değerleri (benekli gürültü) grafiğe çizilmez, tabloda durur.
+
+Panel **yalnızca okur**, hiçbir kaydı değiştirmez; yalnızca bu bilgisayardan (`KBT_PANEL_IZINLI_ADRESLER`) ya da yönetici
+anahtarıyla açılır. İnternetsiz çalışır (dış kütüphane yok).
 
 ### Eksik giderme (3 Aralık 2026)
 
@@ -506,7 +521,8 @@ python -m venv .venv
 .venv\Scripts\python -m uvicorn app.main:app --port 8077
 ```
 
-Tarayıcıda: `http://127.0.0.1:8077/saglik` (servis durumu) ve `http://127.0.0.1:8077/docs` (API belgesi).
+Tarayıcıda: `http://127.0.0.1:8077/panel` (yönetim paneli), `http://127.0.0.1:8077/saglik` (servis durumu) ve
+`http://127.0.0.1:8077/docs` (API belgesi). Kısayol: `Paneli-Ac.bat`.
 
 ## Testler
 
@@ -542,6 +558,7 @@ Ayarlar ortam değişkenlerinden veya `kb-toprak-model/.env` dosyasından okunur
 | `KBT_ISTEMCI_ANAHTARLARI` | (yok) | Çiftçi uçları anahtarları, virgülle (her biri en az 16 karakter); yoksa geliştirmede açık, üretimde kapalı |
 | `KBT_ISTEK_SINIRI_DAKIKA` | `60` | İstemci başına dakikalık istek sınırı (0: sınır yok; yalnızca geliştirme) |
 | `KBT_YEDEK_KLASORU` / `KBT_YEDEK_SAKLAMA_GUN` | `yedekler/` / `14` | Günlük yedek klasörü ve saklama süresi |
+| `KBT_PANEL_IZINLI_ADRESLER` | `127.0.0.1,::1,localhost` | Yönetim paneline anahtarsız girebilen adresler |
 
 ## Klasör yapısı
 
@@ -558,6 +575,7 @@ kb-toprak-model/
     guvenlik.py      güvenlik katmanı (alışılmadık girdi, uyarılar, güvenli miktar)
     hatalar.py       Türkçe hata iletileri ve utf-8 yanıtlar
     erisim.py        çiftçi uçları: istemci anahtarı ve istek sınırı
+    panel.py / panel.html  yerel yönetim paneli (yalnızca okuma)
     main.py          FastAPI uygulaması ve uçlar
   ml/
     etiket_kurali.py sentetik veri için etiket ve iyileştirme kuralları (varsayımsal eşikler)
@@ -586,6 +604,7 @@ kb-toprak-model/
     OKUBENI.txt                             şablonun nasıl doldurulacağı
   ornekler/
     ornek_tarla_cukurova.geojson  ÖRNEK tarla sınırı (canlı uydu denemesi için)
+  Paneli-Ac.bat      servisi başlatıp yönetim panelini tarayıcıda açar
   migrations/        Alembic şema geçişleri (versions/0001_baslangic.py ...); ayarları alembic.ini
   yedekler/          günlük yedekler (Git'e girmez)
   tests/             otomatik testler

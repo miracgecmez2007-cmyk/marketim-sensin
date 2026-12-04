@@ -58,6 +58,9 @@ class Ayarlar(BaseSettings):
     istemci_anahtarlari: str | None = None
     # Aynı istemciden (anahtar, yoksa IP adresi) dakikada en fazla istek. 0: sınır yok (yalnızca geliştirme/test).
     istek_siniri_dakika: int = 60
+    # Yerel yönetim paneline (/panel) anahtarsız girebilen adresler (virgülle). Başka adresten yalnızca
+    # yönetici anahtarıyla girilir. Varsayılan: yalnızca bu bilgisayar.
+    panel_izinli_adresler: str = "127.0.0.1,::1,localhost"
 
     # ---------- Uydu verisi ----------
     # Veri sağlayıcı: şimdilik "planetary-computer" (ileride "copernicus" eklenebilir)

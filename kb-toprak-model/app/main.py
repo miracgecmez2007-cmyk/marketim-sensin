@@ -18,15 +18,18 @@ Yönetici uçları ("X-Yonetici-Anahtari" başlığı gerekir; anahtar ayarlanma
   GET  /model/surumler, GET /model/surumler/{surum}/rapor, GET /model/inceleme
   POST /model/kontrol, /model/onayla, /model/geri-don, /model/reddet
   POST /tarlalar, POST /tarlalar/{id}/uydu-guncelle, PUT /toprak-ornekleri/{id}/tarla
+
+Yerel yönetim paneli (yalnızca okuma; bu bilgisayardan ya da yönetici anahtarıyla):
+  GET  /panel, /panel/veri, /panel/tarla/{id}
 """
 
 import secrets
 from datetime import date
 from pathlib import Path
 
-from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -336,6 +339,44 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
             raise HTTPException(503, str(hata)) from hata
         ozet = gunluk_calistir(fabrika, kaynak, ayarlar, tarla_id=tarla_id)
         return {**ozet, "ileti": "Uydu güncellemesi tamamlandı; ayrıntılar logs/uydu.log dosyasında."}
+
+    # ---------- Yerel yönetim paneli (yalnızca okuma) ----------
+    panel_adresleri = {a.strip() for a in ayarlar.panel_izinli_adresler.split(",") if a.strip()}
+
+    def panel_erisimi(istek: Request, x_yonetici_anahtari: str | None = Header(default=None)) -> None:
+        if istek.client and istek.client.host in panel_adresleri:
+            return
+        if anahtar_gecerli(x_yonetici_anahtari, yonetici_listesi):
+            return
+        raise HTTPException(403, "Yönetim paneli yalnızca bu bilgisayardan (127.0.0.1) ya da yönetici anahtarıyla açılır.")
+
+    @uygulama.get("/", include_in_schema=False)
+    def kok():
+        """Ana adres yönetim paneline yönlendirir (panelin kendi erişim kuralı geçerlidir)."""
+        from fastapi.responses import RedirectResponse
+
+        return RedirectResponse("/panel")
+
+    @uygulama.get("/panel", tags=["panel"], include_in_schema=False, dependencies=[Depends(panel_erisimi)])
+    def panel_sayfasi():
+        return HTMLResponse((Path(__file__).parent / "panel.html").read_text(encoding="utf-8"),
+                            media_type="text/html; charset=utf-8")
+
+    @uygulama.get("/panel/veri", tags=["panel"], dependencies=[Depends(panel_erisimi)])
+    def panel_veri() -> dict:
+        """Panel özeti: model, son uydu çalışması, son yedek, şema sürümü, tarlalar (yalnızca okuma)."""
+        from app.panel import panel_ozeti
+
+        with fabrika() as oturum:
+            return panel_ozeti(oturum, ayarlar, motor)
+
+    @uygulama.get("/panel/tarla/{tarla_id}", tags=["panel"], dependencies=[Depends(panel_erisimi)])
+    def panel_tarla(tarla_id: int) -> dict:
+        """Bir tarlanın bütün uydu göstergeleri (zaman serisi) ve sınırı."""
+        from app.panel import tarla_serileri
+
+        with fabrika() as oturum:
+            return tarla_serileri(oturum, _tarla(oturum, tarla_id))
 
     # ---------- Uzman tabloları (yönetici) ----------
     def _tablo_uclari(yol: str, tablo, girdi_sinifi, etiket: str, alanlar: tuple[str, ...], denetle=None):
