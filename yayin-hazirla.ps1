@@ -135,7 +135,7 @@ foreach ($f in @('icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple
 
 # 5) Cloudflare Pages _headers (security headers + no-cache for the app shell and service worker)
 $csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
-       "img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; " +
+       "img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co https://api.open-meteo.com; " +
        "manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 $headers = @(
   '/*',
