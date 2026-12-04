@@ -234,6 +234,14 @@ main{display:block;max-width:1120px;margin:0 auto;padding:24px 16px calc(var(--t
 @media (min-width:768px){.screen-head.split{flex-direction:row;align-items:flex-end;justify-content:space-between}}
 .block{margin-top:32px}
 .block-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.hv-il{display:flex;align-items:center;gap:8px}.hv-il label{font-size:14px;color:var(--muted);font-weight:500}.hv-il .inp{min-width:0;width:auto;max-width:200px}
+.hv-gunler{display:grid;grid-template-columns:repeat(7,minmax(112px,1fr));gap:8px;overflow-x:auto;padding-bottom:4px}
+.hv-gun{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md,12px);padding:12px 10px;display:grid;gap:4px;align-content:start;min-width:112px}
+.hv-gun .g{font-size:13px;font-weight:600;color:var(--muted)}.hv-gun .d{font-size:13px;color:var(--ink-2);min-height:2.6em}
+.hv-gun .t{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}.hv-gun .t small{font-size:14px;font-weight:500;color:var(--muted)}
+.hv-gun .y{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}.hv-gun .ic{color:var(--primary)}
+.hv-dikkat{display:inline-block;font-size:12px;font-weight:600;color:var(--warning-text);background:var(--warning-soft);border-radius:9999px;padding:1px 8px;margin-top:2px}
+.hv-bos{display:flex;gap:12px;align-items:flex-start}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow-sm);min-width:0}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .card.click{display:block;text-decoration:none;color:inherit;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
@@ -756,6 +764,13 @@ a.tk-link{display:inline-flex;align-items:center}
           <div class="card next-card" id="ozNext"></div>
           <div class="stats" id="ozStats"></div>
         </div>
+        <section class="block" id="ozHava" aria-labelledby="ozHavaH">
+          <div class="block-head">
+            <h2 class="h2" id="ozHavaH">Hava tahmini</h2>
+            <div class="hv-il"><label for="havaIl">İl</label><select id="havaIl" class="inp"></select></div>
+          </div>
+          <div class="card" id="havaBody" aria-live="polite"></div>
+        </section>
         <section class="block" id="ozForestSec" aria-labelledby="ozForestH" hidden>
           <div class="block-head">
             <h2 class="h2" id="ozForestH">Ürünlere göre sonuçlar</h2>
@@ -2252,10 +2267,105 @@ function renderOzContact() {
     ${rows.length ? `<dl class="kv">${rows.map(r => `<div><dt>${esc(r[0])}</dt><dd class="u-text">${esc(r[1])}</dd></div>`).join("")}</dl>` : ""}
     ${btns ? `<div class="btn-row">${btns}</div>` : ""}`;
 }
+// ===== HAVA TAHMİNİ =====
+// Kaynak: Open-Meteo (open-meteo.com, anahtarsız, CC BY 4.0). Servise yalnızca seçilen İLİN MERKEZ koordinatı gider;
+// kişinin konumu, ölçümleri ya da kimliği gönderilmez. Tahmin bu cihazda 3 saat saklanır; çevrimdışıyken son tahmin gösterilir.
+// "Dikkat" etiketleri yalnızca sayısal eşiklerdir (tarımsal tavsiye değildir; eşikler uzman kontrol listesinde).
+const HAVA_KEY = "kb_toprak_hava_v1";
+const HAVA_SURE_MS = 3 * 3600 * 1000;
+const HAVA_ESIK = { don: 0, ruzgar: 40, yagis: 20 }; // °C (en düşük ≤), km/sa (en yüksek ≥), mm (günlük ≥)
+const HAVA_IL = {"01":["Adana",37.00,35.32],"02":["Adıyaman",37.76,38.28],"03":["Afyonkarahisar",38.76,30.54],"04":["Ağrı",39.72,43.05],"05":["Amasya",40.65,35.83],"06":["Ankara",39.93,32.86],"07":["Antalya",36.90,30.70],"08":["Artvin",41.18,41.82],"09":["Aydın",37.85,27.85],"10":["Balıkesir",39.65,27.88],"11":["Bilecik",40.14,29.98],"12":["Bingöl",38.88,40.50],"13":["Bitlis",38.40,42.11],"14":["Bolu",40.74,31.61],"15":["Burdur",37.72,30.29],"16":["Bursa",40.19,29.06],"17":["Çanakkale",40.15,26.41],"18":["Çankırı",40.60,33.62],"19":["Çorum",40.55,34.95],"20":["Denizli",37.78,29.09],"21":["Diyarbakır",37.91,40.24],"22":["Edirne",41.68,26.56],"23":["Elazığ",38.67,39.22],"24":["Erzincan",39.75,39.49],"25":["Erzurum",39.90,41.27],"26":["Eskişehir",39.78,30.52],"27":["Gaziantep",37.07,37.38],"28":["Giresun",40.91,38.39],"29":["Gümüşhane",40.46,39.48],"30":["Hakkari",37.58,43.74],"31":["Hatay",36.20,36.16],"32":["Isparta",37.76,30.55],"33":["Mersin",36.80,34.64],"34":["İstanbul",41.01,28.98],"35":["İzmir",38.42,27.14],"36":["Kars",40.60,43.10],"37":["Kastamonu",41.38,33.78],"38":["Kayseri",38.73,35.49],"39":["Kırklareli",41.73,27.22],"40":["Kırşehir",39.15,34.17],"41":["Kocaeli",40.77,29.92],"42":["Konya",37.87,32.48],"43":["Kütahya",39.42,29.98],"44":["Malatya",38.35,38.31],"45":["Manisa",38.61,27.43],"46":["Kahramanmaraş",37.58,36.94],"47":["Mardin",37.31,40.74],"48":["Muğla",37.22,28.36],"49":["Muş",38.75,41.51],"50":["Nevşehir",38.62,34.71],"51":["Niğde",37.97,34.68],"52":["Ordu",40.98,37.88],"53":["Rize",41.02,40.52],"54":["Sakarya",40.76,30.40],"55":["Samsun",41.29,36.33],"56":["Siirt",37.93,41.94],"57":["Sinop",42.03,35.15],"58":["Sivas",39.75,37.02],"59":["Tekirdağ",40.98,27.51],"60":["Tokat",40.31,36.55],"61":["Trabzon",41.00,39.72],"62":["Tunceli",39.11,39.55],"63":["Şanlıurfa",37.16,38.80],"64":["Uşak",38.68,29.41],"65":["Van",38.50,43.38],"66":["Yozgat",39.82,34.81],"67":["Zonguldak",41.46,31.79],"68":["Aksaray",38.37,34.03],"69":["Bayburt",40.26,40.23],"70":["Karaman",37.18,33.22],"71":["Kırıkkale",39.85,33.51],"72":["Batman",37.88,41.13],"73":["Şırnak",37.52,42.46],"74":["Bartın",41.64,32.34],"75":["Ardahan",41.11,42.70],"76":["Iğdır",39.92,44.04],"77":["Yalova",40.66,29.27],"78":["Karabük",41.20,32.62],"79":["Kilis",36.72,37.12],"80":["Osmaniye",37.07,36.25],"81":["Düzce",40.84,31.16]};
+// WMO hava kodu → kısa Türkçe açıklama ve simge
+function havaKod(k) {
+  if (k === 0) return ["Açık", "sun"];
+  if (k <= 2) return ["Az bulutlu", "sun"];
+  if (k === 3) return ["Bulutlu", "layers"];
+  if (k === 45 || k === 48) return ["Sisli", "layers"];
+  if (k >= 51 && k <= 57) return ["Çisenti", "droplet"];
+  if (k >= 61 && k <= 67) return ["Yağmurlu", "rain"];
+  if (k >= 71 && k <= 77) return ["Kar", "thermo"];
+  if (k >= 80 && k <= 82) return ["Sağanak", "rain"];
+  if (k === 85 || k === 86) return ["Kar sağanağı", "thermo"];
+  if (k >= 95) return ["Gök gürültülü", "rain"];
+  return ["Değişken", "sun"];
+}
+function havaKayit() { try { return JSON.parse(store.get(HAVA_KEY) || "{}") || {}; } catch (e) { return {}; } }
+let havaYukleniyor = false, havaHata = "";
+function renderOzHava() {
+  const sec = $("havaIl"), kayit = havaKayit();
+  if (!sec) return;
+  if (!sec.options.length) {
+    sec.innerHTML = '<option value="">İl seçin…</option>' + Object.entries(HAVA_IL)
+      .sort((a, b) => a[1][0].localeCompare(b[1][0], "tr")).map(([k, v]) => `<option value="${esc(k)}">${esc(v[0])}</option>`).join("");
+    sec.addEventListener("change", () => {
+      const k = sec.value, onceki = havaKayit();
+      store.set(HAVA_KEY, JSON.stringify(k ? { il: k, veri: onceki.il === k ? onceki.veri : null, zaman: onceki.il === k ? onceki.zaman : 0 } : {}));
+      havaHata = ""; renderOzHava();
+    });
+  }
+  sec.value = kayit.il && HAVA_IL[kayit.il] ? kayit.il : "";
+  const govde = $("havaBody");
+  if (!kayit.il || !HAVA_IL[kayit.il]) {
+    govde.innerHTML = `<div class="hv-bos"><span class="ico-box">${icon("sun", 20)}</span><p class="u-text">İlinizi seçin; 7 günlük sıcaklık, yağış ve rüzgâr tahmini burada görünür.</p></div>`;
+    return;
+  }
+  const eski = !kayit.zaman || Date.now() - kayit.zaman > HAVA_SURE_MS;
+  if (kayit.veri) govde.innerHTML = havaHtml(kayit);
+  else govde.innerHTML = `<p class="u-text">${havaHata ? esc(havaHata) : esc(HAVA_IL[kayit.il][0]) + " için tahmin alınıyor…"}</p>`;
+  if (eski && !havaYukleniyor && !havaHata && navigator.onLine !== false) havaGetir(kayit.il);
+  else if (!kayit.veri && navigator.onLine === false) govde.innerHTML = `<p class="u-text">İnternet bağlantısı yok; bağlantı gelince tahmin alınır.</p>`;
+}
+async function havaGetir(il) {
+  const [, lat, lon] = HAVA_IL[il];
+  const adres = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max" +
+    "&timezone=Europe%2FIstanbul&forecast_days=7";
+  havaYukleniyor = true;
+  const ctl = new AbortController(), zaman = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const y = await fetch(adres, { signal: ctl.signal, cache: "no-store", credentials: "omit" });
+    if (!y.ok) throw new Error("http " + y.status);
+    const d = (await y.json()).daily;
+    const n = d && Array.isArray(d.time) ? d.time.length : 0;
+    if (!n) throw new Error("bos");
+    const veri = d.time.map((t, i) => ({ t: String(t).slice(0, 10), k: Number(d.weather_code[i]), mx: Number(d.temperature_2m_max[i]),
+      mn: Number(d.temperature_2m_min[i]), y: Number(d.precipitation_sum[i]), o: d.precipitation_probability_max[i] == null ? null : Number(d.precipitation_probability_max[i]),
+      r: Number(d.wind_speed_10m_max[i]) })).filter(g => /^\d{4}-\d{2}-\d{2}$/.test(g.t) && isFinite(g.mx) && isFinite(g.mn));
+    if (havaKayit().il === il) store.set(HAVA_KEY, JSON.stringify({ il, veri, zaman: Date.now() }));
+    havaHata = "";
+  } catch (e) {
+    havaHata = navigator.onLine === false ? "İnternet bağlantısı yok; bağlantı gelince tahmin alınır."
+      : "Hava tahmini şu an alınamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.";
+  } finally {
+    clearTimeout(zaman); havaYukleniyor = false;
+    if (currentRoute === "ozet") renderOzHava();
+  }
+}
+function havaHtml(kayit) {
+  const ad = HAVA_IL[kayit.il][0], bugun = todayIso();
+  const gunler = kayit.veri.filter(g => g.t >= bugun).slice(0, 7);
+  const gunAdi = t => t === bugun ? "Bugün" : new Date(t + "T12:00:00").toLocaleDateString("tr-TR", { weekday: "short", day: "numeric" });
+  const kart = g => {
+    const [aciklama, ic] = havaKod(g.k), dikkat = [];
+    if (g.mn <= HAVA_ESIK.don) dikkat.push("Don riski");
+    if (g.r >= HAVA_ESIK.ruzgar) dikkat.push("Kuvvetli rüzgâr");
+    if (g.y >= HAVA_ESIK.yagis) dikkat.push("Yoğun yağış");
+    return `<div class="hv-gun"><span class="g">${esc(gunAdi(g.t))}</span>${icon(ic, 22)}<span class="d">${esc(aciklama)}</span>
+      <span class="t">${esc(String(Math.round(g.mx)))}° <small>/ ${esc(String(Math.round(g.mn)))}°</small></span>
+      <span class="y">Yağış ${esc(g.y.toLocaleString("tr-TR", { maximumFractionDigits: 1 }))} mm${g.o == null ? "" : " · %" + esc(String(Math.round(g.o)))}</span>
+      <span class="y">Rüzgâr ${esc(String(Math.round(g.r)))} km/sa</span>${dikkat.map(x => `<span class="hv-dikkat">${esc(x)}</span>`).join("")}</div>`;
+  };
+  const saat = new Date(kayit.zaman).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const not = havaHata ? ` · ${esc(havaHata)} Gösterilen, son alınan tahmindir.` : "";
+  return `<div class="hv-gunler" role="list" aria-label="${esc(ad)} için 7 günlük tahmin">${gunler.map(g => `<div role="listitem">${kart(g)}</div>`).join("")}</div>
+    <p class="caption">${esc(ad)} il merkezi · Son güncelleme ${esc(saat)}${not}<br>Tahmindir, değişebilir; ilaçlama, sulama ve hasat kararında yerel uyarıları da izleyin.
+    Kaynak: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> (CC BY 4.0).</p>`;
+}
 function renderOzet() {
   const trials = getStoredTrials(), groups = groupTrials(trials);
   renderCorruptBoxes(); // bozuk veri uyarısı Özet'te de görünür (veri kaybolmuş sanılmasın)
   renderOzTasks(); // bugün ve geciken işler (yalnızca varsa görünür)
+  renderOzHava(); // seçilen ilin 7 günlük hava tahmini (yalnızca bilgi)
   const h = new Date().getHours();
   $("ozGreet").textContent = h < 5 ? "İyi geceler" : h < 12 ? "Günaydın" : h < 18 ? "İyi günler" : "İyi akşamlar";
   $("ozDate").textContent = new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });

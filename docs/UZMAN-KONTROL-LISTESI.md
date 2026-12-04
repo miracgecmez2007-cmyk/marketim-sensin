@@ -24,6 +24,7 @@ Genel kural (tüm metinler): kanıtlanmamış etki, verim, tasarruf veya yüzde 
 | Z12 | **Takvim:** deneme işlerinin ekim tarihine göre kurulması (işaretleme ekimden 2 gün önce, KB uygulaması ekim günü “etikete göre düzenleyin” notuyla); ürünlere göre uygulama döneminin etiketle uyumu | ○ | ● | | |
 | Z13 | **Harita aktarımı:** alüviyal ova ve dağlık-taşlı toprakların sihirbaza “Bilmiyorum” olarak aktarılması; ilk ürünü pamuk olan illerde pamuğun aktarılması; Aydın, Hatay gibi illerde aktarılan ürünün (şu an “Ceviz / meyve bahçesi”) doğru olup olmadığı | | ● | | |
 | Z14 | **Ölçüm formu ipucu:** pamukta kütlü pamuk (çırçırlanmamış) veriminin girilmesi | | ● | | |
+| Z15 | **Hava tahmini kartı (4 Aralık 2026'da eklendi):** "Dikkat" etiketlerinin eşikleri (don riski: en düşük ≤ 0 °C; kuvvetli rüzgâr: ≥ 40 km/sa; yoğun yağış: günlük ≥ 20 mm) ve alt not ("ilaçlama, sulama ve hasat kararında yerel uyarıları da izleyin") | | ● | | |
 
 ## 2. Hukukçu
 
@@ -36,6 +37,7 @@ Genel kural (tüm metinler): kanıtlanmamış etki, verim, tasarruf veya yüzde 
 | H5 | **İYS / ticari elektronik ileti:** WhatsApp veya SMS ile tanıtım mesajı gönderilecekse onay ve İYS kaydı | ○ | | ● | |
 | H6 | **VERBİS:** kayıt yükümlülüğü olup olmadığı | ○ | | ● | |
 | H7 | **Elektronik ticarette bilgi verme:** sitede unvan, MERSİS no, adres, iletişim bilgisi gösterme yükümlülüğü | ○ | | ● | |
+| H9 | **Open-Meteo (hava tahmini):** il seçilince il merkez koordinatı ve teknik olarak IP adresi yurt dışındaki hava servisine gider; `gizlilik.html` 5. bölüme eklenen madde ve m.9 değerlendirmesi | ○ | | ● | |
 | H8 | **Saklama süresi:** işletmeye gelen WhatsApp mesajları için `[saklama süresi]` | ○ | | ● | |
 
 ## 3. Sahip (işletme)
