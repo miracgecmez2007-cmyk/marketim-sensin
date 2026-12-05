@@ -74,11 +74,17 @@ def test_panel_tarla_ozeti_ve_serileri(test_ayarlari, tmp_path):
 def test_panel_hicbir_kaydi_degistirmez(test_ayarlari, tmp_path):
     c = _panel(test_ayarlari, tmp_path)
     tarla_id = _tarla(c)
-    db = test_ayarlari.database_url.removeprefix("sqlite:///")
-    once = open(db, "rb").read()
+    def anlik():  # bütün tabloların içeriği (SQLite ve PostgreSQL'de aynı şekilde)
+        from sqlalchemy import inspect, text
+
+        motor = c.app.state.motor
+        with motor.connect() as b:
+            return {t: b.execute(text(f'SELECT * FROM "{t}" ORDER BY 1')).all() for t in inspect(motor).get_table_names()}
+
+    once = anlik()
     for yol in ("/panel", "/panel/veri", f"/panel/tarla/{tarla_id}"):
         assert c.get(yol).status_code == 200
-    assert open(db, "rb").read() == once
+    assert anlik() == once
     for yol in ("/panel/veri", f"/panel/tarla/{tarla_id}"):  # yalnızca GET
         assert c.post(yol).status_code == 405
 

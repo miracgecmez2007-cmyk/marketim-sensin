@@ -57,7 +57,7 @@ anahtarıyla açılır. İnternetsiz çalışır (dış kütüphane yok).
 | İş | Ne yapıldı | Nasıl kullanılır |
 |---|---|---|
 | Toprak analizine tarla seçimi | `POST /oneriler` isteğe bağlı `tarla_id` alır; tarla yoksa Türkçe **422** ve kayıt açılmaz. Yanıttaki `uydu` alanı tarlanın son 30 gündeki en yeni uydu değerlerini **yalnızca bilgi olarak** gösterir; ihtiyaç sınıfını ve miktarı değiştirmez (testle güvence altında). | `GET /tarlalar` ile listeden seçin; eski analizler için `PUT /toprak-ornekleri/{id}/tarla` (yönetici) |
-| Günlük yedek | Veritabanının tutarlı kopyası (çalışan servisi durdurmadan) + model dosyaları zip + `bilgi.json`; yedek açılıp denetlenir. 14 günden eskiler silinir, en yeni 3 yedek her durumda kalır; yeni yedek alınamazsa eskilere dokunulmaz. | `python -m araclar.yedekle`; Görev Zamanlayıcı "KB TOPRAK gunluk yedek" her gün 06:00 (kuruldu) |
+| Günlük yedek | Veritabanının tutarlı kopyası (çalışan servisi durdurmadan) + model dosyaları zip + `bilgi.json`; yedek açılıp denetlenir. 14 günden eskiler silinir, en yeni 3 yedek her durumda kalır; yeni yedek alınamazsa eskilere dokunulmaz. | `python -m araclar.yedekle`; Görev Zamanlayıcı "KB TOPRAK gunluk yedek" her gün 20:00 (kuruldu; 5 Aralık'ta sabah internet olmadığı için akşama alındı) |
 | Şema geçişleri (Alembic) | `migrations/` klasörü ve başlangıç sürümü `0001`. Boş veritabanı otomatik kurulur ve işaretlenir; eski sürümdeki veritabanına uygulama **dokunmaz**, günlüğe uyarı yazar. Geliştirme veritabanı yedek alınarak `0001` olarak işaretlendi. | `python -m araclar.sema_guncelle --kuru` (durum), `python -m araclar.sema_guncelle` (önce yedek, sonra güncelleme) |
 | Çiftçi uçlarına anahtar ve istek sınırı | `KBT_ISTEMCI_ANAHTARLARI` ayarlıysa çiftçi uçları `X-Istemci-Anahtari` ister; **üretimde anahtarsız kapalı**. İstemci başına dakikada 60 istek (aşılırsa **429** + `Retry-After`); uydurma anahtarlarla sınır aşılamaz. | `.env`: `KBT_ISTEMCI_ANAHTARLARI=anahtar1,anahtar2` (her kooperatife ayrı, en az 16 karakter) |
 
@@ -508,7 +508,7 @@ belirlemez**; yalnızca izleme ve modele ileride ek özellik içindir. Güvenli 
 4. **Her gün otomatik:** Windows Görev Zamanlayıcı görevi (siz çalıştırdığınızda oluşturulur):
 
    ```bash
-   powershell -ExecutionPolicy Bypass -File araclar\uydu_gorevi_olustur.ps1 -Saat 06:30
+   powershell -ExecutionPolicy Bypass -File araclar\uydu_gorevi_olustur.ps1 -Saat 20:30
    ```
 
 ### Hatalar ve günlük (log)
@@ -558,6 +558,18 @@ Tarayıcıda: `http://127.0.0.1:8077/panel` (yönetim paneli), `http://127.0.0.1
 ```
 
 Testler her seferinde geçici bir veritabanı kullanır; gerçek verilere dokunmaz.
+
+**PostgreSQL'de çalıştırmak:** `KBT_TEST_PG` ayarlanırsa her test kendi geçici PostgreSQL veritabanını alır ve sonunda
+siler (yönetici bağlantı adresi; ör. `postgresql+psycopg://kullanici@127.0.0.1:5432/postgres`):
+
+```powershell
+$env:KBT_TEST_PG = "postgresql+psycopg://kullanici@127.0.0.1:5432/postgres"
+.venv\Scripts\python -m pytest
+```
+
+5 Aralık 2026'da PostgreSQL 16.2 ile denendi: **199 testin hepsi geçti**; Alembic geçişleri (0001 → 0002, geri alma,
+yeniden kurma) tablo tanımlarıyla birebir uyuştu; `pg_dump` ile günlük yedek alındı. Deneme taşınabilir bir PostgreSQL
+ile geçici klasörde yapıldı; bilgisayara kurulum yapılmadı.
 
 ## Ayarlar
 
@@ -731,7 +743,8 @@ Bu servis şu an **geliştirme** aşamasındadır. Çiftçiye gerçek öneri ver
 - [x] ~~**Kullanıcı girişi:**~~ istemci (uygulama/kooperatif) anahtarı ve istek sınırı eklendi (3 Aralık 2026).
       Kalan: çiftçi başına kişisel hesap (Supabase kararıyla birlikte).
 - [ ] **Yönetici anahtarı:** güçlü, gizli tutulan bir `KBT_YONETICI_ANAHTARI`; ileride kişi bazlı yönetici hesapları.
-- [ ] **PostgreSQL:** `KBT_DATABASE_URL` ile PostgreSQL'e geçiş ve testlerin orada da çalıştırılması (şu an yalnızca SQLite'ta denendi).
+- [x] ~~**PostgreSQL uyumu:**~~ PostgreSQL 16.2'de 199 test, Alembic geçişleri ve `pg_dump` yedeği denendi (5 Aralık 2026).
+      Kalan: sunucuda kalıcı PostgreSQL kurulumu ve `KBT_DATABASE_URL` ayarı (sunucu kararıyla birlikte).
 - [x] ~~**Şema geçişleri:**~~ Alembic eklendi (3 Aralık 2026); PostgreSQL'de de denenmeli.
 - [ ] **Test seti sürümleme:** yeni ürün/bölgeler için sabit test setinin bilinçli olarak, yeni bir sürümle genişletilmesi.
 - [ ] **Çok sunucu:** aynı anda tek eğitim kuralı şu an işlem içi kilitle; birden çok sunucuda veritabanı kilidi.

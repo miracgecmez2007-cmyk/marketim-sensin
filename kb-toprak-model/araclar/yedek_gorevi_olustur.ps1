@@ -2,11 +2,11 @@
 # Bu betik KENDİLİĞİNDEN ÇALIŞMAZ; yalnızca siz çalıştırdığınızda görevi oluşturur.
 #
 # Kullanım (PowerShell, kb-toprak-model klasöründe):
-#   powershell -ExecutionPolicy Bypass -File araclar\yedek_gorevi_olustur.ps1            # her gün 06:00
+#   powershell -ExecutionPolicy Bypass -File araclar\yedek_gorevi_olustur.ps1            # her gün 20:00
 #   powershell -ExecutionPolicy Bypass -File araclar\yedek_gorevi_olustur.ps1 -Saat 23:30
 # Kaldırmak için:
 #   Unregister-ScheduledTask -TaskName "KB TOPRAK gunluk yedek" -Confirm:$false
-param([string]$Saat = "06:00")
+param([string]$Saat = "20:00")
 
 $proje = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $proje ".venv\Scripts\python.exe"

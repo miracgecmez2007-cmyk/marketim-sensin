@@ -2,11 +2,11 @@
 # Bu betik KENDİLİĞİNDEN ÇALIŞMAZ; yalnızca siz çalıştırdığınızda görevi oluşturur.
 #
 # Kullanım (PowerShell, kb-toprak-model klasöründe):
-#   powershell -ExecutionPolicy Bypass -File araclar\uydu_gorevi_olustur.ps1            # her gün 06:30
+#   powershell -ExecutionPolicy Bypass -File araclar\uydu_gorevi_olustur.ps1            # her gün 20:30
 #   powershell -ExecutionPolicy Bypass -File araclar\uydu_gorevi_olustur.ps1 -Saat 07:15
 # Kaldırmak için:
 #   Unregister-ScheduledTask -TaskName "KB TOPRAK uydu guncellemesi" -Confirm:$false
-param([string]$Saat = "06:30")
+param([string]$Saat = "20:30")
 
 $proje = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $proje ".venv\Scripts\python.exe"
