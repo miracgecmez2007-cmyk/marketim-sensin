@@ -33,6 +33,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     text,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -45,6 +46,7 @@ from app.sabitler import (
     KAYNAKLAR,
     BIRIM,
     MODEL_DURUMLARI,
+    S1_ON_ISLEME,
     TUM_BOLGELER,
     UYDU_GOSTERGELERI,
     UYDU_KAYNAKLARI,
@@ -146,6 +148,10 @@ class UyduOlcumu(Taban):
     gecerli_piksel_orani: Mapped[float] = mapped_column(Float)
     piksel_sayisi: Mapped[int] = mapped_column(Integer)
     bulut_orani: Mapped[float | None] = mapped_column(Float)  # yalnızca Sentinel-2 (görüntü geneli, %)
+    # Sentinel-1: rtc (arazi düzeltmeli, kesin) ya da grd (ham görüntüden, geçici). Sentinel-2'de boş.
+    on_isleme: Mapped[str | None] = mapped_column(String(4))
+    # Aynı çekimin kesin (RTC) ölçümü gelince geçici GRD ölçümü kullanımdan kalkar (silinmez)
+    kullanimda: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
 
     tarla: Mapped[Tarla] = relationship(back_populates="olcumler")
 
@@ -154,6 +160,7 @@ class UyduOlcumu(Taban):
         CheckConstraint(check_ifadesi("gosterge", UYDU_GOSTERGELERI), name="ck_uydu_gosterge"),
         CheckConstraint("gecerli_piksel_orani BETWEEN 0 AND 1", name="ck_uydu_oran"),
         CheckConstraint("en_dusuk <= ortalama AND ortalama <= en_yuksek", name="ck_uydu_istatistik"),
+        CheckConstraint("on_isleme IS NULL OR " + check_ifadesi("on_isleme", S1_ON_ISLEME), name="ck_uydu_on_isleme"),
         UniqueConstraint("tarla_id", "sahne_kimligi", "gosterge", name="uq_uydu_tarla_sahne_gosterge"),
         Index("ix_uydu_seri", "tarla_id", "gosterge", "goruntu_tarihi"),
     )

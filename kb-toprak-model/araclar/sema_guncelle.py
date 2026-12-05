@@ -39,6 +39,37 @@ def farklar(motor: Engine) -> list:
         return compare_metadata(baglam, Taban.metadata)
 
 
+def baslangic_semasi() -> dict[str, set[str]]:
+    """Başlangıç sürümünün (0001) tabloları ve sütunları: geçici bellek veritabanında 0001'e kadar geçiş uygulanır."""
+    from alembic import command
+    from sqlalchemy import inspect
+
+    gecici = motor_olustur("sqlite://")
+    try:
+        with gecici.begin() as baglanti:
+            command.upgrade(alembic_ayari(baglanti), BASLANGIC)
+            ins = inspect(baglanti)
+            return {t: {k["name"] for k in ins.get_columns(t)} for t in ins.get_table_names() if t != "alembic_version"}
+    finally:
+        gecici.dispose()
+
+
+def baslangic_farki(motor: Engine) -> list[str]:
+    """Şema kaydı olmayan (Alembic öncesi) veritabanının 0001 tablolarıyla farkları. Boş liste: uyuşuyor."""
+    from sqlalchemy import inspect
+
+    beklenen = baslangic_semasi()
+    with motor.connect() as baglanti:
+        ins = inspect(baglanti)
+        var = {t: {k["name"] for k in ins.get_columns(t)} for t in ins.get_table_names() if t != "alembic_version"}
+    fark = [f"eksik tablo: {t}" for t in sorted(set(beklenen) - set(var))]
+    fark += [f"beklenmeyen tablo: {t}" for t in sorted(set(var) - set(beklenen))]
+    for t in sorted(set(beklenen) & set(var)):
+        if beklenen[t] != var[t]:
+            fark.append(f"{t}: sütunlar farklı (eksik {sorted(beklenen[t] - var[t])}, fazla {sorted(var[t] - beklenen[t])})")
+    return fark
+
+
 def guncelle(ayarlar: Ayarlar, motor: Engine, kuru: bool = False, yedek=None) -> list[str]:
     """Şemayı günceller; yapılanları Türkçe satırlar olarak döndürür. Güvenli değilse ValueError."""
     from alembic import command
@@ -55,7 +86,7 @@ def guncelle(ayarlar: Ayarlar, motor: Engine, kuru: bool = False, yedek=None) ->
 
     mevcut = durum["mevcut"]
     if mevcut is None:
-        fark = farklar(motor) if durum["son"] == BASLANGIC else None
+        fark = baslangic_farki(motor)
         if fark:
             raise ValueError("Şema sürümü kaydı yok ve tablolar başlangıç şemasıyla uyuşmuyor; otomatik işaretlenmedi. "
                              f"Farklar: {fark}")

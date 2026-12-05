@@ -83,6 +83,8 @@ tbody tr[aria-selected="true"]{background:var(--primary-soft); box-shadow:inset 
 .cizgi{fill:none; stroke:var(--primary); stroke-width:2; stroke-linejoin:round; stroke-linecap:round}
 .bant{fill:var(--band)}
 .nokta{fill:var(--primary); stroke:var(--surface); stroke-width:2}
+.nokta.gecici{fill:var(--surface); stroke:var(--primary); stroke-width:2}
+.lejant i.g{width:10px; height:10px; border-radius:50%; background:transparent; border:2px solid var(--primary)}
 .imlec{stroke:var(--muted); stroke-width:1; stroke-dasharray:3 3}
 .ipucu{position:absolute; pointer-events:none; background:var(--surface); border:1px solid var(--border-strong); border-radius:8px; padding:8px 10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,.12); min-width:150px; display:none; z-index:2}
 .ipucu .v{font-size:16px; font-weight:700; font-variant-numeric:tabular-nums}
@@ -135,7 +137,7 @@ tbody tr[aria-selected="true"]{background:var(--primary-soft); box-shadow:inset 
     <p class="aciklama" id="g-aciklama"></p>
     <div class="grafik" id="grafik"><svg id="g-svg" role="img"></svg><div class="ipucu" id="ipucu"></div></div>
     <div class="alt-satir">
-      <div class="lejant"><span><i></i>Tarla ortalaması</span><span id="lejant-bant"><i class="b"></i>Tarla içindeki en düşük – en yüksek</span></div>
+      <div class="lejant"><span><i></i>Tarla ortalaması</span><span id="lejant-bant"><i class="b"></i>Tarla içindeki en düşük – en yüksek</span><span id="lejant-gecici" hidden><i class="g"></i>Geçici: ham radar (kesin değer gelince değişir)</span></div>
       <button class="baglanti" id="tablo-ac" type="button" aria-expanded="false">Değerleri tablo olarak göster</button>
     </div>
     <div class="tablo-kap" id="g-tablo" hidden></div>
@@ -282,6 +284,7 @@ function grafikCiz(){
   const bantVar = g.bant !== false;
   $("grafikH").textContent = g.baslik; $("g-aciklama").textContent = g.aciklama + (bantVar ? "" : RADAR_NOTU);
   $("lejant-bant").hidden = !bantVar;
+  $("lejant-gecici").hidden = !seri.some(o => o.gecici);
   const svg = $("g-svg"); svg.replaceChildren(); $("ipucu").style.display = "none";
   const W = Math.max(320, $("grafik").clientWidth), H = W < 560 ? 240 : 300;
   const sol = 52, sag = 16, ust = 12, alt = 30, gw = W - sol - sag, gh = H - ust - alt;
@@ -329,7 +332,7 @@ function grafikCiz(){
   const alt_ = seri.map((o, i) => `${X(zaman[i]).toFixed(1)},${Y(o.en_dusuk).toFixed(1)}`).reverse();
   if (bantVar) ekle("polygon", {class:"bant", points: ust_.concat(alt_).join(" ")});
   ekle("polyline", {class:"cizgi", points: seri.map((o, i) => `${X(zaman[i]).toFixed(1)},${Y(o.ortalama).toFixed(1)}`).join(" ")});
-  for (let i = 0; i < seri.length; i++) ekle("circle", {class:"nokta", cx: X(zaman[i]), cy: Y(seri[i].ortalama), r: 4});
+  for (let i = 0; i < seri.length; i++) ekle("circle", {class: seri[i].gecici ? "nokta gecici" : "nokta", cx: X(zaman[i]), cy: Y(seri[i].ortalama), r: 4});
 
   const imlec = ekle("line", {class:"imlec", y1: ust, y2: ust + gh, visibility:"hidden"});
   const vurgu = ekle("circle", {class:"nokta", r: 6, visibility:"hidden"});
@@ -343,7 +346,8 @@ function grafikCiz(){
       el("div", {class:"v", text: sayi(o.ortalama, g.basamak)}),
       el("div", {class:"k", text: g.ad + " · " + tarihYaz(o.tarih)}),
       el("div", {class:"k", text: "En düşük " + sayi(o.en_dusuk, g.basamak) + " · en yüksek " + sayi(o.en_yuksek, g.basamak)}),
-      o.bulut_orani != null ? el("div", {class:"k", text: "Görüntü bulut oranı %" + sayi(o.bulut_orani, 1)}) : null);
+      o.bulut_orani != null ? el("div", {class:"k", text: "Görüntü bulut oranı %" + sayi(o.bulut_orani, 1)}) : null,
+      o.gecici ? el("div", {class:"k", text: "Geçici: ham radardan (GRD); kesin değer gelince değişir"}) : null);
     ip.style.display = "block";
     const olcek = $("grafik").clientWidth / W, gen = ip.offsetWidth;
     let sx = x * olcek + 12; if (sx + gen > $("grafik").clientWidth) sx = x * olcek - gen - 12;
@@ -367,9 +371,10 @@ function tabloCiz(seri, g){
   for (const o of [...seri].reverse()) govde.append(el("tr", {},
     el("td", {text: tarihYaz(o.tarih)}), el("td", {class:"sayi", text: sayi(o.ortalama, g.basamak)}),
     el("td", {class:"sayi", text: sayi(o.en_dusuk, g.basamak)}), el("td", {class:"sayi", text: sayi(o.en_yuksek, g.basamak)}),
-    el("td", {class:"sayi", text: o.bulut_orani == null ? "–" : "%" + sayi(o.bulut_orani, 1)})));
+    el("td", {class:"sayi", text: o.bulut_orani == null ? "–" : "%" + sayi(o.bulut_orani, 1)}),
+    el("td", {text: o.gecici ? "Geçici (ham radar)" : "Kesin"})));
   kap.append(el("table", {}, el("thead", {}, el("tr", {}, el("th", {text:"Tarih"}), el("th", {class:"sayi", text:"Ortalama"}),
-    el("th", {class:"sayi", text:"En düşük"}), el("th", {class:"sayi", text:"En yüksek"}), el("th", {class:"sayi", text:"Bulut"}))), govde));
+    el("th", {class:"sayi", text:"En düşük"}), el("th", {class:"sayi", text:"En yüksek"}), el("th", {class:"sayi", text:"Bulut"}), el("th", {text:"Durum"}))), govde));
 }
 
 function hataGoster(e){ const k = $("hata"); k.textContent = "Veri alınamadı: " + (e && e.message ? e.message : e); k.style.display = "block"; }

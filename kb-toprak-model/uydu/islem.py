@@ -23,6 +23,7 @@ from uydu.kaynaklar.temel import Sahne, UyduKaynagi
 
 S2_KOLEKSIYON = "sentinel-2-l2a"
 S1_KOLEKSIYON = "sentinel-1-rtc"
+S1_GRD_KOLEKSIYON = "sentinel-1-grd"  # ham radar; RTC gecikirken geçici olarak kullanılır
 SCL_GECERLI = (4, 5)  # bitki, çıplak toprak
 
 kayitci = logging.getLogger("kbtoprak.uydu")
@@ -71,7 +72,9 @@ def yansima(dn: np.ndarray, sahne: Sahne) -> np.ndarray:
 def _olcum(sahne: Sahne, kaynak_adi: str, saglayici: str, gosterge: str, ist: dict, oran: float) -> dict:
     return {"kaynak": kaynak_adi, "saglayici": saglayici, "sahne_kimligi": sahne.kimlik, "goruntu_tarihi": sahne.tarih,
             "gosterge": gosterge, "gecerli_piksel_orani": round(oran, 4),
-            "bulut_orani": sahne.bulut_orani if kaynak_adi == "sentinel-2" else None, **ist}
+            "bulut_orani": sahne.bulut_orani if kaynak_adi == "sentinel-2" else None,
+            "on_isleme": None if kaynak_adi == "sentinel-2" else ("grd" if sahne.koleksiyon == S1_GRD_KOLEKSIYON else "rtc"),
+            **ist}
 
 
 def sentinel2_isle(kaynak: UyduKaynagi, sahne: Sahne, geometri: dict, min_gecerli_oran: float, oku) -> list[dict]:
@@ -100,7 +103,7 @@ def sentinel2_isle(kaynak: UyduKaynagi, sahne: Sahne, geometri: dict, min_gecerl
 
 
 def sentinel1_isle(kaynak: UyduKaynagi, sahne: Sahne, geometri: dict, min_gecerli_oran: float, oku) -> list[dict]:
-    """Bir Sentinel-1 RTC görüntüsünden VV, VH ve VH/VV (doğrusal)."""
+    """Bir Sentinel-1 görüntüsünden (RTC ya da geçici GRD) VV, VH ve VH/VV (doğrusal)."""
     vv, vh = oku(sahne, "vv", 10), oku(sahne, "vh", 10)
     tarla = vv.tarla_ici | vh.tarla_ici
     if not tarla.any():

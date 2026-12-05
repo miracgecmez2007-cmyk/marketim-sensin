@@ -149,6 +149,15 @@ class PlanetaryComputerKaynagi(UyduKaynagi):
         return sorted(sahneler, key=lambda s: s.tarih)
 
     def bant_oku(self, sahne: Sahne, bant: str, geometri: dict, cozunurluk_m: float) -> BantVerisi:
+        if sahne.koleksiyon == "sentinel-1-grd":  # ham radar: GCP ile yerleştirme + kalibrasyon (uydu/kaynaklar/grd.py)
+            from uydu.kaynaklar.grd import grd_bant_oku
+
+            try:
+                return grd_bant_oku(sahne, bant, geometri, cozunurluk_m)
+            except KaynakHatasi:
+                raise
+            except Exception as hata:  # noqa: BLE001
+                raise _hata_cevir(hata, f"{sahne.kimlik} / {bant} okunamadı") from hata
         return dosyadan_bant_oku(sahne, bant, geometri, cozunurluk_m)
 
 

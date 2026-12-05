@@ -63,7 +63,7 @@ def test_panel_tarla_ozeti_ve_serileri(test_ayarlari, tmp_path):
     tarla_id = _tarla(c)
     t = c.get("/panel/veri").json()["tarlalar"][0]
     assert t["olcum_sayisi"] == 3 and t["son_goruntu"] == "2026-11-12"
-    assert t["son"]["ndvi"] == {"deger": 0.45, "tarih": "2026-11-11"} and t["son"]["ndmi"] is None
+    assert t["son"]["ndvi"] == {"deger": 0.45, "tarih": "2026-11-11", "gecici": False} and t["son"]["ndmi"] is None
     d = c.get(f"/panel/tarla/{tarla_id}").json()
     assert d["sinir_geojson"] == SINIR and set(d["seriler"]) == {"ndvi", "ndre", "ndmi", "vv", "vh", "vh_vv"}
     assert [o["ortalama"] for o in d["seriler"]["ndvi"]] == [0.41, 0.45]  # tarihe göre sıralı

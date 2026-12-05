@@ -20,7 +20,7 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
 | 7 | API, testler, README | Tamam |
 
-Otomatik testler: **188 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+Otomatik testler: **197 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
 
 ### Yerel yönetim paneli (4 Aralık 2026)
 
@@ -437,13 +437,25 @@ belirlemez**; yalnızca izleme ve modele ileride ek özellik içindir. Güvenli 
 | Sentinel-2 | `sentinel-2-l2a` | NDVI (bitki sağlığı) | (B08 − B04) / (B08 + B04) | 10 m |
 | Sentinel-2 | | NDRE (azot durumu göstergesi) | (B8A − B05) / (B8A + B05) | 20 m |
 | Sentinel-2 | | NDMI (bitki su durumu) | (B8A − B11) / (B8A + B11) | 20 m |
-| Sentinel-1 | `sentinel-1-rtc` | VV, VH, VH/VV | doğrusal geri saçılım; VH/VV piksel bazında | 10 m |
+| Sentinel-1 | `sentinel-1-rtc` | VV, VH, VH/VV | doğrusal geri saçılım (gamma0, arazi düzeltmeli); VH/VV piksel bazında | 10 m |
+| Sentinel-1 | `sentinel-1-grd` (geçici) | VV, VH, VH/VV | RTC gelmeyen günler için ham görüntüden gamma0 (aşağıda) | 10 m |
 
 - **Sentinel-2 bulut:** görüntü genelinde bulut oranı `KBT_UYDU_BULUT_MAX` (%20) ve üstü elenir. **SCL** ile yalnızca
   bitki (4) ve çıplak toprak (5) pikselleri tutulur; bulut (8, 9, 10), gölge (3), kar (11), su (6) ve geçersizler atılır.
   Tarla içinde temiz piksel oranı `KBT_UYDU_MIN_GECERLI_ORAN` (%50) altındaysa görüntü atlanır.
   İşleme sürümü 04.00 ve sonrası görüntülerde yansımaya −1000 kayması uygulanır.
 - **Sentinel-1** bulut görmez: bulutlu günlerde toprak nemi ve bitki gelişimi takibi için VV, VH ve VH/VV kaydedilir.
+- **Radar gecikmesi ve geçici doldurma (5 Aralık 2026):** Planetary Computer'da arazi düzeltmeli koleksiyon (RTC) yaklaşık
+  iki hafta gecikiyor; ham koleksiyon (GRD) birkaç gün içinde geliyor. Günlük iş önce RTC'yi işler, sonra RTC'nin
+  bittiği günden bugüne kadar olan çekimleri GRD'den **geçici** olarak doldurur (`on_isleme = grd`). Aynı çekimin RTC'si
+  sonradan gelince geçici ölçüm **kullanımdan kaldırılır, silinmez** (`kullanimda = false`). Zaman serisi, panel ve model
+  özellikleri yalnızca kullanımdaki ölçümleri kullanır; geçici ölçümler panelde içi boş nokta ve "Geçici" notuyla görünür.
+  Kapatmak için `KBT_UYDU_S1_GRD_TAMAMLA=false`.
+  - **Yöntem:** görüntü, yer kontrol noktalarıyla ince plaka eğrisi (TPS) kullanılarak tarla ızgarasına yerleştirilir;
+    gamma0 = (DN² − termal gürültü) / A_gamma² (kalibrasyon ve gürültü tabloları ürünün XML dosyalarından).
+  - **Doğrulama (21 Kasım 2026 çekimi, Çukurova, 2,5 km alan):** aynı çekimin RTC değeriyle oran 0,994; piksel uyumu
+    r = 0,93 (3×3 ortalamayla); kalan konum farkı ~20 m. Polinom yerleştirme ~200 m kayma verdiği için kullanılmaz.
+    Düz arazide RTC'ye yakındır; eğimli arazide sapabilir.
 - Her görüntü ve gösterge için **ortalama, en düşük, en yüksek, tarih**, geçerli piksel oranı ve (S2) bulut oranı
   `uydu_olcumleri` tablosuna yazılır; `kaynak` = `sentinel-1` / `sentinel-2`. Aynı tarla + görüntü + gösterge ikinci kez yazılmaz.
 
@@ -553,6 +565,7 @@ Ayarlar ortam değişkenlerinden veya `kb-toprak-model/.env` dosyasından okunur
 | `KBT_UYDU_MIN_GECERLI_ORAN` | `0.5` | Tarla içinde temiz piksel oranı bunun altındaysa görüntü atlanır |
 | `KBT_UYDU_ILK_GUN` | `60` | Tarlanın ilk taramasında geriye kaç gün bakılır |
 | `KBT_UYDU_DENEME_SAYISI` / `KBT_UYDU_ILK_BEKLEME_SN` | `4` / `30` | Bağlantı ve istek limiti hatalarında yeniden deneme |
+| `KBT_UYDU_S1_GRD_TAMAMLA` | `true` | RTC gecikirken radar ölçümlerini ham görüntüden (GRD) geçici olarak doldur |
 | `KBT_PC_ABONELIK_ANAHTARI` | (yok) | İsteğe bağlı; gerekmez |
 | `KBT_YONETICI_ANAHTARI` | (yok) | Yönetici uçlarının anahtarı (en az 16 karakter); yoksa yönetici uçları kapalı |
 | `KBT_ISTEMCI_ANAHTARLARI` | (yok) | Çiftçi uçları anahtarları, virgülle (her biri en az 16 karakter); yoksa geliştirmede açık, üretimde kapalı |
@@ -596,6 +609,7 @@ kb-toprak-model/
   uydu/
     kaynaklar/temel.py     veri kaynağı arayüzü (değiştirilebilir sağlayıcı)
     kaynaklar/planetary.py Microsoft Planetary Computer kaynağı
+    kaynaklar/grd.py       Sentinel-1 ham radar (GRD): GCP ile yerleştirme, kalibrasyon, gürültü düşme
     islem.py               NDVI / NDRE / NDMI, SCL maskesi, VV / VH / VH-VV
     kayit.py               ölçüm kaydı ve zaman serisi
     gunluk.py              günlük güncelleme, yeniden deneme, Türkçe log

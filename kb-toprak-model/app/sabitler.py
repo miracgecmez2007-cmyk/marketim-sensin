@@ -45,6 +45,8 @@ IYILESTIRME_KODLARI = (
 # Uydu ölçümlerinin kaynağı ve göstergeleri
 UYDU_KAYNAKLARI = ("sentinel-1", "sentinel-2")
 UYDU_GOSTERGELERI = ("ndvi", "ndre", "ndmi", "vv", "vh", "vh_vv")
+# Sentinel-1 ön işleme: rtc = arazi düzeltmeli (kesin), grd = ham görüntüden hesaplanan (geçici)
+S1_ON_ISLEME = ("rtc", "grd")
 
 
 def check_ifadesi(sutun: str, degerler: tuple[str, ...]) -> str:

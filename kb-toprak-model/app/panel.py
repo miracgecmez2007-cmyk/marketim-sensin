@@ -81,16 +81,18 @@ def panel_ozeti(oturum, ayarlar: Ayarlar, motor, simdi: datetime | None = None) 
     except Exception as hata:  # noqa: BLE001
         sema_bilgi = {"durum": "hata", "ileti": str(hata)[:200]}
 
-    sayilar = dict(oturum.execute(select(UyduOlcumu.tarla_id, func.count()).group_by(UyduOlcumu.tarla_id)).all())
+    kullanimda = UyduOlcumu.kullanimda.is_(True)
+    sayilar = dict(oturum.execute(select(UyduOlcumu.tarla_id, func.count()).where(kullanimda).group_by(UyduOlcumu.tarla_id)).all())
     son_tarihler = dict(oturum.execute(
-        select(UyduOlcumu.tarla_id, func.max(UyduOlcumu.goruntu_tarihi)).group_by(UyduOlcumu.tarla_id)).all())
+        select(UyduOlcumu.tarla_id, func.max(UyduOlcumu.goruntu_tarihi)).where(kullanimda).group_by(UyduOlcumu.tarla_id)).all())
     tarlalar = []
     for t in oturum.scalars(select(Tarla).order_by(Tarla.id)).all():
         son = {}
         for g in ("ndvi", "ndmi", "vh_vv"):
-            o = oturum.scalars(select(UyduOlcumu).where(UyduOlcumu.tarla_id == t.id, UyduOlcumu.gosterge == g)
+            o = oturum.scalars(select(UyduOlcumu).where(UyduOlcumu.tarla_id == t.id, UyduOlcumu.gosterge == g, kullanimda)
                                .order_by(UyduOlcumu.goruntu_tarihi.desc()).limit(1)).first()
-            son[g] = {"deger": round(o.ortalama, 3), "tarih": o.goruntu_tarihi.date().isoformat()} if o else None
+            son[g] = {"deger": round(o.ortalama, 3), "tarih": o.goruntu_tarihi.date().isoformat(),
+                      "gecici": o.on_isleme == "grd"} if o else None
         st = son_tarihler.get(t.id)
         tarlalar.append({"id": t.id, "ad": t.ad, "il": t.il, "alan_dekar": t.alan_dekar, "aktif": t.aktif,
                          "olcum_sayisi": sayilar.get(t.id, 0), "son_goruntu": st.date().isoformat() if st else None,
@@ -116,6 +118,6 @@ def tarla_serileri(oturum, tarla) -> dict:
     return {
         "id": tarla.id, "ad": tarla.ad, "il": tarla.il, "alan_dekar": tarla.alan_dekar,
         "sinir_geojson": tarla.sinir_geojson,
-        "seriler": {g: [{k: o[k] for k in ("tarih", "ortalama", "en_dusuk", "en_yuksek", "bulut_orani")}
+        "seriler": {g: [{k: o[k] for k in ("tarih", "ortalama", "en_dusuk", "en_yuksek", "bulut_orani", "gecici")}
                         for o in zaman_serisi(oturum, tarla.id, g)] for g in UYDU_GOSTERGELERI},
     }

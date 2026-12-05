@@ -109,6 +109,31 @@ cd kb-toprak-model
 .venv\Scripts\python -m uydu.gunluk       # günlük iş (tarla yoksa internete çıkmaz)
 ```
 
+## Radar gecikmesi: ham görüntüyle geçici doldurma (5 Aralık 2026)
+
+**Bulgu:** Test sırasında Sentinel-1 radarından 22 Kasım'dan beri yeni ölçüm gelmediği görüldü. Kod doğruydu: Planetary
+Computer'daki arazi düzeltmeli koleksiyon (RTC) bu tarla için 21 Kasım'da kalmıştı; ham koleksiyonda (GRD) 3 Aralık'a
+kadar görüntü vardı.
+
+**Yapılan (sizin onayınızla):**
+- `uydu/kaynaklar/grd.py`: ham görüntü yer kontrol noktalarıyla tarlaya yerleştirilir (ince plaka eğrisi, TPS),
+  kalibrasyon ve termal gürültü tablolarıyla gamma0 hesaplanır.
+- Günlük iş önce RTC'yi, sonra RTC'nin bittiği günden bugüne kadar olan çekimleri GRD'den **geçici** olarak işler.
+  Aynı çekimin RTC'si gelince geçici ölçüm kullanımdan kaldırılır; **hiçbir kayıt silinmez**.
+- Veritabanı: `on_isleme` (rtc / grd) ve `kullanimda` alanları; Alembic geçişi `0002`. Geliştirme veritabanı önce
+  yedeklendi (`yedekler/20261205_201752`), sonra taşındı; 117 ölçümün hepsi korunup "rtc" olarak işaretlendi.
+- Yönetim panelinde geçici ölçümler içi boş nokta, ipucunda ve tabloda "Geçici (ham radar)" notuyla gösteriliyor.
+
+**Doğrulama:**
+- Yerleştirme yöntemi seçimi (21 Kasım çekimi, RTC ile aynı çekim, 2,5 km alan): polinom ~200 m kayma verdi
+  (piksel uyumu r = 0,13); TPS ile kayma ~20 m, piksel uyumu r = 0,93, değer oranı 0,994.
+- Canlı çalıştırma: 26 Kasım – 3 Aralık arasındaki 6 GRD çekimi işlendi, 18 geçici ölçüm, 0 hata (~3 dakika).
+  VH/VV ortalaması RTC'de 0,2224, GRD'de 0,2226; VV 0,11–0,20 (RTC son 2 hafta 0,10–0,20).
+- 9 yeni test (toplam 197).
+
+**Sınırlar:** GRD değerleri elipsoide göre gamma0'dır; Çukurova gibi düz arazide RTC'ye yakındır, eğimli arazide
+sapabilir. Bu yüzden "geçici" sayılır ve RTC gelince değiştirilir.
+
 ## Sonraki adımlar (öneri)
 
 1. ~~Bir deneme tarlasıyla canlı doğrulama.~~ **Yapıldı ve başarılı** (yukarıda "Canlı deneme"). Sıradaki: kendi

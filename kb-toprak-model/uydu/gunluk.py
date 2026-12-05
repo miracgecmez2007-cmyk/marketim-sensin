@@ -24,9 +24,9 @@ from sqlalchemy import select
 
 from app.config import Ayarlar
 from app.tablolar import Tarla
-from uydu.islem import S1_KOLEKSIYON, S2_KOLEKSIYON, SahneAtlandi, sentinel1_isle, sentinel2_isle
+from uydu.islem import S1_GRD_KOLEKSIYON, S1_KOLEKSIYON, S2_KOLEKSIYON, SahneAtlandi, sentinel1_isle, sentinel2_isle
 from uydu.kaynaklar.temel import BaglantiHatasi, IstekLimitiHatasi, KaynakHatasi, UyduKaynagi
-from uydu.kayit import kaydet, kayitli_sahneler, son_goruntu_tarihi
+from uydu.kayit import gecicileri_kaldir, kaydet, kayitli_sahneler, son_goruntu_tarihi
 
 KAYITCI_ADI = "kbtoprak.uydu"
 
@@ -75,15 +75,19 @@ def tarla_guncelle(oturum, tarla: Tarla, kaynak: UyduKaynagi, ayarlar: Ayarlar, 
     """Tek tarla için her iki uydunun yeni görüntülerini işler. Dönüş: özet sayılar."""
     bugun = bugun or date.today()
     ozet = {"tarla_id": tarla.id, "yeni_olcum": 0, "islenen_sahne": 0, "atlanan_sahne": 0, "hata": 0}
-    for kaynak_adi, koleksiyon, bulut_max, isle in (
-        ("sentinel-2", S2_KOLEKSIYON, ayarlar.uydu_bulut_max, sentinel2_isle),
-        ("sentinel-1", S1_KOLEKSIYON, None, sentinel1_isle),
-    ):
-        son = son_goruntu_tarihi(oturum, tarla.id, kaynak_adi)
+    # Sırası önemli: önce kesin radar (RTC) işlenir; sonra RTC'nin henüz gelmediği günler ham radarla (GRD) GEÇİCİ
+    # olarak doldurulur. Aynı çekimin RTC'si sonradan gelince geçici ölçüm kullanımdan kalkar (silinmez).
+    gecisler = [("sentinel-2", S2_KOLEKSIYON, ayarlar.uydu_bulut_max, sentinel2_isle, None, "sentinel-2"),
+                ("sentinel-1", S1_KOLEKSIYON, None, sentinel1_isle, "rtc", "sentinel-1")]
+    if ayarlar.uydu_s1_grd_tamamla:
+        gecisler.append(("sentinel-1", S1_GRD_KOLEKSIYON, None, sentinel1_isle, "grd", "sentinel-1 ham radar (geçici)"))
+    for kaynak_adi, koleksiyon, bulut_max, isle, on_isleme, etiket in gecisler:
+        # GRD, kesin RTC verisinin bittiği günden başlar; RTC ve Sentinel-2 kendi son kayıtlarından devam eder
+        son = son_goruntu_tarihi(oturum, tarla.id, kaynak_adi, "rtc" if on_isleme == "grd" else on_isleme)
         baslangic = (son.date() + timedelta(days=1)) if son else bugun - timedelta(days=ayarlar.uydu_ilk_gun)
         if baslangic > bugun:
             continue
-        baglam = f"Tarla {tarla.id} ({tarla.ad}) / {kaynak_adi}"
+        baglam = f"Tarla {tarla.id} ({tarla.ad}) / {etiket}"
         try:
             sahneler = yeniden_dene(lambda: kaynak.ara(koleksiyon, tarla.sinir_geojson, baslangic, bugun, bulut_max),
                                     ayarlar, kayitci, f"{baglam} arama", bekle)
@@ -92,7 +96,8 @@ def tarla_guncelle(oturum, tarla: Tarla, kaynak: UyduKaynagi, ayarlar: Ayarlar, 
             ozet["hata"] += 1
             continue
         islenmis = kayitli_sahneler(oturum, tarla.id, kaynak_adi)
-        sahneler = [s for s in sahneler if s.kimlik not in islenmis]
+        # GRD: zaten işlenmiş ya da kesin (RTC) ölçümü olan çekimler atlanır
+        sahneler = [s for s in sahneler if s.kimlik not in islenmis and s.kimlik + "_rtc" not in islenmis]
         if not sahneler:
             kosul = f" (bulut oranı %{bulut_max:g}'nin altında)" if bulut_max is not None else ""
             kayitci.info("%s: %s – %s arasında uygun yeni görüntü%s bulunamadı.", baglam, baslangic, bugun, kosul)
@@ -118,6 +123,11 @@ def tarla_guncelle(oturum, tarla: Tarla, kaynak: UyduKaynagi, ayarlar: Ayarlar, 
             ozet["islenen_sahne"] += 1
             kayitci.info("%s: %s (%s) işlendi, %d gösterge kaydedildi.", baglam, sahne.kimlik,
                          sahne.tarih.date().isoformat(), yazilan)
+            if on_isleme == "rtc":
+                kaldirilan = gecicileri_kaldir(oturum, tarla.id, sahne.kimlik)
+                if kaldirilan:
+                    kayitci.info("%s: aynı çekimin %d geçici (ham radar) ölçümü kesin ölçümle değiştirildi; eski kayıtlar "
+                                 "silinmedi, kullanımdan kaldırıldı.", baglam, kaldirilan)
     return ozet
 
 

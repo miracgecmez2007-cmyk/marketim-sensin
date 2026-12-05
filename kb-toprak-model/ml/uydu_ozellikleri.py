@@ -30,7 +30,7 @@ def uydu_ozellikleri(oturum, tarla_id: int | None, tarih: date, gun: int = 30) -
     baslangic = datetime.combine(tarih - timedelta(days=gun), time.min, tzinfo=timezone.utc)
     for gosterge in UYDU_GOSTERGELERI:
         son = oturum.scalars(select(UyduOlcumu).where(
-            UyduOlcumu.tarla_id == tarla_id, UyduOlcumu.gosterge == gosterge,
+            UyduOlcumu.tarla_id == tarla_id, UyduOlcumu.gosterge == gosterge, UyduOlcumu.kullanimda.is_(True),
             UyduOlcumu.goruntu_tarihi >= baslangic, UyduOlcumu.goruntu_tarihi <= bitis)
             .order_by(UyduOlcumu.goruntu_tarihi.desc()).limit(1)).first()
         if son is not None:

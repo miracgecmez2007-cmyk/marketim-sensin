@@ -77,6 +77,8 @@ class Ayarlar(BaseSettings):
     # Bağlantı kesintisi / istek limiti: en çok deneme sayısı ve ilk bekleme (saniye, her denemede ikiye katlanır)
     uydu_deneme_sayisi: int = 4
     uydu_ilk_bekleme_sn: float = 30.0
+    # Arazi düzeltmeli radar (RTC) gecikirken aradaki günleri ham radar (GRD) ile geçici olarak doldur
+    uydu_s1_grd_tamamla: bool = True
     # Türkçe günlük (log) klasörü (uydu.log, yedek.log)
     log_klasoru: Path = PROJE_KOKU / "logs"
 
