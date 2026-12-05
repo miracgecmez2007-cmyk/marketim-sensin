@@ -20,7 +20,22 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
 | 7 | API, testler, README | Tamam |
 
-Otomatik testler: **197 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+Otomatik testler: **199 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+
+### Model kritik testleri (5 Aralık 2026)
+
+`python -m araclar.model_kritik_test --adet 3000 --rapor raporlar/model_kritik_test.md` aktif modeli veritabanının
+**geçici kopyasında** dener (asıl veritabanı değişmez, internet gerekmez):
+
+- **Güvenlik kuralları (A1–A10):** şemanın izin verdiği bütün aralıktan rastgele ve gerçekçi binlerce analizle; çökme,
+  "uzmana danışın", sentetik uyarısı, alışılmadık girdide tahmin yürütmeme, "belirsiz" besine miktar vermeme, tuzluluk /
+  pH gerekçeleri, güven eşiği, **miktarın güvenli üst sınırı asla aşmaması** (sınırı aşan bozuk doz tabloları bilerek
+  eklenir), aynı girdi → aynı sonuç, üretimde sentetik modelin reddi.
+- **Model davranışı (B1–B4):** sabit test setinde doğruluk, fazla / eksik tahmin yönü, güven kalibrasyonu ve eşik–kapsama;
+  besin azalınca ihtiyacın azalmaması (tarımsal tutarlılık); ±%3 ölçüm farkına dayanıklılık; gürültüsüz kurala uyum.
+
+İlk çalıştırma (v1, 4000 analiz): 10 güvenlik kuralının hepsi geçti, ihlal 0. Rapor: `raporlar/model_kritik_test_2026-12-05.md`.
+Kuralların küçük sürümü her test çalıştırmasında da denenir (`tests/test_model_kritik.py`).
 
 ### Yerel yönetim paneli (4 Aralık 2026)
 
@@ -604,6 +619,7 @@ kb-toprak-model/
     yedekle.py             günlük yedek (veritabanı + modeller), denetim ve eski yedek temizliği
     yedek_gorevi_olustur.ps1  günlük yedek için Windows Görev Zamanlayıcı görevi
     sema_guncelle.py       şema geçişleri: önce yedek, sonra Alembic güncellemesi
+    model_kritik_test.py   model ve güvenlik katmanı için kritik testler (veritabanı kopyasında, rapor üretir)
     tarla_ekle.py          GeoJSON dosyasından uydu takibi için tarla ekleme
     uydu_gorevi_olustur.ps1  günlük uydu işi için Windows Görev Zamanlayıcı görevi
   uydu/
