@@ -25,6 +25,7 @@ planetary-computer==1.0.0
 rasterio==1.4.3
 shapely==2.0.6
 pyproj==3.7.0
+skyfield==1.49        # uydu geçiş takvimi (yörünge hesabı)
 
 # Test
 pytest==8.3.4

@@ -79,6 +79,10 @@ class Ayarlar(BaseSettings):
     uydu_ilk_bekleme_sn: float = 30.0
     # Arazi düzeltmeli radar (RTC) gecikirken aradaki günleri ham radar (GRD) ile geçici olarak doldur
     uydu_s1_grd_tamamla: bool = True
+    # Uydu geçiş takvimi: yörünge verisi (TLE) klasörü, günde en fazla bir kez Celestrak'tan yenilenir
+    uydu_tle_klasoru: Path = PROJE_KOKU / "veri" / "tle"
+    uydu_tle_internet: bool = True
+    uydu_gecis_gun: int = 14
     # Türkçe günlük (log) klasörü (uydu.log, yedek.log)
     log_klasoru: Path = PROJE_KOKU / "logs"
 

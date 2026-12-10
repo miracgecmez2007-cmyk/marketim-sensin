@@ -22,3 +22,6 @@ logs/
 
 # Günlük yedekler (araclar/yedekle.py)
 yedekler/
+
+# Uydu yörünge verisi önbelleği (Celestrak'tan günlük yenilenir)
+veri/tle/

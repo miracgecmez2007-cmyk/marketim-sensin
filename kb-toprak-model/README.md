@@ -20,7 +20,22 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
 | 7 | API, testler, README | Tamam |
 
-Otomatik testler: **199 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+Otomatik testler: **206 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+
+### Uydu geçiş takvimi (10 Aralık 2026)
+
+Yönetim panelinde seçilen tarla için **"Yaklaşan uydu geçişleri"** kartı: önümüzdeki 14 günde Sentinel-2 (optik) ve
+Sentinel-1 (radar) uydularının tarlayı görebileceği geçişler, Türkiye saatiyle. API: `GET /tarlalar/{id}/gecisler`.
+
+- **Hesap:** Celestrak yörünge verisi (TLE) ile SGP4 yörünge hesabı (`skyfield`). Yörünge verisi `veri/tle/` klasörüne
+  kaydedilir, günde en fazla bir kez yenilenir (günlük uydu işi de yeniler); internet yoksa son kayıt kullanılır.
+- **Görüntü alabilir sayılan geçiş:** Sentinel-2 için tarla yer izinin iki yanındaki ~145 km'lik şeritte ve geçiş gündüz,
+  kuzeyden güneye; Sentinel-1 için tarla uçuş yönünün sağında 345–620 km (IW tarama şeridi). Gündüz/gece güneşin gerçek
+  yüksekliğiyle belirlenir.
+- **Doğrulama (ÖRNEK Çukurova tarlası, 10 Kasım – 9 Aralık 2026):** optik 18 gerçek çekimin 18'i doğru gün ve uyduyla,
+  radar 15 gerçek çekimin 15'i tahmin edildi. Sentinel-1A bu dönemde bölgede hiç görüntü almadığı (7 olası geçişin
+  hiçbiri çekilmedi) için takvime alınmaz.
+- Takvimdeki tarihler **olası geçiştir**: radar görüntüsü uydunun çekim planına, optik görüntü buluta bağlıdır.
 
 ### Model kritik testleri (5 Aralık 2026)
 
@@ -592,6 +607,7 @@ Ayarlar ortam değişkenlerinden veya `kb-toprak-model/.env` dosyasından okunur
 | `KBT_UYDU_MIN_GECERLI_ORAN` | `0.5` | Tarla içinde temiz piksel oranı bunun altındaysa görüntü atlanır |
 | `KBT_UYDU_ILK_GUN` | `60` | Tarlanın ilk taramasında geriye kaç gün bakılır |
 | `KBT_UYDU_DENEME_SAYISI` / `KBT_UYDU_ILK_BEKLEME_SN` | `4` / `30` | Bağlantı ve istek limiti hatalarında yeniden deneme |
+| `KBT_UYDU_TLE_KLASORU` / `KBT_UYDU_TLE_INTERNET` / `KBT_UYDU_GECIS_GUN` | `veri/tle` / `true` / `14` | Geçiş takvimi: yörünge verisi klasörü, indirme izni, kaç gün ileri |
 | `KBT_UYDU_S1_GRD_TAMAMLA` | `true` | RTC gecikirken radar ölçümlerini ham görüntüden (GRD) geçici olarak doldur |
 | `KBT_PC_ABONELIK_ANAHTARI` | (yok) | İsteğe bağlı; gerekmez |
 | `KBT_YONETICI_ANAHTARI` | (yok) | Yönetici uçlarının anahtarı (en az 16 karakter); yoksa yönetici uçları kapalı |
@@ -641,6 +657,7 @@ kb-toprak-model/
     islem.py               NDVI / NDRE / NDMI, SCL maskesi, VV / VH / VH-VV
     kayit.py               ölçüm kaydı ve zaman serisi
     gunluk.py              günlük güncelleme, yeniden deneme, Türkçe log
+    gecis.py               uydu geçiş takvimi: yörünge verisi önbelleği, geçiş ve tarama şeridi hesabı
   sablonlar/
     uzman_doz_ve_guvenli_sinir_tablosu.csv  ziraat mühendisinin dolduracağı şablon
     OKUBENI.txt                             şablonun nasıl doldurulacağı
@@ -676,6 +693,7 @@ aşılırsa **429** ve `Retry-After`. `/saglik` her zaman açık ve sınırsızd
 | `/model/durum` | GET | Sürümler, aktif sürüm, eşik durumu, son 10 olay (yalnızca okuma) |
 | `/tarlalar` | GET | Kayıtlı tarlalar (analiz girerken tarla seçmek için) |
 | `/tarlalar/{id}` | GET | Tarla bilgisi ve uydu ölçüm sayıları |
+| `/tarlalar/{id}/gecisler` | GET | Önümüzdeki 14 günde tarlayı görebilecek Sentinel geçişleri (olası görüntü tarihleri) |
 | `/tarlalar/{id}/zaman-serisi` | GET | `gosterge` (ndvi, ndre, ndmi, vv, vh, vh_vv), `baslangic`, `bitis` |
 
 Hasat kuralları: ürün, toprak örneğindeki ürünle aynı olmalı; öneri o örneğe ait olmalı; gerçek ve sentetik

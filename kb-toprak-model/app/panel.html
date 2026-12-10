@@ -95,6 +95,12 @@ tbody tr[aria-selected="true"]{background:var(--primary-soft); box-shadow:inset 
 .lejant i{display:inline-block; width:14px; height:2px; background:var(--primary)}
 .lejant i.b{height:10px; background:var(--band)}
 .baglanti{background:none; border:0; color:var(--primary); font-weight:600; font-size:13px; padding:4px 0; text-decoration:underline; text-underline-offset:3px}
+.gecis-ozet{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-bottom:12px}
+.gecis-ozet div{background:var(--primary-soft); border-radius:10px; padding:10px 12px}
+.gecis-ozet span{display:block; font-size:12px; color:var(--muted); font-weight:600}
+.gecis-ozet b{font-size:15px}
+.tur{display:inline-block; font-size:12px; font-weight:700; padding:1px 8px; border-radius:999px}
+.tur-optik{color:var(--ok); background:var(--ok-soft)} .tur-radar{color:var(--info,#1D4ED8); background:var(--none-soft)}
 .not{margin-top:20px; font-size:13px; color:var(--ink-2); background:var(--warn-soft); border-radius:var(--radius); padding:12px 14px}
 .hata-kutu{background:var(--bad-soft); color:var(--bad-text); border-radius:var(--radius); padding:12px 14px; margin-bottom:16px; display:none}
 .yukleniyor{opacity:.55; transition:opacity .2s}
@@ -141,6 +147,16 @@ tbody tr[aria-selected="true"]{background:var(--primary-soft); box-shadow:inset 
       <button class="baglanti" id="tablo-ac" type="button" aria-expanded="false">Değerleri tablo olarak göster</button>
     </div>
     <div class="tablo-kap" id="g-tablo" hidden></div>
+  </section>
+
+  <section class="kart ayrinti" id="gecis-kart" hidden aria-labelledby="gecisH">
+    <h2 id="gecisH">Yaklaşan uydu geçişleri</h2>
+    <p class="aciklama" id="gecis-not">Hesaplanıyor…</p>
+    <div class="gecis-ozet" id="gecis-ozet"></div>
+    <div class="tablo-kap"><table>
+      <thead><tr><th>Tarih (Türkiye saati)</th><th>Uydu</th><th>Tür</th><th>Geçiş</th><th class="sayi">Tarlaya uzaklık</th></tr></thead>
+      <tbody id="gecisler"></tbody>
+    </table></div>
   </section>
 
   <p class="not" id="not"></p>
@@ -260,6 +276,7 @@ async function tarlaSec(id){
     $("t-alt").textContent = [secili.veri.il, sayi(secili.veri.alan_dekar, 1) + " dönüm"].filter(Boolean).join(" · ");
     sinirCiz(secili.veri.sinir_geojson);
     seciciCiz(); grafikCiz();
+    gecisYukle(id);
   } catch (e) { hataGoster(e); }
   finally { $("ayrinti").classList.remove("yukleniyor"); }
 }
@@ -375,6 +392,34 @@ function tabloCiz(seri, g){
     el("td", {text: o.gecici ? "Geçici (ham radar)" : "Kesin"})));
   kap.append(el("table", {}, el("thead", {}, el("tr", {}, el("th", {text:"Tarih"}), el("th", {class:"sayi", text:"Ortalama"}),
     el("th", {class:"sayi", text:"En düşük"}), el("th", {class:"sayi", text:"En yüksek"}), el("th", {class:"sayi", text:"Bulut"}), el("th", {text:"Durum"}))), govde));
+}
+
+function gecisZaman(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString("tr-TR", {weekday:"short", day:"numeric", month:"short", timeZone:"Europe/Istanbul"}) + " " +
+    d.toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit", timeZone:"Europe/Istanbul"});
+}
+let gecisIstek = 0;
+async function gecisYukle(id){
+  const no = ++gecisIstek, kart = $("gecis-kart"); kart.hidden = false;
+  $("gecis-not").textContent = "Hesaplanıyor…"; $("gecis-ozet").replaceChildren(); $("gecisler").replaceChildren();
+  try {
+    const v = await getir("/panel/tarla/" + id + "/gecisler");
+    if (no !== gecisIstek || secili.tarla !== id) return;  // daha yeni bir istek varsa bu yanıtı çizme
+    $("gecis-ozet").replaceChildren(); $("gecisler").replaceChildren();
+    $("gecis-not").textContent = "Önümüzdeki " + v.gun + " gün, tarla merkezinin uydu tarama şeridine girdiği geçişler (yörünge hesabı). " + v.not;
+    for (const [tur, ad] of [["optik", "Sonraki optik geçiş (Sentinel-2)"], ["radar", "Sonraki radar geçişi (Sentinel-1)"]]) {
+      const g = v.sonraki[tur];
+      $("gecis-ozet").append(el("div", {}, el("span", {text: ad}), el("b", {text: g ? gecisZaman(g.zaman_utc) : "Bu dönemde yok"}),
+        g ? el("span", {text: g.uydu.replace("SENTINEL-", "Sentinel-")}) : null));
+    }
+    for (const g of v.gecisler) $("gecisler").append(el("tr", {},
+      el("td", {text: gecisZaman(g.zaman_utc)}), el("td", {text: g.uydu.replace("SENTINEL-", "Sentinel-")}),
+      el("td", {}, el("span", {class: "tur tur-" + g.tur, text: g.tur === "optik" ? "Optik" : "Radar"})),
+      el("td", {text: (g.gunduz ? "Gündüz" : "Gece") + ", " + (g.yon === "inen" ? "kuzeyden güneye" : "güneyden kuzeye")}),
+      el("td", {class: "sayi", text: sayi(g.uzaklik_km, 0) + " km"})));
+    if (!v.gecisler.length) $("gecisler").append(el("tr", {}, el("td", {colspan: "5", text: "Bu dönemde görüntü alabilecek geçiş yok."})));
+  } catch (e) { if (no === gecisIstek) $("gecis-not").textContent = "Geçiş takvimi hesaplanamadı: " + e.message; }
 }
 
 function hataGoster(e){ const k = $("hata"); k.textContent = "Veri alınamadı: " + (e && e.message ? e.message : e); k.style.display = "block"; }

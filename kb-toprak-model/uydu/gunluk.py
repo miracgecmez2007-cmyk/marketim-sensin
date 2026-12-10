@@ -180,6 +180,12 @@ def main() -> None:
         kayitci_kur(ayarlar.log_klasoru).error("Uydu kaynağı kurulamadı: %s", hata)
         raise SystemExit(1)
     ozet = gunluk_calistir(oturum_fabrikasi(motor), kaynak, ayarlar, arg.tarla)
+    try:  # geçiş takvimi için yörünge verisini tazele (internetsiz panelde de son veri kullanılsın)
+        from uydu.gecis import tle_yukle
+
+        tle_yukle(ayarlar.uydu_tle_klasoru, internet=ayarlar.uydu_tle_internet)
+    except Exception as hata:  # noqa: BLE001
+        kayitci_kur(ayarlar.log_klasoru).warning("Yörünge verisi yenilenemedi: %s", hata)
     print(ozet)
 
 

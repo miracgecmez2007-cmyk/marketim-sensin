@@ -11,6 +11,7 @@ Herkese açık: GET /saglik (servis durumu ve aktif model).
   POST /hasat-sonuclari                 hasat verimi
   GET  /model/durum                     sürümler, eşik, son olaylar (yalnızca okuma)
   GET  /tarlalar, /tarlalar/{id}, /tarlalar/{id}/zaman-serisi   tarla listesi, sınır, uydu zaman serisi
+  GET  /tarlalar/{id}/gecisler          önümüzdeki günlerde olası uydu geçişleri (yörünge hesabı)
 
 Yönetici uçları ("X-Yonetici-Anahtari" başlığı gerekir; anahtar ayarlanmamışsa kapalı):
   GET/POST /guvenli-sinirlar, DELETE /guvenli-sinirlar/{id}
@@ -20,7 +21,7 @@ Yönetici uçları ("X-Yonetici-Anahtari" başlığı gerekir; anahtar ayarlanma
   POST /tarlalar, POST /tarlalar/{id}/uydu-guncelle, PUT /toprak-ornekleri/{id}/tarla
 
 Yerel yönetim paneli (yalnızca okuma; bu bilgisayardan ya da yönetici anahtarıyla):
-  GET  /panel, /panel/veri, /panel/tarla/{id}
+  GET  /panel, /panel/veri, /panel/tarla/{id}, /panel/tarla/{id}/gecisler
 """
 
 import secrets
@@ -325,6 +326,31 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
         return {"tarla_id": tarla_id, "gosterge": gosterge, "adet": len(seri), "seri": seri,
                 "not": "Uydu göstergeleri tek başına gübre miktarı belirlemez; yalnızca izleme ve ek bilgi içindir."}
 
+    # ---------- Uydu geçiş takvimi (yörünge hesabı; 1 saat bellekte saklanır) ----------
+    uygulama.state.gecis_onbellegi = {}
+
+    def _gecis_takvimi(tarla_id: int) -> dict:
+        from datetime import datetime, timezone
+
+        from uydu.gecis import tarla_takvimi, tle_yukle
+
+        with fabrika() as oturum:
+            tarla = _tarla(oturum, tarla_id)
+            geometri, ad = tarla.sinir_geojson, tarla.ad
+        anahtar = (tarla_id, datetime.now(timezone.utc).strftime("%Y%m%d%H"))
+        if anahtar not in uygulama.state.gecis_onbellegi:
+            tle = tle_yukle(ayarlar.uydu_tle_klasoru, internet=ayarlar.uydu_tle_internet)
+            if not tle:
+                raise HTTPException(503, "Uydu yörünge verisi yok: internet bağlantısı gelince günlük uydu işi ya da bu sayfa "
+                                         "veriyi indirir.")
+            uygulama.state.gecis_onbellegi = {anahtar: tarla_takvimi(tle, geometri, gun=ayarlar.uydu_gecis_gun)}
+        return {"tarla_id": tarla_id, "tarla_adi": ad, **uygulama.state.gecis_onbellegi[anahtar]}
+
+    @uygulama.get("/tarlalar/{tarla_id}/gecisler", tags=["uydu"], dependencies=ciftci)
+    def tarla_gecisleri(tarla_id: int) -> dict:
+        """Önümüzdeki günlerde tarlanın üzerinden geçecek Sentinel uyduları (olası görüntü tarihleri)."""
+        return _gecis_takvimi(tarla_id)
+
     @uygulama.post("/tarlalar/{tarla_id}/uydu-guncelle", tags=["uydu"], dependencies=[Depends(yonetici)])
     def tarla_uydu_guncelle(tarla_id: int) -> dict:
         """Bu tarla için yeni Sentinel-1 / Sentinel-2 görüntülerini hemen işler (günlük işin elle çalıştırılması)."""
@@ -369,6 +395,11 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
 
         with fabrika() as oturum:
             return panel_ozeti(oturum, ayarlar, motor)
+
+    @uygulama.get("/panel/tarla/{tarla_id}/gecisler", tags=["panel"], dependencies=[Depends(panel_erisimi)])
+    def panel_tarla_gecisleri(tarla_id: int) -> dict:
+        """Panel için uydu geçiş takvimi (yalnızca bu bilgisayardan)."""
+        return _gecis_takvimi(tarla_id)
 
     @uygulama.get("/panel/tarla/{tarla_id}", tags=["panel"], dependencies=[Depends(panel_erisimi)])
     def panel_tarla(tarla_id: int) -> dict:
