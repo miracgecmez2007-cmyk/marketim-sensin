@@ -95,6 +95,7 @@ def panel_ozeti(oturum, ayarlar: Ayarlar, motor, simdi: datetime | None = None) 
                       "gecici": o.on_isleme == "grd"} if o else None
         st = son_tarihler.get(t.id)
         tarlalar.append({"id": t.id, "ad": t.ad, "il": t.il, "alan_dekar": t.alan_dekar, "aktif": t.aktif,
+                         "sinir_geojson": t.sinir_geojson,
                          "olcum_sayisi": sayilar.get(t.id, 0), "son_goruntu": st.date().isoformat() if st else None,
                          "son": son})
 

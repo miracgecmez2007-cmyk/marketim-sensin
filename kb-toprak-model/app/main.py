@@ -20,8 +20,9 @@ Yönetici uçları ("X-Yonetici-Anahtari" başlığı gerekir; anahtar ayarlanma
   POST /model/kontrol, /model/onayla, /model/geri-don, /model/reddet
   POST /tarlalar, POST /tarlalar/{id}/uydu-guncelle, PUT /toprak-ornekleri/{id}/tarla
 
-Yerel yönetim paneli (yalnızca okuma; bu bilgisayardan ya da yönetici anahtarıyla):
-  GET  /panel, /panel/veri, /panel/tarla/{id}, /panel/tarla/{id}/gecisler
+Yerel yönetim paneli (bu bilgisayardan ya da yönetici anahtarıyla):
+  GET  /panel, /panel/veri, /panel/tarla/{id}, /panel/tarla/{id}/gecisler   (yalnızca okuma)
+  POST /panel/tarlalar, /panel/tarla/{id}/uydu-guncelle                    (tarla ekleme; "X-KBT-Panel: 1" başlığı)
 """
 
 import secrets
@@ -376,6 +377,17 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
             return
         raise HTTPException(403, "Yönetim paneli yalnızca bu bilgisayardan (127.0.0.1) ya da yönetici anahtarıyla açılır.")
 
+    def panel_yazma(x_kbt_panel: str | None = Header(default=None)) -> None:
+        """Kayıt değiştiren panel istekleri özel bir başlık taşımalı: başka bir sitenin, tarayıcı üzerinden bu
+        bilgisayardaki servise istek göndermesini (CSRF) engeller (özel başlık, tarayıcıda ön onay gerektirir)."""
+        if x_kbt_panel != "1":
+            raise HTTPException(403, "Bu işlem yalnızca yönetim panelinden yapılabilir.")
+
+    from fastapi.staticfiles import StaticFiles
+
+    uygulama.mount("/panel/statik", StaticFiles(directory=Path(__file__).parent / "static"), name="panel_statik")
+    uygulama.state.panel_uydu_calisiyor = set()
+
     @uygulama.get("/", include_in_schema=False)
     def kok():
         """Ana adres yönetim paneline yönlendirir (panelin kendi erişim kuralı geçerlidir)."""
@@ -395,6 +407,44 @@ def uygulama_olustur(ayarlar: Ayarlar | None = None) -> FastAPI:
 
         with fabrika() as oturum:
             return panel_ozeti(oturum, ayarlar, motor)
+
+    @uygulama.post("/panel/tarlalar", tags=["panel"], status_code=201,
+                   dependencies=[Depends(panel_erisimi), Depends(panel_yazma)])
+    def panel_tarla_ekle(girdi: TarlaGirdi) -> dict:
+        """Panelde haritadan çizilen ya da yüklenen tarla sınırını kaydeder (aynı ad ikinci kez eklenmez)."""
+        from araclar.tarla_ekle import tarla_ekle
+
+        with fabrika() as oturum:
+            tarla, yeni = tarla_ekle(oturum, girdi)
+            if not yeni:
+                raise HTTPException(409, f"“{girdi.ad}” adında bir tarla zaten kayıtlı (numara {tarla.id}); başka bir ad verin.")
+            return {"id": tarla.id, "ad": tarla.ad, "alan_dekar": tarla.alan_dekar, "ileti": "Tarla kaydedildi."}
+
+    @uygulama.post("/panel/tarla/{tarla_id}/uydu-guncelle", tags=["panel"], status_code=202,
+                   dependencies=[Depends(panel_erisimi), Depends(panel_yazma)])
+    def panel_uydu_guncelle(tarla_id: int, arka_plan: BackgroundTasks) -> dict:
+        """Tarlanın uydu verisini arka planda getirir (son 60 gün; birkaç dakika sürebilir)."""
+        from uydu.gunluk import gunluk_calistir
+        from uydu.kaynaklar import KaynakHatasi, kaynak_olustur
+
+        with fabrika() as oturum:
+            _tarla(oturum, tarla_id)
+        if tarla_id in uygulama.state.panel_uydu_calisiyor:
+            return {"ileti": "Bu tarlanın uydu verisi zaten getiriliyor; birkaç dakika sonra sayfayı yenileyin."}
+        try:
+            kaynak = uygulama.state.uydu_kaynagi or kaynak_olustur(ayarlar)
+        except KaynakHatasi as hata:
+            raise HTTPException(503, str(hata)) from hata
+
+        def calistir():
+            uygulama.state.panel_uydu_calisiyor.add(tarla_id)
+            try:
+                gunluk_calistir(fabrika, kaynak, ayarlar, tarla_id=tarla_id)
+            finally:
+                uygulama.state.panel_uydu_calisiyor.discard(tarla_id)
+
+        arka_plan.add_task(calistir)
+        return {"ileti": "Uydu verisi arka planda getiriliyor; birkaç dakika sonra \"Yenile\"ye basın."}
 
     @uygulama.get("/panel/tarla/{tarla_id}/gecisler", tags=["panel"], dependencies=[Depends(panel_erisimi)])
     def panel_tarla_gecisleri(tarla_id: int) -> dict:

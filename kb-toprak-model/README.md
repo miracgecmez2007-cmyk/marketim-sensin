@@ -20,7 +20,22 @@ düzenli olarak yeniden eğitilen bir modelin arka uç (backend) servisi.
 | 6 | Güvenlik katmanı (güvenli sınırlar, "uzmana danışın") | Tamam |
 | 7 | API, testler, README | Tamam |
 
-Otomatik testler: **206 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+Otomatik testler: **212 test**, hepsi geçiyor ve internet gerektirmiyor (`.venv\Scripts\python -m pytest`).
+
+### Haritadan tarla ekleme (10 Aralık 2026)
+
+Yönetim panelinde **"Tarla haritası"**: kayıtlı tarlalar uydu görüntüsü üzerinde görünür (tıklayınca grafikleri açılır).
+
+- **Yeni tarla çiz:** haritada tarlanın köşelerine sırayla tıklayın (canlı alan hesabı; "Son noktayı geri al"),
+  "Çizimi bitir" → ad ve il yazıp "Tarlayı kaydet". Ya da **GeoJSON dosyası yükleyin** (tek tarla).
+- Sunucu sınırı API ile aynı kurallarla denetler (kendini kesen çizim, 0,1–100.000 dönüm dışı alan ve aynı ad reddedilir)
+  ve gerçek alanı hesaplar. Kayıttan sonra **"Uydu verisini şimdi getir"** son 60 günü arka planda işler; günlük iş de
+  her akşam yeni tarlayı günceller.
+- Güvenlik: kayıt yalnızca bu bilgisayardan (ya da yönetici anahtarıyla) ve panelin gönderdiği özel başlıkla
+  (`X-KBT-Panel: 1`) yapılır; başka bir sitenin tarayıcı üzerinden istek göndermesi reddedilir.
+- Harita: Leaflet 1.9.4 (BSD-2; `app/static/leaflet`, projede); altlık **Esri World Imagery** (uydu görüntüsü) ve
+  **OpenStreetMap**, kaynak gösterimiyle. Altlık görüntüleri için internet gerekir. Panel yalnızca bu bilgisayarda
+  kullanılan bir yönetim aracıdır; altlık hizmetlerinin ticari kullanım koşulları hukuk kontrol listesine eklendi (H10).
 
 ### Uydu geçiş takvimi (10 Aralık 2026)
 
@@ -631,7 +646,8 @@ kb-toprak-model/
     guvenlik.py      güvenlik katmanı (alışılmadık girdi, uyarılar, güvenli miktar)
     hatalar.py       Türkçe hata iletileri ve utf-8 yanıtlar
     erisim.py        çiftçi uçları: istemci anahtarı ve istek sınırı
-    panel.py / panel.html  yerel yönetim paneli (yalnızca okuma)
+    panel.py / panel.html  yerel yönetim paneli (bilgi, grafikler, tarla haritası ve tarla ekleme)
+    static/leaflet/  harita kitaplığı Leaflet 1.9.4 (BSD-2 lisansı dosyada)
     main.py          FastAPI uygulaması ve uçlar
   ml/
     etiket_kurali.py sentetik veri için etiket ve iyileştirme kuralları (varsayımsal eşikler)

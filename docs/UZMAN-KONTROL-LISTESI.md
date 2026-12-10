@@ -38,6 +38,7 @@ Genel kural (tüm metinler): kanıtlanmamış etki, verim, tasarruf veya yüzde 
 | H6 | **VERBİS:** kayıt yükümlülüğü olup olmadığı | ○ | | ● | |
 | H7 | **Elektronik ticarette bilgi verme:** sitede unvan, MERSİS no, adres, iletişim bilgisi gösterme yükümlülüğü | ○ | | ● | |
 | H9 | **Open-Meteo (hava tahmini):** il seçilince il merkez koordinatı ve teknik olarak IP adresi yurt dışındaki hava servisine gider; `gizlilik.html` 5. bölüme eklenen madde ve m.9 değerlendirmesi | ○ | | ● | |
+| H10 | **Harita altlıkları (yönetim paneli):** Esri World Imagery ve OpenStreetMap karolarının kullanım koşulları; panel yalnızca işletme içinde, kaynak gösterimiyle kullanılıyor. Çiftçiye açık bir ürüne taşınırsa lisans gerekip gerekmediği | ○ | | ● | |
 | H8 | **Saklama süresi:** işletmeye gelen WhatsApp mesajları için `[saklama süresi]` | ○ | | ● | |
 
 ## 3. Sahip (işletme)

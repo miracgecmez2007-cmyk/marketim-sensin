@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KB TOPRAK Yönetim Paneli</title>
+<link rel="stylesheet" href="/panel/statik/leaflet/leaflet.css">
 <style>
 :root{
   --bg:#F6F5F0; --surface:#FFFFFF; --surface-2:#EDEBE3;
@@ -101,6 +102,20 @@ tbody tr[aria-selected="true"]{background:var(--primary-soft); box-shadow:inset 
 .gecis-ozet b{font-size:15px}
 .tur{display:inline-block; font-size:12px; font-weight:700; padding:1px 8px; border-radius:999px}
 .tur-optik{color:var(--ok); background:var(--ok-soft)} .tur-radar{color:var(--info,#1D4ED8); background:var(--none-soft)}
+.harita-kap{position:relative}
+#harita{height:440px; border-radius:10px; border:1px solid var(--border-strong); z-index:0}
+.arac{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 10px}
+.arac .ipucu-metin{font-size:13px; color:var(--ink-2)}
+.dugme.birincil{background:var(--primary); border-color:var(--primary); color:var(--surface)}
+.dugme:disabled{opacity:.5; cursor:not-allowed}
+.form-satir{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:12px; align-items:end}
+.form-satir label{display:grid; gap:4px; font-size:13px; font-weight:600; color:var(--ink-2)}
+.form-satir input{font:inherit; padding:8px 10px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--ink)}
+.durum-ileti{margin-top:10px; font-size:14px; padding:10px 12px; border-radius:10px; display:none}
+.durum-ileti.tamam{display:block; background:var(--ok-soft); color:var(--ink)}
+.durum-ileti.hata{display:block; background:var(--bad-soft); color:var(--bad-text)}
+.dosya-sec{position:relative; overflow:hidden}
+.dosya-sec input{position:absolute; inset:0; opacity:0; cursor:pointer}
 .not{margin-top:20px; font-size:13px; color:var(--ink-2); background:var(--warn-soft); border-radius:var(--radius); padding:12px 14px}
 .hata-kutu{background:var(--bad-soft); color:var(--bad-text); border-radius:var(--radius); padding:12px 14px; margin-bottom:16px; display:none}
 .yukleniyor{opacity:.55; transition:opacity .2s}
@@ -110,7 +125,7 @@ tbody tr[aria-selected="true"]{background:var(--primary-soft); box-shadow:inset 
 <body>
 <div class="sayfa" id="sayfa">
   <header>
-    <h1>KB TOPRAK Yönetim Paneli<small>Yalnızca bu bilgisayarda açılır · yalnızca bilgi gösterir, hiçbir kaydı değiştirmez</small></h1>
+    <h1>KB TOPRAK Yönetim Paneli<small>Yalnızca bu bilgisayarda açılır · tarla ekleme dışında hiçbir kaydı değiştirmez</small></h1>
     <div class="ust-sag"><span id="saat" aria-live="polite"></span><button class="dugme" id="yenile" type="button">Yenile</button></div>
   </header>
 
@@ -131,6 +146,32 @@ tbody tr[aria-selected="true"]{background:var(--primary-soft); box-shadow:inset 
       <tbody id="tarlalar"></tbody>
     </table></div>
     <div class="bos" id="tarla-yok" hidden>Kayıtlı tarla yok. Eklemek için: <code>python -m araclar.tarla_ekle --dosya tarlam.geojson --ad "Tarla adı"</code></div>
+  </section>
+
+  <section class="kart ayrinti" aria-labelledby="haritaH">
+    <h2 id="haritaH">Tarla haritası</h2>
+    <div class="arac" id="arac-bos">
+      <button class="dugme birincil" id="ciz-basla" type="button">Yeni tarla çiz</button>
+      <label class="dugme dosya-sec">GeoJSON dosyası yükle<input type="file" id="geojson-dosya" accept=".geojson,.json,application/geo+json,application/json"></label>
+      <span class="ipucu-metin">Kayıtlı tarlalar haritada görünür; birine tıklayınca grafikleri açılır.</span>
+    </div>
+    <div class="arac" id="arac-cizim" hidden>
+      <span class="ipucu-metin" id="cizim-bilgi">Haritada tarlanın köşelerine sırayla tıklayın.</span>
+      <button class="dugme" id="ciz-geri" type="button">Son noktayı geri al</button>
+      <button class="dugme" id="ciz-vazgec" type="button">Vazgeç</button>
+      <button class="dugme birincil" id="ciz-bitir" type="button" disabled>Çizimi bitir</button>
+    </div>
+    <div class="harita-kap"><div id="harita" role="application" aria-label="Tarla haritası"></div></div>
+    <form id="tarla-form" hidden>
+      <div class="form-satir">
+        <label>Tarla adı<input id="tarla-ad" required maxlength="120" placeholder="ör. Kuzey parsel"></label>
+        <label>İl (isteğe bağlı)<input id="tarla-il" maxlength="40" placeholder="ör. Adana"></label>
+        <div><span class="ipucu-metin" id="tarla-alan"></span></div>
+        <div style="display:flex; gap:8px"><button class="dugme" id="tarla-iptal" type="button">Vazgeç</button>
+          <button class="dugme birincil" id="tarla-kaydet" type="submit">Tarlayı kaydet</button></div>
+      </div>
+    </form>
+    <div class="durum-ileti" id="tarla-ileti" role="status"></div>
   </section>
 
   <section class="kart ayrinti" id="ayrinti" hidden aria-labelledby="grafikH">
@@ -162,6 +203,7 @@ tbody tr[aria-selected="true"]{background:var(--primary-soft); box-shadow:inset 
   <p class="not" id="not"></p>
 </div>
 
+<script src="/panel/statik/leaflet/leaflet.js"></script>
 <script>
 "use strict";
 const GOSTERGELER = {
@@ -430,11 +472,120 @@ async function yukle(){
     const v = await getir("/panel/veri");
     window.__tarlaSirasi = v.tarlalar.map(t => t.id);
     ozetCiz(v);
+    try { tarlalariHaritayaCiz(v.tarlalar); } catch (e) { console.warn("Harita çizilemedi", e); }
     if (secili.tarla != null && v.tarlalar.some(t => t.id === secili.tarla)) await tarlaSec(secili.tarla);
     $("saat").textContent = "Güncellendi: " + new Date().toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"});
   } catch (e) { hataGoster(e); }
   finally { $("sayfa").classList.remove("yukleniyor"); }
 }
+
+
+/* ---------- Tarla haritası: çizim ve GeoJSON yükleme ---------- */
+async function gonder(yol, govde){
+  const y = await fetch(yol, {method:"POST", headers:{"Content-Type":"application/json", "X-KBT-Panel":"1", Accept:"application/json"},
+                               body: govde === undefined ? undefined : JSON.stringify(govde)});
+  let v = null; try { v = await y.json(); } catch (e) {}
+  if (!y.ok) {
+    const ayrinti = v && (v.detail || (v.hatalar && v.hatalar.map(h => h.ileti).join("; ")));
+    throw new Error(ayrinti || ("Sunucu " + y.status + " döndü."));
+  }
+  return v;
+}
+function alanDekar(halka){  // küresel yaklaşık alan (sunucu kesin alanı pyproj ile hesaplar)
+  const R = 6371008.8, n = halka.length; let t = 0;
+  for (let i = 0; i < n; i++) {
+    const [b1, e1] = halka[i], [b2, e2] = halka[(i + 1) % n];
+    t += (b2 - b1) * Math.PI / 180 * (2 + Math.sin(e1 * Math.PI / 180) + Math.sin(e2 * Math.PI / 180));
+  }
+  return Math.abs(t * R * R / 2) / 1000;
+}
+let harita = null, tarlaKatmani = null, cizimKatmani = null, cizim = null, bekleyenSinir = null;
+function haritaKur(){
+  if (harita || !window.L) return;
+  harita = L.map("harita", {zoomControl: true}).setView([39, 35], 6);
+  const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19,
+    attribution: "&copy; OpenStreetMap katkıcıları"});
+  const uydu = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom: 19, attribution: "Görüntü: Esri, Maxar, Earthstar Geographics"});
+  uydu.addTo(harita);
+  L.control.layers({"Uydu görüntüsü": uydu, "Harita": osm}, {}, {collapsed: false}).addTo(harita);
+  tarlaKatmani = L.featureGroup().addTo(harita);
+  cizimKatmani = L.featureGroup().addTo(harita);
+  harita.on("click", e => { if (!cizim) return; cizim.push([e.latlng.lng, e.latlng.lat]); cizimCiz(); });
+}
+function tarlalariHaritayaCiz(tarlalar){
+  haritaKur(); if (!harita) return;
+  tarlaKatmani.clearLayers();
+  for (const t of tarlalar) {
+    if (!t.sinir_geojson) continue;
+    const k = L.geoJSON(t.sinir_geojson, {style: {color: "#166534", weight: 2, fillOpacity: 0.15}});
+    k.bindTooltip(t.ad, {sticky: true});
+    k.on("click", () => { if (!cizim) tarlaSec(t.id); });
+    k.addTo(tarlaKatmani);
+  }
+  if (tarlaKatmani.getLayers().length && !cizim && !bekleyenSinir) harita.fitBounds(tarlaKatmani.getBounds(), {maxZoom: 15, padding: [30, 30]});
+}
+function cizimCiz(){
+  cizimKatmani.clearLayers();
+  if (!cizim || !cizim.length) { $("ciz-bitir").disabled = true; $("cizim-bilgi").textContent = "Haritada tarlanın köşelerine sırayla tıklayın."; return; }
+  const ll = cizim.map(([b, e]) => [e, b]);
+  for (const p of ll) L.circleMarker(p, {radius: 5, color: "#166534", fillColor: "#ffffff", fillOpacity: 1, weight: 2}).addTo(cizimKatmani);
+  if (ll.length >= 3) L.polygon(ll, {color: "#166534", weight: 2, dashArray: "6 4", fillOpacity: 0.12}).addTo(cizimKatmani);
+  else L.polyline(ll, {color: "#166534", weight: 2, dashArray: "6 4"}).addTo(cizimKatmani);
+  $("ciz-bitir").disabled = cizim.length < 3;
+  $("cizim-bilgi").textContent = cizim.length + " nokta" + (cizim.length >= 3 ? " · yaklaşık " + sayi(alanDekar(cizim), 1) + " dönüm" : " (en az 3 nokta gerekir)");
+}
+function moda(m){
+  $("arac-bos").hidden = m !== "bos"; $("arac-cizim").hidden = m !== "cizim"; $("tarla-form").hidden = m !== "form";
+  if (harita) harita.getContainer().style.cursor = m === "cizim" ? "crosshair" : "";
+}
+function ileti(metin, tur){ const k = $("tarla-ileti"); k.className = "durum-ileti " + (tur || ""); k.replaceChildren(); if (metin) k.append(metin); }
+function sinirOnayla(halka){
+  bekleyenSinir = {type: "Polygon", coordinates: [[...halka, halka[0]]]};
+  cizimKatmani.clearLayers();
+  L.geoJSON(bekleyenSinir, {style: {color: "#B45309", weight: 3, fillOpacity: 0.15}}).addTo(cizimKatmani);
+  harita.fitBounds(cizimKatmani.getBounds(), {maxZoom: 16, padding: [30, 30]});
+  $("tarla-alan").textContent = "Yaklaşık alan: " + sayi(alanDekar(halka), 1) + " dönüm";
+  moda("form"); $("tarla-ad").focus();
+}
+function cizimiBitir(){ cizim = null; bekleyenSinir = null; if (cizimKatmani) cizimKatmani.clearLayers(); moda("bos"); }
+
+$("ciz-basla").addEventListener("click", () => { haritaKur(); cizim = []; ileti(""); moda("cizim"); cizimCiz(); });
+$("ciz-geri").addEventListener("click", () => { if (cizim && cizim.length) { cizim.pop(); cizimCiz(); } });
+$("ciz-vazgec").addEventListener("click", cizimiBitir);
+$("ciz-bitir").addEventListener("click", () => { const h = cizim; cizim = null; sinirOnayla(h); });
+$("tarla-iptal").addEventListener("click", () => { cizimiBitir(); ileti(""); });
+$("geojson-dosya").addEventListener("change", async (e) => {
+  const dosya = e.target.files[0]; e.target.value = ""; if (!dosya) return;
+  try {
+    let g = JSON.parse(await dosya.text());
+    if (g.type === "FeatureCollection") { if (g.features.length !== 1) throw new Error("Dosyada tek tarla olmalı (" + g.features.length + " tane var)."); g = g.features[0]; }
+    if (g.type === "Feature") { if (g.properties && g.properties.ad) $("tarla-ad").value = g.properties.ad; if (g.properties && g.properties.il) $("tarla-il").value = g.properties.il; g = g.geometry; }
+    if (!g || g.type !== "Polygon") throw new Error("Dosya bir çokgen (Polygon) içermeli.");
+    const halka = g.coordinates[0].slice(0, -1);
+    haritaKur(); ileti(""); sinirOnayla(halka);
+  } catch (hata) { ileti("Dosya okunamadı: " + hata.message, "hata"); }
+});
+$("tarla-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const ad = $("tarla-ad").value.trim(), il = $("tarla-il").value.trim();
+  if (!ad) { $("tarla-ad").focus(); return; }
+  $("tarla-kaydet").disabled = true;
+  try {
+    const v = await gonder("/panel/tarlalar", {ad, il: il || null, sinir_geojson: bekleyenSinir});
+    cizimiBitir(); $("tarla-ad").value = ""; $("tarla-il").value = "";
+    const dugme = el("button", {class: "dugme birincil", type: "button", text: "Uydu verisini şimdi getir"});
+    dugme.addEventListener("click", async () => {
+      dugme.disabled = true;
+      try { const y = await gonder("/panel/tarla/" + v.id + "/uydu-guncelle"); dugme.textContent = y.ileti; }
+      catch (h) { dugme.textContent = "Başlatılamadı: " + h.message; }
+    });
+    ileti("", "tamam");
+    $("tarla-ileti").append(document.createTextNode("“" + v.ad + "” kaydedildi (" + sayi(v.alan_dekar, 1) + " dönüm). Günlük uydu işi her akşam bu tarlayı da günceller. "), dugme);
+    secili.tarla = v.id; await yukle();
+  } catch (hata) { ileti("Kaydedilemedi: " + hata.message, "hata"); }
+  finally { $("tarla-kaydet").disabled = false; }
+});
 
 $("yenile").addEventListener("click", yukle);
 $("tablo-ac").addEventListener("click", () => {
